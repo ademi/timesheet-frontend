@@ -340,6 +340,9 @@ abstract final class ApiPaths {
   /// Public trust metadata (AU residency claim when claimable).
   static const publicPlatformInfo = '$_v1/public/platform-info';
 
+  /// Public SaaS pricing schema (no auth). Confirm final path with BE.
+  static const publicPricing = '$_v1/public/pricing';
+
   // Subscription / notifications / branches / members
   static const subscription = '$_v1/subscription';
   static const notificationDevices = '$_v1/notifications/devices';

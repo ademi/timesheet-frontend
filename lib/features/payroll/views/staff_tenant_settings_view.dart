@@ -14,6 +14,7 @@ import '../../feature_flags/views/coming_next_view.dart';
 import '../../feedback/views/feedback_list_view.dart';
 import '../../feedback/widgets/feedback_sheet.dart';
 import '../../platform_info/widgets/data_residency_footnote.dart';
+import '../../pricing/views/pricing_view.dart';
 import '../controllers/staff_tenant_settings_controller.dart';
 import 'staff_legal_document_view.dart';
 
@@ -154,6 +155,20 @@ class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
                       onTap:
                           () => AppNavigator.push(AppRoutes.staffXeroSettings),
                     ),
+                  ListTile(
+                    leading: const Icon(Icons.payments_outlined),
+                    title: const Text('Pricing'),
+                    subtitle: const Text(
+                      'Plan rates and billing rules (read-only)',
+                    ),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PricingView(),
+                        ),
+                      );
+                    },
+                  ),
                   ListTile(
                     leading: const Icon(Icons.flag_outlined),
                     title: const Text('Coming next'),
