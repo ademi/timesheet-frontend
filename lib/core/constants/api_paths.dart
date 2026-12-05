@@ -88,7 +88,7 @@ abstract final class ApiPaths {
   static String engagementSharingAccessRequests(String engagementId) =>
       '$tenantEngagements/$engagementId/sharing-access-requests';
 
-  // Compliance
+  // Compliance (OAIC / privacy — not NDIS QMS)
   static const legalDocumentsCurrent =
       '$_v1/compliance/legal-documents/current';
 
@@ -102,6 +102,126 @@ abstract final class ApiPaths {
   static const accessHistory = '$_v1/compliance/access-history';
   static const incidents = '$_v1/compliance/incidents';
   static String incident(String id) => '$incidents/$id';
+  static const retentionPolicies = '$_v1/compliance/retention-policies';
+  static const legalHolds = '$_v1/compliance/legal-holds';
+  static String legalHoldRelease(String id) => '$legalHolds/$id/release';
+  static const archivedRecords = '$_v1/compliance/archived-records';
+
+  // Domain audit trail
+  static const auditDomainEvents = '$_v1/audit/domain-events';
+
+  // Quality & Safeguards (NDIS QMS — separate from OAIC NDB)
+  static const qualityConfig = '$_v1/quality/config';
+  static const qualityStandards = '$_v1/quality/standards';
+  static String qualityStandard(String id) => '$qualityStandards/$id';
+  static const qualityStandardsMappings = '$qualityStandards/mappings';
+  static String qualityStandardsMapping(String id) =>
+      '$qualityStandardsMappings/$id';
+  static const qualityAuditPacks = '$_v1/quality/audit-packs';
+  static String qualityAuditPack(String id) => '$qualityAuditPacks/$id';
+  static String qualityAuditPackDownload(String id) =>
+      '${qualityAuditPack(id)}/download';
+  static const qualityIncidents = '$_v1/quality/incidents';
+  static const qualityIncidentTrends = '$qualityIncidents/trends';
+  static String qualityIncident(String id) => '$qualityIncidents/$id';
+  static String qualityIncidentActions(String id) =>
+      '${qualityIncident(id)}/actions';
+  static String qualityIncidentAction(String id, String actionId) =>
+      '${qualityIncidentActions(id)}/$actionId';
+  static String qualityIncidentClose(String id) =>
+      '${qualityIncident(id)}/close';
+  static String qualityIncidentPdf(String id) => '${qualityIncident(id)}/pdf';
+  static const qualityComplaints = '$_v1/quality/complaints';
+  static const qualityComplaintsExport = '$qualityComplaints/export';
+  static String qualityComplaint(String id) => '$qualityComplaints/$id';
+  static const qualityRisks = '$_v1/quality/risks';
+  static const qualityRisksExport = '$qualityRisks/export';
+  static String qualityRisk(String id) => '$qualityRisks/$id';
+  static const qualityCiActions = '$_v1/quality/ci-actions';
+  static const qualityCiActionsExport = '$qualityCiActions/export';
+  static String qualityCiAction(String id) => '$qualityCiActions/$id';
+  static const qualityInternalAudits = '$_v1/quality/internal-audits';
+  static const qualityInternalAuditsExport = '$qualityInternalAudits/export';
+  static String qualityInternalAudit(String id) =>
+      '$qualityInternalAudits/$id';
+  static const qualityRestrictivePractices = '$_v1/quality/restrictive-practices';
+  static String qualityRestrictivePractice(String id) =>
+      '$qualityRestrictivePractices/$id';
+  static String qualityRestrictivePracticeUses(String id) =>
+      '${qualityRestrictivePractice(id)}/uses';
+  static const qualityRestrictivePracticesMonthlyReport =
+      '$qualityRestrictivePractices/monthly-report';
+  static const qualityEmergencyPlans = '$_v1/quality/emergency-plans';
+  static String qualityEmergencyPlan(String id) => '$qualityEmergencyPlans/$id';
+  static String qualityEmergencyPlanAck(String id) =>
+      '${qualityEmergencyPlan(id)}/ack';
+  static const qualityPolicies = '$_v1/quality/policies';
+  static String qualityPolicy(String id) => '$qualityPolicies/$id';
+  static String qualityPolicyAck(String id) => '${qualityPolicy(id)}/ack';
+  static const qualityCommissionNotifications =
+      '$_v1/quality/commission-notifications';
+  static const qualityCommissionNotificationsExport =
+      '$qualityCommissionNotifications/export';
+  static String qualityCommissionNotification(String id) =>
+      '$qualityCommissionNotifications/$id';
+  static const qualityAuditCycles = '$_v1/quality/audit-cycles';
+  static String qualityAuditCycle(String id) => '$qualityAuditCycles/$id';
+  static String qualityAuditCycleSampleSize(String id) =>
+      '${qualityAuditCycle(id)}/sample-size';
+  static String qualityAuditCycleParticipants(String id) =>
+      '${qualityAuditCycle(id)}/participants';
+  static String qualityAuditCycleParticipant(
+    String id,
+    String participantId,
+  ) => '${qualityAuditCycleParticipants(id)}/$participantId';
+  static String qualityAuditCycleCaps(String id) =>
+      '${qualityAuditCycle(id)}/caps';
+  static String qualityAuditCycleCap(String id, String capId) =>
+      '${qualityAuditCycleCaps(id)}/$capId';
+  static String qualityAuditCycleCapsExport(String id) =>
+      '${qualityAuditCycleCaps(id)}/export';
+  static String qualityAuditCycleShareLinks(String id) =>
+      '${qualityAuditCycle(id)}/share-links';
+  static String qualityAuditCycleShareLinkRevoke(String id, String linkId) =>
+      '${qualityAuditCycleShareLinks(id)}/$linkId/revoke';
+  static String publicAuditorShare(String token) =>
+      '$_v1/public/auditor-share/$token';
+
+  // Worker-mobile quality capture
+  static const contractorMeIncidents = '$_v1/contractor-me/incidents';
+  static const contractorMeComplaints = '$_v1/contractor-me/complaints';
+  static String contractorMeEmergencyPlanAck(String id) =>
+      '$_v1/contractor-me/emergency-plans/$id/ack';
+  static String contractorMePolicyAck(String id) =>
+      '$_v1/contractor-me/policies/$id/ack';
+
+  // Tenant screening / risk roles / audit countdown
+  static const tenantScreeningRegister =
+      '$_v1/tenants/current/credentials/screening-register';
+  static const tenantRiskAssessedRoles =
+      '$_v1/tenants/current/risk-assessed-roles';
+  static String tenantRiskAssessedRole(String id) =>
+      '$tenantRiskAssessedRoles/$id';
+  static const tenantRiskAssessedRolesHistory =
+      '$tenantRiskAssessedRoles/history';
+  static const tenantAuditCountdown = '$_v1/tenants/current/audit-countdown';
+  static const tenantKeyPersonnel = '$_v1/tenants/current/key-personnel';
+  static String tenantKeyPersonnelItem(String id) => '$tenantKeyPersonnel/$id';
+  static String tenantContractorEligibilityAsOf(String contractorId) =>
+      '$_v1/tenants/current/contractors/$contractorId/eligibility-as-of';
+
+  // Workforce training & supervision
+  static const workforceTrainingRecords = '$_v1/workforce/training-records';
+  static String workforceTrainingRecord(String id) =>
+      '$workforceTrainingRecords/$id';
+  static const workforceTrainingMatrix = '$_v1/workforce/training-matrix';
+  static String workforceTrainingMatrixItem(String id) =>
+      '$workforceTrainingMatrix/$id';
+  static const workforceTrainingGaps = '$_v1/workforce/training-gaps';
+  static const workforceSupervisionSessions =
+      '$_v1/workforce/supervision-sessions';
+  static String workforceSupervisionSession(String id) =>
+      '$workforceSupervisionSessions/$id';
 
   // Documents
   static const documentsUploadUrl = '$_v1/documents/upload-url';
@@ -295,6 +415,7 @@ abstract final class ApiPaths {
       '$exportRejections/$id/resubmit';
   static const fundsRiskChecks = '$_v1/billing/funds-risk-checks';
   static String fundsRiskCheck(String id) => '$fundsRiskChecks/$id';
+  static const claimsIntegrity = '$_v1/billing/claims-integrity';
 
   // Payroll / payments
   static String engagementRates(String engagementId) =>

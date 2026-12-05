@@ -89,6 +89,29 @@ abstract class AppRoutes {
   static const staffBillingExports = '/staff/billing/exports';
   static const staffBillingExportDetail = '/staff/billing/exports/detail';
   static const staffCompliance = '/staff/compliance';
+
+  /// Quality & Compliance hub sub-routes (`/staff/compliance/...`).
+  static const staffComplianceEvidencePacks =
+      '/staff/compliance/evidence-packs';
+  static const staffComplianceNdisIncidents =
+      '/staff/compliance/ndis-incidents';
+  static const staffComplianceComplaints = '/staff/compliance/complaints';
+  static const staffComplianceRiskCi = '/staff/compliance/risk-ci';
+  static const staffComplianceAuditTrail = '/staff/compliance/audit-trail';
+  static const staffComplianceRetention = '/staff/compliance/retention';
+  static const staffCompliancePolicies = '/staff/compliance/policies';
+  static const staffComplianceDataBreaches =
+      '/staff/compliance/data-breaches';
+  static const staffComplianceRightsAccess =
+      '/staff/compliance/rights-access';
+  static const staffComplianceRestrictivePractices =
+      '/staff/compliance/restrictive-practices';
+  static const staffComplianceEmergencyPlans =
+      '/staff/compliance/emergency-plans';
+  static const staffComplianceAuditCycles = '/staff/compliance/audit-cycles';
+  static const staffComplianceCommissionNotifications =
+      '/staff/compliance/commission-notifications';
+
   static const staffSettings = '/staff/settings';
 
   /// Settings → Integrations → Xero (staff path).

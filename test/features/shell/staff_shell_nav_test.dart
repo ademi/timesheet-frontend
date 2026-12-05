@@ -59,7 +59,11 @@ void main() {
   });
 
   tearDownAll(() async {
-    await storageDirectory.delete(recursive: true);
+    try {
+      await storageDirectory.delete(recursive: true);
+    } on PathAccessException {
+      // Windows may keep GetStorage handles open until process exit.
+    }
   });
 
   setUp(() {
@@ -107,7 +111,7 @@ void main() {
   });
 
   test(
-    'destinations hide Compliance even when compliance perms are present',
+    'destinations show Quality & Compliance when compliance perms are present',
     () {
       tokenStorage.claims = const JwtClaims(
         sub: 'u1',
@@ -124,6 +128,7 @@ void main() {
         exp: 2,
       );
       final labels = StaffShellNav.destinations().map((d) => d.label).toList();
+      expect(labels, contains('Quality & Compliance'));
       expect(labels, isNot(contains('Compliance')));
       expect(labels, contains('Home'));
       expect(labels, contains('Settings'));

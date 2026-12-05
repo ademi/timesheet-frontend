@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/data/models/document/document_models.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/network/rate_limit.dart';
+import '../../quality/data/models/document_owner_types.dart';
 import 'datasources/documents_remote_datasource.dart';
 
 /// Upload → finalize → poll scan; signed URL vs `/content` proxy (design §6.4).
@@ -78,7 +79,16 @@ class DocumentPipeline {
   }
 
   /// Prefer signed download URL; fall back to `/content` on `proxy_required`.
-  Future<DocumentOpenResult> openDocument(String documentId) async {
+  ///
+  /// For QMS / audit [ownerType]s, always use the authenticated content proxy
+  /// so deliveries are logged server-side.
+  Future<DocumentOpenResult> openDocument(
+    String documentId, {
+    String? ownerType,
+  }) async {
+    if (ownerType != null && DocumentOwnerTypes.usesContentProxy(ownerType)) {
+      return openViaContentProxy(documentId);
+    }
     try {
       final url = await _remote.getDownloadUrl(documentId);
       final uri = Uri.parse(url.downloadUrl);
@@ -93,6 +103,12 @@ class DocumentPipeline {
       final bytes = await _remote.getContentBytes(documentId);
       return DocumentOpenResult.proxyBytes(bytes);
     }
+  }
+
+  /// Authenticated `/content` proxy — preferred for tenant-scoped QMS docs.
+  Future<DocumentOpenResult> openViaContentProxy(String documentId) async {
+    final bytes = await _remote.getContentBytes(documentId);
+    return DocumentOpenResult.proxyBytes(bytes);
   }
 
   /// Authenticated file bytes for download / in-app preview.
@@ -119,9 +135,16 @@ class DocumentPipeline {
 
   Future<List<DocumentOut>> listEvidenceForContractor(String contractorId) {
     return _remote.listDocuments(
-      ownerType: 'contractor',
+      ownerType: DocumentOwnerTypes.contractor,
       ownerId: contractorId,
     );
+  }
+
+  Future<List<DocumentOut>> listDocumentsForOwner({
+    required String ownerType,
+    required String ownerId,
+  }) {
+    return _remote.listDocuments(ownerType: ownerType, ownerId: ownerId);
   }
 }
 

@@ -22,6 +22,7 @@ import '../imports/imports_routes.dart';
 import '../integrations/xero/xero_routes.dart';
 import '../jobs/jobs_routes.dart';
 import '../payroll/payroll_routes.dart';
+import '../quality/quality_routes.dart';
 import '../rostering/rostering_routes.dart';
 import '../visits/visits_routes.dart';
 import 'contractor_shell.dart';
@@ -66,6 +67,7 @@ abstract final class ShellPages {
     ...PayrollPages.routes,
     ...XeroPages.routes,
     ...BillingPages.routes,
+    ...QualityPages.routes,
     ...ComplianceOpsPages.routes,
     ...CredentialsPages.routes,
     ...ContractorOnboardingPages.routes,

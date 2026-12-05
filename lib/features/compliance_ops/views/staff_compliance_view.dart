@@ -8,73 +8,98 @@ import '../../../core/responsive/page_content.dart';
 import '../../../shared/utils/humanize_label.dart';
 import '../../../shared/widgets/async_action.dart';
 import '../../subscription/billing_gate.dart';
-import '../../credentials/data/models/credential_models.dart';
 import '../../credentials/widgets/credential_status_chip.dart';
 import '../../engagements/data/models/engagement_models.dart';
 import '../controllers/staff_compliance_controller.dart';
 import '../data/models/notification_display.dart';
 import '../widgets/notification_bell_button.dart';
 
+/// Which privacy / OAIC panes to show under Quality & Compliance.
+enum StaffComplianceMode {
+  /// Rights, access history, and alerts.
+  rightsAccess,
+
+  /// OAIC notifiable data breaches only (not NDIS incidents).
+  dataBreaches,
+}
+
 class StaffComplianceView extends GetView<StaffComplianceController> {
-  const StaffComplianceView({super.key});
+  const StaffComplianceView({
+    super.key,
+    this.mode = StaffComplianceMode.rightsAccess,
+  });
+
+  final StaffComplianceMode mode;
 
   @override
   Widget build(BuildContext context) {
+    final isBreaches = mode == StaffComplianceMode.dataBreaches;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Compliance'),
+        title: Text(
+          isBreaches ? 'Data breaches (OAIC)' : 'Rights & access',
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => AppNavigator.go(AppRoutes.staffCompliance),
+        ),
         actions: shellAppBarActions(
           leadingActions: [
             if (controller.canReviewCreds)
               TextButton(
-                onPressed: () => AppNavigator.push(AppRoutes.staffCredentialReview),
+                onPressed: () =>
+                    AppNavigator.push(AppRoutes.staffCredentialReview),
                 child: const Text('Credential review'),
               ),
           ],
         ),
       ),
       body: Obx(() {
-        final tab = controller.tabIndex.value;
-        final err = switch (tab) {
-          2 => controller.incidentsError.value,
-          _ => controller.errorMessage.value,
-        };
+        final tab = isBreaches ? 2 : controller.tabIndex.value;
+        final err =
+            isBreaches
+                ? controller.incidentsError.value
+                : controller.errorMessage.value;
         return Column(
           children: [
             if (err != null)
               Padding(padding: const EdgeInsets.all(12), child: _ErrorBox(err)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  if (controller.canRights)
+            if (!isBreaches)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    if (controller.canRights)
+                      ChoiceChip(
+                        label: const Text('Rights'),
+                        selected: tab == 0,
+                        onSelected: (_) => controller.tabIndex.value = 0,
+                      ),
+                    if (controller.canAudit)
+                      ChoiceChip(
+                        label: const Text('Access history'),
+                        selected: tab == 1,
+                        onSelected: (_) => controller.openAccessHistory(),
+                      ),
                     ChoiceChip(
-                      label: const Text('Rights'),
-                      selected: tab == 0,
-                      onSelected: (_) => controller.tabIndex.value = 0,
+                      label: const Text('Alerts'),
+                      selected: tab == 3,
+                      onSelected: (_) => controller.tabIndex.value = 3,
                     ),
-                  if (controller.canAudit)
-                    ChoiceChip(
-                      label: const Text('Access history'),
-                      selected: tab == 1,
-                      onSelected: (_) => controller.openAccessHistory(),
-                    ),
-                  if (controller.canIncidents)
-                    ChoiceChip(
-                      label: const Text('Incidents'),
-                      selected: tab == 2,
-                      onSelected: (_) => controller.tabIndex.value = 2,
-                    ),
-                  ChoiceChip(
-                    label: const Text('Alerts'),
-                    selected: tab == 3,
-                    onSelected: (_) => controller.tabIndex.value = 3,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            if (isBreaches)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  'OAIC notifiable data breaches. NDIS participant incidents '
+                  'live under Quality & Compliance → NDIS incidents.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ),
             Expanded(
               child:
                   controller.isLoading.value
@@ -88,12 +113,12 @@ class StaffComplianceView extends GetView<StaffComplianceController> {
                                 }
                                 : controller.load,
                         child:
-                            tab == 0
+                            isBreaches
+                                ? _IncidentsTab(controller: controller)
+                                : tab == 0
                                 ? _RightsTab(controller: controller)
                                 : tab == 1
                                 ? _AccessTab(controller: controller)
-                                : tab == 2
-                                ? _IncidentsTab(controller: controller)
                                 : _AlertsTab(controller: controller),
                       ),
             ),
@@ -334,7 +359,7 @@ class _IncidentsTab extends StatelessWidget {
                   TextField(
                     controller: controller.incidentTitleCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'New incident title *',
+                      labelText: 'New data breach title *',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -351,11 +376,12 @@ class _IncidentsTab extends StatelessWidget {
                   AsyncElevatedButton(
                     onPressed: controller.createIncident,
                     isLoading: controller.isSaving.value,
-                    child: const Text('Create incident'),
+                    child: const Text('Create data breach'),
                   ),
                   const Divider(height: 32),
                 ],
-                if (controller.incidents.isEmpty) const Text('No incidents.'),
+                if (controller.incidents.isEmpty)
+                  const Text('No data breaches recorded.'),
                 for (final i in controller.incidents)
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),

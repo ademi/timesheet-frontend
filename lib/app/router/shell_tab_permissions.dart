@@ -39,12 +39,9 @@ const Map<String, ShellTabPermission> kShellTabPermissions = {
     AppPermissions.billingView,
     AppPermissions.billingManage,
   ]),
-  AppRoutes.staffCompliance: ShellTabPermission([
-    AppPermissions.credentialsReview,
-    AppPermissions.complianceRightsManage,
-    AppPermissions.complianceIncidentsManage,
-    AppPermissions.complianceAuditView,
-  ]),
+  AppRoutes.staffCompliance: ShellTabPermission(
+    AppPermissions.qualityComplianceHubAnyOf,
+  ),
   AppRoutes.staffSettings: ShellTabPermission([AppPermissions.authSession]),
   // Contractor shell tabs: actor gate only (no extra permission list).
   AppRoutes.contractorHome: ShellTabPermission([]),

@@ -16,8 +16,8 @@ import '../tutorials/widgets/staff_tutorials_overlay.dart';
 abstract final class StaffShellNav {
   StaffShellNav._();
 
-  /// Compliance stays in routes for later; hide it from the staff menu for now.
-  static const showComplianceNav = false;
+  /// Quality & Compliance hub (NDIS QMS + OAIC privacy).
+  static const showComplianceNav = true;
 
   /// SIL houses stays in routes for later; hide it from the staff menu for now.
   static const showSilHousesNav = true;
@@ -89,15 +89,10 @@ abstract final class StaffShellNav {
     ),
     _StaffDest(
       icon: Icons.verified_user_outlined,
-      label: 'Compliance',
+      label: 'Quality & Compliance',
       route: AppRoutes.staffCompliance,
       showInNav: showComplianceNav,
-      anyOf: [
-        AppPermissions.credentialsReview,
-        AppPermissions.complianceRightsManage,
-        AppPermissions.complianceIncidentsManage,
-        AppPermissions.complianceAuditView,
-      ],
+      anyOf: AppPermissions.qualityComplianceHubAnyOf,
     ),
     _StaffDest(
       icon: Icons.settings_outlined,

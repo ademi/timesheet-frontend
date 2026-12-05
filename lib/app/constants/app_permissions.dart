@@ -81,10 +81,56 @@ abstract final class AppPermissions {
   static const complianceIncidentsManage = 'compliance.incidents.manage';
   static const complianceAuditView = 'compliance.audit.view';
 
+  /// Append-only domain audit trail (`GET /v1/audit/domain-events`).
+  static const auditDomainView = 'audit.domain.view';
+
+  /// NDIS Quality & Safeguards registers (separate from OAIC NDB).
+  static const qualityIncidentsRead = 'quality.incidents.read';
+  static const qualityIncidentsManage = 'quality.incidents.manage';
+  static const qualityComplaintsRead = 'quality.complaints.read';
+  static const qualityComplaintsManage = 'quality.complaints.manage';
+  static const qualityRiskRead = 'quality.risk.read';
+  static const qualityRiskManage = 'quality.risk.manage';
+  static const qualityRpRead = 'quality.rp.read';
+  static const qualityRpManage = 'quality.rp.manage';
+  static const qualityPoliciesRead = 'quality.policies.read';
+  static const qualityPoliciesManage = 'quality.policies.manage';
+  static const qualityAuditPacksExport = 'quality.audit_packs.export';
+
+  /// 7-year retention policies / archived records (read).
+  static const complianceRetentionRead = 'compliance.retention.read';
+
+  /// Training matrix, records, supervision, gap report.
+  static const workforceTrainingRead = 'workforce.training.read';
+  static const workforceTrainingManage = 'workforce.training.manage';
+
   /// Pilot feedback (event-demo gaps).
   static const feedbackSubmit = 'feedback.submit';
   static const feedbackRead = 'feedback.read';
 
   /// Superuser — UI gates treat as all permissions (mirror backend).
   static const platformAdmin = 'platform.admin';
+
+  /// Any permission that unlocks the Quality & Compliance hub / nav item.
+  static const List<String> qualityComplianceHubAnyOf = [
+    credentialsReview,
+    complianceRightsManage,
+    complianceIncidentsManage,
+    complianceAuditView,
+    auditDomainView,
+    qualityIncidentsRead,
+    qualityIncidentsManage,
+    qualityComplaintsRead,
+    qualityComplaintsManage,
+    qualityRiskRead,
+    qualityRiskManage,
+    qualityRpRead,
+    qualityRpManage,
+    qualityPoliciesRead,
+    qualityPoliciesManage,
+    qualityAuditPacksExport,
+    complianceRetentionRead,
+    workforceTrainingRead,
+    workforceTrainingManage,
+  ];
 }
