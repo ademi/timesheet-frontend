@@ -1,10 +1,11 @@
 import 'dart:typed_data';
 
 import '../datasources/quality_remote_datasource.dart';
+import '../models/audit_pack_models.dart';
 import '../models/domain_audit_event_models.dart';
 import '../models/retention_models.dart';
 
-/// Quality / QMS repository — config, audit trail, retention.
+/// Quality / QMS repository — config, audit trail, retention, evidence packs.
 class QualityRepository {
   QualityRepository({required QualityRemoteDataSource remote}) : _remote = remote;
 
@@ -90,4 +91,37 @@ class QualityRepository {
         limit: limit,
         offset: offset,
       );
+
+  Future<List<AuditPackOut>> listAuditPacks({
+    String? scopeType,
+    String? scopeId,
+    int limit = 50,
+    int offset = 0,
+  }) =>
+      _remote.listAuditPacks(
+        scopeType: scopeType,
+        scopeId: scopeId,
+        limit: limit,
+        offset: offset,
+      );
+
+  Future<AuditPackOut> createAuditPack({
+    required String scopeType,
+    required String scopeId,
+    required DateTime dateFrom,
+    required DateTime dateTo,
+    String? idempotencyKey,
+  }) =>
+      _remote.createAuditPack(
+        scopeType: scopeType,
+        scopeId: scopeId,
+        dateFrom: dateFrom,
+        dateTo: dateTo,
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<AuditPackOut> getAuditPack(String id) => _remote.getAuditPack(id);
+
+  Future<Uint8List> downloadAuditPack(String id) =>
+      _remote.downloadAuditPack(id);
 }

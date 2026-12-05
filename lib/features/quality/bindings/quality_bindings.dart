@@ -4,10 +4,21 @@ import '../../../core/getx/put_fresh.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/session_service.dart';
 import '../../../core/services/token_storage.dart';
+import '../../clients/data/datasources/clients_remote_datasource.dart';
+import '../../clients/data/repositories/clients_repository.dart';
 import '../../compliance_ops/bindings/compliance_ops_binding.dart';
+import '../../credentials/bindings/credentials_binding.dart';
+import '../../credentials/data/repositories/credentials_repository.dart';
+import '../../engagements/bindings/engagements_binding.dart';
+import '../../engagements/data/repositories/engagements_repository.dart';
+import '../../sil/data/datasources/sil_remote_datasource.dart';
+import '../../sil/data/repositories/sil_repository.dart';
 import '../controllers/audit_trail_controller.dart';
+import '../controllers/evidence_pack_controller.dart';
 import '../controllers/quality_hub_controller.dart';
 import '../controllers/retention_controller.dart';
+import '../controllers/risk_assessed_roles_controller.dart';
+import '../controllers/screening_register_controller.dart';
 import '../data/datasources/quality_remote_datasource.dart';
 import '../data/repositories/quality_repository.dart';
 
@@ -79,6 +90,89 @@ class RetentionBinding extends Bindings {
       () => RetentionController(
         repository: Get.find<QualityRepository>(),
         session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+class EvidencePackBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    EngagementsBinding.ensureShared();
+    _ensureClientsForPicker();
+    _ensureSilForPicker();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => EvidencePackController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        clientsRepository: Get.find<ClientsRepository>(),
+        engagementsRepository: Get.find<EngagementsRepository>(),
+        silRepository: Get.find<SilRepository>(),
+      ),
+    );
+  }
+
+  static void _ensureClientsForPicker() {
+    if (!Get.isRegistered<ClientsRemoteDataSource>()) {
+      Get.lazyPut<ClientsRemoteDataSource>(
+        () => ClientsRemoteDataSource(
+          authenticatedDio: Get.find<ApiClient>().dio,
+          plainDio: Get.find<ApiClient>().plainDio,
+        ),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<ClientsRepository>()) {
+      Get.lazyPut<ClientsRepository>(
+        () => ClientsRepository(remote: Get.find<ClientsRemoteDataSource>()),
+        fenix: true,
+      );
+    }
+  }
+
+  static void _ensureSilForPicker() {
+    if (!Get.isRegistered<SilRemoteDataSource>()) {
+      Get.lazyPut<SilRemoteDataSource>(
+        () => SilRemoteDataSource(authenticatedDio: Get.find<ApiClient>().dio),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<SilRepository>()) {
+      Get.lazyPut<SilRepository>(
+        () => SilRepository(Get.find<SilRemoteDataSource>()),
+        fenix: true,
+      );
+    }
+  }
+}
+
+class ScreeningRegisterBinding extends Bindings {
+  @override
+  void dependencies() {
+    CredentialsBinding.ensureDependencies();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => ScreeningRegisterController(
+        repository: Get.find<CredentialsRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+class RiskAssessedRolesBinding extends Bindings {
+  @override
+  void dependencies() {
+    CredentialsBinding.ensureDependencies();
+    EngagementsBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => RiskAssessedRolesController(
+        repository: Get.find<CredentialsRepository>(),
+        session: Get.find<SessionService>(),
+        engagementsRepository: Get.find<EngagementsRepository>(),
       ),
     );
   }

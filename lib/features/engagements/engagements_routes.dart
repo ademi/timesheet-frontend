@@ -5,6 +5,9 @@ import '../../app/routes/app_routes.dart';
 import '../../app/routes/middlewares/actor_guard.dart';
 import '../../app/routes/middlewares/auth_guard.dart';
 import '../../app/routes/middlewares/permission_guard.dart';
+import '../quality/bindings/quality_bindings.dart';
+import '../quality/views/risk_assessed_roles_view.dart';
+import '../quality/views/screening_register_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/engagements_binding.dart';
 import 'views/workforce_detail_view.dart';
@@ -58,6 +61,28 @@ abstract final class EngagementsPages {
       ],
       binding: EngagementsBinding(),
       page: () => const EngagementRateFormView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.staffWorkforceScreeningRegister,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(anyOf: [AppPermissions.credentialsRead]),
+      ],
+      binding: ScreeningRegisterBinding(),
+      page: () => const ScreeningRegisterView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.staffWorkforceRiskAssessedRoles,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(anyOf: [AppPermissions.credentialsRead]),
+      ],
+      binding: RiskAssessedRolesBinding(),
+      page: () => const RiskAssessedRolesView(),
       transition: Transition.rightToLeft,
     ),
   ];

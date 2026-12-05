@@ -8,6 +8,9 @@ import '../../features/imports/bindings/imports_binding.dart';
 import '../../features/imports/data/models/import_models.dart';
 import '../../features/imports/views/csv_import_view.dart';
 import '../../features/payroll/views/engagement_rate_form_view.dart';
+import '../../features/quality/bindings/quality_bindings.dart';
+import '../../features/quality/views/risk_assessed_roles_view.dart';
+import '../../features/quality/views/screening_register_view.dart';
 import '../constants/app_permissions.dart';
 import '../routes/app_routes.dart';
 import '../routes/middlewares/auth_route_utils.dart';
@@ -31,6 +34,18 @@ List<RouteBase> buildEngagementsGoRoutes({
     anyOf: const [AppPermissions.contractorsInvite],
     onEnter: () => ImportsBinding(kind: ImportKind.workers).dependencies(),
     child: const CsvImportView(),
+  ),
+  _staffRoute(
+    path: AppRoutes.staffWorkforceScreeningRegister,
+    anyOf: const [AppPermissions.credentialsRead],
+    onEnter: () => ScreeningRegisterBinding().dependencies(),
+    child: const ScreeningRegisterView(),
+  ),
+  _staffRoute(
+    path: AppRoutes.staffWorkforceRiskAssessedRoles,
+    anyOf: const [AppPermissions.credentialsRead],
+    onEnter: () => RiskAssessedRolesBinding().dependencies(),
+    child: const RiskAssessedRolesView(),
   ),
   GoRoute(
     path: AppRoutes.staffWorkforceDetail,

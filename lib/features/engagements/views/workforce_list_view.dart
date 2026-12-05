@@ -23,6 +23,20 @@ class WorkforceListView extends GetView<WorkforceController> {
       appBar: AppBar(
         title: const Text('Support workers'),
         actions: [
+          if (controller.canReadCredentials)
+            IconButton(
+              tooltip: 'Screening register',
+              onPressed: () =>
+                  AppNavigator.push(AppRoutes.staffWorkforceScreeningRegister),
+              icon: const Icon(Icons.badge_outlined),
+            ),
+          if (controller.canReadCredentials)
+            IconButton(
+              tooltip: 'Risk-assessed roles',
+              onPressed: () =>
+                  AppNavigator.push(AppRoutes.staffWorkforceRiskAssessedRoles),
+              icon: const Icon(Icons.work_outline),
+            ),
           if (controller.canInvite)
             IconButton(
               tooltip: 'Import CSV',

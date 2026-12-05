@@ -10,6 +10,7 @@ import '../compliance_ops/views/staff_compliance_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/quality_bindings.dart';
 import 'views/audit_trail_view.dart';
+import 'views/evidence_packs_view.dart';
 import 'views/quality_compliance_hub_view.dart';
 import 'views/quality_section_placeholder_view.dart';
 import 'views/retention_view.dart';
@@ -41,15 +42,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Audit evidence packs',
-          blurb:
-              'One-click participant, worker, and SIL house evidence packs '
-              '(PDF + CSV + manifest).',
-        ),
-      ),
+      binding: EvidencePackBinding(),
+      page: () => staffShellPage(const EvidencePacksView()),
       transition: Transition.fadeIn,
     ),
     GetPage(

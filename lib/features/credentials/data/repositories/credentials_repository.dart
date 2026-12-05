@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+
 import '../../../../shared/utils/name_sort.dart';
 import '../../../quality/data/models/eligibility_as_of_models.dart';
+import '../../../quality/data/models/risk_assessed_role_models.dart';
+import '../../../quality/data/models/screening_register_models.dart';
 import '../datasources/credentials_remote_datasource.dart';
 import '../models/credential_models.dart';
 
@@ -72,4 +76,61 @@ class CredentialsRepository {
     required DateTime date,
   }) =>
       _remote.eligibilityAsOf(contractorId: contractorId, date: date);
+
+  Future<List<ScreeningRegisterRowOut>> getScreeningRegister({
+    DateTime? asOf,
+    bool includeEnded = false,
+  }) =>
+      _remote.getScreeningRegister(asOf: asOf, includeEnded: includeEnded);
+
+  Future<Uint8List> exportScreeningRegisterCsv({
+    DateTime? asOf,
+    bool includeEnded = false,
+  }) =>
+      _remote.exportScreeningRegisterCsv(
+        asOf: asOf,
+        includeEnded: includeEnded,
+      );
+
+  Future<List<RiskAssessedRoleOut>> listRiskAssessedRoles({
+    bool includeEnded = false,
+  }) =>
+      _remote.listRiskAssessedRoles(includeEnded: includeEnded);
+
+  Future<RiskAssessedRoleOut> createRiskAssessedRole({
+    required String roleName,
+    bool isRiskAssessed = true,
+    String? rationale,
+    DateTime? effectiveFrom,
+  }) =>
+      _remote.createRiskAssessedRole(
+        roleName: roleName,
+        isRiskAssessed: isRiskAssessed,
+        rationale: rationale,
+        effectiveFrom: effectiveFrom,
+      );
+
+  Future<RiskAssessedRoleOut> patchRiskAssessedRole(
+    String id, {
+    String? roleName,
+    bool? isRiskAssessed,
+    String? rationale,
+    DateTime? effectiveFrom,
+    DateTime? effectiveTo,
+    bool clearEffectiveTo = false,
+  }) =>
+      _remote.patchRiskAssessedRole(
+        id,
+        roleName: roleName,
+        isRiskAssessed: isRiskAssessed,
+        rationale: rationale,
+        effectiveFrom: effectiveFrom,
+        effectiveTo: effectiveTo,
+        clearEffectiveTo: clearEffectiveTo,
+      );
+
+  Future<List<RiskAssessedRoleChangeOut>> listRiskAssessedRoleHistory({
+    String? roleId,
+  }) =>
+      _remote.listRiskAssessedRoleHistory(roleId: roleId);
 }

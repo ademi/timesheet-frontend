@@ -29,6 +29,10 @@ abstract class AppRoutes {
   static const staffClients = '/staff/clients';
   static const staffClientsImport = '/staff/clients/import';
   static const staffWorkforceImport = '/staff/workforce/import';
+  static const staffWorkforceScreeningRegister =
+      '/staff/workforce/screening-register';
+  static const staffWorkforceRiskAssessedRoles =
+      '/staff/workforce/risk-assessed-roles';
   static const staffClientForm = '/staff/clients/form';
   static const staffClientOnboarding = '/staff/clients/onboarding';
   static const staffClientDetail = '/staff/clients/detail';

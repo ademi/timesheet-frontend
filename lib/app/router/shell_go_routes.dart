@@ -26,6 +26,7 @@ import '../../features/payroll/views/staff_payments_view.dart';
 import '../../features/payroll/views/staff_tenant_settings_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
 import '../../features/quality/views/audit_trail_view.dart';
+import '../../features/quality/views/evidence_packs_view.dart';
 import '../../features/quality/views/quality_compliance_hub_view.dart';
 import '../../features/quality/views/quality_section_placeholder_view.dart';
 import '../../features/quality/views/retention_view.dart';
@@ -110,13 +111,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityAuditPacksExport,
           AppPermissions.auditDomainView,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Audit evidence packs',
-          blurb:
-              'One-click participant, worker, and SIL house evidence packs '
-              '(PDF + CSV + manifest).',
-        ),
+        onEnter: () => EvidencePackBinding().dependencies(),
+        child: const EvidencePacksView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceNdisIncidents,
