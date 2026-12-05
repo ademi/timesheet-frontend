@@ -105,7 +105,8 @@ void main() {
 
       final staff = routes[0] as ShellRoute;
       final contractor = routes[1] as ShellRoute;
-      expect(staff.routes.length, 12);
+      // Staff shell grew with Quality & Compliance sub-routes (FE-0…FE-5).
+      expect(staff.routes.length, 27);
       expect(contractor.routes.length, 7);
 
       final staffPaths =
@@ -117,6 +118,14 @@ void main() {
       expect(staffPaths, contains(AppRoutes.staffSilHouses));
       expect(staffPaths, contains(AppRoutes.staffSilHouseDetail));
       expect(staffPaths, contains(AppRoutes.staffJobs));
+      expect(staffPaths, contains(AppRoutes.staffCompliance));
+      expect(staffPaths, contains(AppRoutes.staffComplianceAuditCycles));
+      expect(staffPaths, contains(AppRoutes.staffComplianceAuditCycleCaps));
+      expect(staffPaths, contains(AppRoutes.staffCompliancePolicies));
+      expect(
+        staffPaths,
+        contains(AppRoutes.staffComplianceCommissionNotifications),
+      );
 
       final contractorPaths =
           contractor.routes.whereType<GoRoute>().map((r) => r.path).toSet();
