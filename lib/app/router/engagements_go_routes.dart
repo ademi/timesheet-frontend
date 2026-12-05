@@ -11,6 +11,7 @@ import '../../features/payroll/views/engagement_rate_form_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
 import '../../features/quality/views/risk_assessed_roles_view.dart';
 import '../../features/quality/views/screening_register_view.dart';
+import '../../features/quality/views/training_view.dart';
 import '../constants/app_permissions.dart';
 import '../routes/app_routes.dart';
 import '../routes/middlewares/auth_route_utils.dart';
@@ -46,6 +47,15 @@ List<RouteBase> buildEngagementsGoRoutes({
     anyOf: const [AppPermissions.credentialsRead],
     onEnter: () => RiskAssessedRolesBinding().dependencies(),
     child: const RiskAssessedRolesView(),
+  ),
+  _staffRoute(
+    path: AppRoutes.staffWorkforceTraining,
+    anyOf: const [
+      AppPermissions.workforceTrainingRead,
+      AppPermissions.workforceTrainingManage,
+    ],
+    onEnter: () => TrainingBinding().dependencies(),
+    child: const TrainingView(),
   ),
   GoRoute(
     path: AppRoutes.staffWorkforceDetail,

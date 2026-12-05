@@ -15,6 +15,7 @@ import '../../sil/data/datasources/sil_remote_datasource.dart';
 import '../../sil/data/repositories/sil_repository.dart';
 import '../../documents/data/datasources/documents_remote_datasource.dart';
 import '../../documents/data/document_pipeline.dart';
+import '../controllers/audit_config_controller.dart';
 import '../controllers/audit_trail_controller.dart';
 import '../controllers/complaints_controller.dart';
 import '../controllers/evidence_pack_controller.dart';
@@ -24,6 +25,7 @@ import '../controllers/retention_controller.dart';
 import '../controllers/risk_assessed_roles_controller.dart';
 import '../controllers/risk_ci_controller.dart';
 import '../controllers/screening_register_controller.dart';
+import '../controllers/training_controller.dart';
 import '../data/datasources/quality_remote_datasource.dart';
 import '../data/repositories/quality_repository.dart';
 
@@ -223,6 +225,43 @@ class ComplaintsBinding extends Bindings {
       () => ComplaintsController(
         repository: Get.find<QualityRepository>(),
         session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+/// Settings → Audit constants & Practice Standards (FE-4.1).
+class AuditConfigBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => AuditConfigController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+/// Workforce → Training matrix, records, gap report, supervision (FE-4.2).
+class TrainingBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    CredentialsBinding.ensureDependencies();
+    EngagementsBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => TrainingController(
+        repository: Get.find<QualityRepository>(),
+        credentialsRepository: Get.find<CredentialsRepository>(),
+        engagementsRepository: Get.find<EngagementsRepository>(),
+        session: Get.find<SessionService>(),
+        documentPipeline: Get.isRegistered<DocumentPipeline>()
+            ? Get.find<DocumentPipeline>()
+            : null,
       ),
     );
   }

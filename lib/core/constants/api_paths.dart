@@ -297,6 +297,16 @@ abstract final class ApiPaths {
     String assessmentId,
   ) =>
       '${clientStrengthsNeedsAssessment(clientId, assessmentId)}/import-to-plan';
+  // FE-4.4 participant file hardening (G13)
+  static String clientServiceAgreements(String clientId) =>
+      '${client(clientId)}/service-agreements';
+  static String clientServiceAgreement(String clientId, String id) =>
+      '${clientServiceAgreements(clientId)}/$id';
+  static String clientRiskAssessments(String clientId) =>
+      '${client(clientId)}/risk-assessments';
+  static String clientRiskAssessment(String clientId, String id) =>
+      '${clientRiskAssessments(clientId)}/$id';
+  static const clientDocumentExpiryDigest = '$clients/document-expiry-digest';
   static String publicClientInvite(String token) =>
       '$_v1/public/client-invites/$token';
   static String publicClientInviteAcknowledge(String token) =>

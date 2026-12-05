@@ -25,6 +25,8 @@ import '../../../jobs/data/models/job_models.dart';
 import '../../../jobs/utils/recurrence_rrule_builder.dart';
 import '../../../jobs/utils/time_window_utils.dart';
 import '../../../payroll/controllers/staff_tenant_settings_controller.dart';
+import '../../../quality/utils/sa_roster_warning.dart';
+import '../../../quality/widgets/sa_roster_warning_banner.dart';
 import '../../../shifts/data/models/shift_models.dart';
 import '../../../shifts/data/models/shift_travel_models.dart';
 import '../../../shifts/utils/allocation_math.dart';
@@ -58,6 +60,8 @@ class RosterComposerController extends GetxController {
       required String title,
     })?
     promptCredentialGateOverride,
+    Future<String?> Function({required List<String> reasons})?
+    promptSaGateOverride,
     RecentClientsPrefs? recentClientsPrefs,
   }) : _facade = facade,
        _clients = clientsRepository,
@@ -70,6 +74,7 @@ class RosterComposerController extends GetxController {
        _confirmPublishOpenSlots = confirmPublishOpenSlots,
        _promptBurnOverride = promptBurnOverride,
        _promptCredentialGateOverride = promptCredentialGateOverride,
+       _promptSaGateOverride = promptSaGateOverride,
        _recentClientsPrefs = recentClientsPrefs;
 
   final ComposerFacade _facade;
@@ -89,6 +94,8 @@ class RosterComposerController extends GetxController {
     required String title,
   })?
   _promptCredentialGateOverride;
+  final Future<String?> Function({required List<String> reasons})?
+  _promptSaGateOverride;
   RecentClientsPrefs? _recentClientsPrefs;
 
   final draft = OccurrenceDraft.oneSession().obs;
@@ -160,6 +167,12 @@ class RosterComposerController extends GetxController {
   final assignOverrideReasons = <String, String>{}.obs;
   /// Structured reasons from ``credential_gate_blocked`` / assign gate on save/publish.
   final credentialGateReasons = <String>[].obs;
+
+  /// G13 soft warn: `sa_missing:{client_id}` from assign/publish responses.
+  final saGateWarnings = <String>[].obs;
+
+  /// G13 hard mode: reasons from ``service_agreement_missing`` (409).
+  final saGateReasons = <String>[].obs;
   bool _workersSectionOpened = false;
 
   // ── Repeat / A7 ──────────────────────────────────────────────────────────
@@ -2620,14 +2633,21 @@ class RosterComposerController extends GetxController {
     // Prefer batch when no override reasons; fall back to one-by-one on gate.
     if (reasons.isEmpty) {
       try {
-        return await _facade.assignShiftBatch(
+        final batched = await _facade.assignShiftBatch(
           shiftId: shiftId,
           contractorIds: toAdd.toList(growable: false),
           taskTemplate: taskTemplate,
         );
+        _collectSaSoftWarnings(batched);
+        return batched;
       } on AppFailure catch (e) {
-        if (!_isAssignOrCredentialGate(e)) rethrow;
-        credentialGateReasons.assignAll(e.eligibilityReasons);
+        if (e.isServiceAgreementMissing) {
+          saGateReasons.assignAll(e.eligibilityReasons);
+        } else if (_isAssignOrCredentialGate(e)) {
+          credentialGateReasons.assignAll(e.eligibilityReasons);
+        } else {
+          rethrow;
+        }
         // Continue one-by-one so each worker can get an audited override.
       }
     }
@@ -2650,13 +2670,34 @@ class RosterComposerController extends GetxController {
     String? overrideReason,
   }) async {
     try {
-      return await _facade.assignShift(
+      final assigned = await _facade.assignShift(
         shiftId: shiftId,
         contractorId: contractorId,
         taskTemplate: taskTemplate,
         reason: overrideReason,
       );
+      _collectSaSoftWarnings(assigned);
+      return assigned;
     } on AppFailure catch (e) {
+      if (e.isServiceAgreementMissing) {
+        saGateReasons.assignAll(e.eligibilityReasons);
+        if (overrideReason != null && overrideReason.trim().isNotEmpty) {
+          rethrow;
+        }
+        final reason = await promptSaGateOverride(
+          reasons: e.eligibilityReasons,
+        );
+        if (reason == null || reason.trim().isEmpty) rethrow;
+        assignOverrideReasons[contractorId] = reason.trim();
+        final assigned = await _facade.assignShift(
+          shiftId: shiftId,
+          contractorId: contractorId,
+          taskTemplate: taskTemplate,
+          reason: reason.trim(),
+        );
+        _collectSaSoftWarnings(assigned);
+        return assigned;
+      }
       if (!_isAssignOrCredentialGate(e)) rethrow;
       credentialGateReasons.assignAll(e.eligibilityReasons);
       if (overrideReason != null && overrideReason.trim().isNotEmpty) {
@@ -2678,6 +2719,13 @@ class RosterComposerController extends GetxController {
         reason: reason.trim(),
       );
     }
+  }
+
+  /// Soft warn (G13): merge `sa_missing:*` codes from a shift response.
+  void _collectSaSoftWarnings(ShiftOut shift) {
+    saGateWarnings.assignAll(
+      mergeSaMissingWarnings(saGateWarnings, shift.warnings),
+    );
   }
 
   bool _isAssignOrCredentialGate(AppFailure e) =>
@@ -2821,6 +2869,7 @@ class RosterComposerController extends GetxController {
     isPublishing.value = true;
     errorMessage.value = null;
     credentialGateReasons.clear();
+    saGateReasons.clear();
     try {
       final shiftId = draft.value.shiftId!;
       // Assignments are already synced in saveDraft — do not assign again
@@ -2835,6 +2884,7 @@ class RosterComposerController extends GetxController {
         ),
       );
       draft.value = draft.value.copyWith(status: published.status);
+      _collectSaSoftWarnings(published);
       if (!Get.testMode) {
         AppToast.success(
           open > 0 ? 'Published — open slots claimable' : 'Published',
@@ -2855,6 +2905,23 @@ class RosterComposerController extends GetxController {
                 e.isAssignGateBlocked
                     ? 'Care / compatibility block'
                     : 'Credentials block assign',
+          );
+          if (reason != null && reason.trim().isNotEmpty) {
+            isPublishing.value = false;
+            return publish(
+              overrideReason: reason.trim(),
+              budgetOverrideReason: budgetOverrideReason,
+              skipOpenSlotsConfirm: true,
+              skipSaveDraft: true,
+            );
+          }
+        }
+      } else if (e.isServiceAgreementMissing) {
+        saGateReasons.assignAll(e.eligibilityReasons);
+        if (overrideReason == null || overrideReason.trim().isEmpty) {
+          final reason = await promptSaGateOverride(
+            reasons: e.eligibilityReasons,
+            actionLabel: 'Override & publish',
           );
           if (reason != null && reason.trim().isNotEmpty) {
             isPublishing.value = false;
@@ -2906,6 +2973,7 @@ class RosterComposerController extends GetxController {
       }
       if (!Get.testMode &&
           !_isAssignOrCredentialGate(e) &&
+          !e.isServiceAgreementMissing &&
           !e.isBudgetBurnBlocked) {
         AppToast.error('Could not publish', errorMessage.value!);
       } else if (!Get.testMode && e.isBudgetOverrideForbidden) {
@@ -2993,6 +3061,75 @@ class RosterComposerController extends GetxController {
       ),
     );
     return result;
+  }
+
+  /// Hard-mode SA gate (G13) — audited override, mirrors credential gate UX.
+  @visibleForTesting
+  Future<String?> promptSaGateOverride({
+    required List<String> reasons,
+    String actionLabel = 'Continue with override',
+  }) async {
+    final custom = _promptSaGateOverride;
+    if (custom != null) return custom(reasons: reasons);
+    if (Get.testMode) return null;
+    final controller = TextEditingController();
+    final result = await Get.dialog<String>(
+      AlertDialog(
+        title: const Text(saGateOverrideTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (reasons.isNotEmpty)
+                SaRosterWarningBanner(
+                  warnings: reasons,
+                  nameFor: _saParticipantName,
+                )
+              else
+                const Text(saMissingBannerBody),
+              const SizedBox(height: 12),
+              const Text(
+                'To continue, enter an audited override reason '
+                '(no silent bypass).',
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: controller,
+                decoration: const InputDecoration(
+                  labelText: 'Override reason',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
+                autofocus: true,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isEmpty) return;
+              Get.back(result: text);
+            },
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    return result;
+  }
+
+  String? _saParticipantName(String clientId) {
+    for (final p in shiftParticipants) {
+      if (p.participantId == clientId) return p.participantName;
+    }
+    return null;
   }
 
   @visibleForTesting

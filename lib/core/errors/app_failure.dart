@@ -46,6 +46,9 @@ class AppFailure implements Exception {
 
   bool get isAssignGateBlocked => code == 'assign_gate_blocked';
 
+  /// G13 hard mode: participant has no active signed Service Agreement.
+  bool get isServiceAgreementMissing => code == 'service_agreement_missing';
+
   bool get isBudgetBurnBlocked => code == 'budget_burn_blocked';
 
   bool get isBudgetOverrideForbidden => code == 'budget_override_forbidden';
@@ -206,6 +209,26 @@ class AppFailure implements Exception {
             })
             .toList(growable: false);
       }
+      // G13: `service_agreement_missing` may list client ids instead of reasons.
+      if (detailMap['code']?.toString() == 'service_agreement_missing') {
+        final ids = <String>[];
+        void addId(Object? raw) {
+          final s = raw?.toString().trim() ?? '';
+          if (s.isNotEmpty && !ids.contains(s)) ids.add(s);
+        }
+
+        for (final key in const ['client_ids', 'clients', 'missing_client_ids']) {
+          final raw = detailMap[key];
+          if (raw is! List) continue;
+          for (final item in raw) {
+            addId(item is Map ? (item['client_id'] ?? item['id']) : item);
+          }
+        }
+        addId(detailMap['client_id']);
+        if (ids.isNotEmpty) {
+          return ids.map((id) => 'sa_missing:$id').toList(growable: false);
+        }
+      }
       final burn = detailMap['burn'];
       if (burn is Map) {
         final burnMap = Map<String, dynamic>.from(burn);
@@ -263,6 +286,7 @@ class AppFailure implements Exception {
       'eligibility_incomplete',
       'credential_gate_blocked',
       'assign_gate_blocked',
+      'service_agreement_missing',
       'budget_burn_blocked',
       'budget_override_forbidden',
       'counsel_pending',
@@ -398,6 +422,7 @@ class AppFailure implements Exception {
       case 'eligibility_incomplete':
       case 'credential_gate_blocked':
       case 'assign_gate_blocked':
+      case 'service_agreement_missing':
       case 'budget_burn_blocked':
       case 'budget_override_forbidden':
       case 'geofence_rejected':
@@ -522,6 +547,10 @@ class AppFailure implements Exception {
         return 'Screening or credentials block this roster action — review the listed items or provide an audited override reason.';
       case 'assign_gate_blocked':
         return 'Care competency or housemate compatibility blocks this assign — review the listed items or provide an audited override reason.';
+      case 'service_agreement_missing':
+        return 'No active signed Service Agreement for a participant on this '
+            'shift — records commonly sampled during NDIS audits. Review the '
+            'listed participants or provide an audited override reason.';
       case 'compat_subject_required':
         return 'Compatibility rules need a housemate. Link a participant first, then choose who the rule is against.';
       case 'job_not_linked':

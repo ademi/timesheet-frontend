@@ -4,6 +4,7 @@ import '../datasources/clients_remote_datasource.dart';
 import '../models/budget_summary_models.dart';
 import '../models/client_models.dart';
 import '../models/client_profile_models.dart';
+import '../models/participant_file_models.dart';
 import '../models/support_plan_models.dart';
 import '../models/strengths_needs_models.dart';
 
@@ -200,4 +201,47 @@ class ClientsRepository {
     List<ClientFormDefaultItem> defaults,
   ) =>
       _remote.replaceClientFormDefaults(clientId, defaults);
+
+  // FE-4.4 participant file hardening
+  Future<List<ServiceAgreementOut>> listServiceAgreements(String clientId) async {
+    final items = await _remote.listServiceAgreements(clientId);
+    return [...items]..sort((a, b) => b.versionNumber.compareTo(a.versionNumber));
+  }
+
+  Future<ServiceAgreementOut> createServiceAgreement(
+    String clientId,
+    ServiceAgreementCreateRequest body,
+  ) => _remote.createServiceAgreement(clientId, body);
+
+  Future<ServiceAgreementOut> getServiceAgreement(String clientId, String id) =>
+      _remote.getServiceAgreement(clientId, id);
+
+  Future<ServiceAgreementOut> patchServiceAgreement(
+    String clientId,
+    String id,
+    ServiceAgreementPatchRequest body,
+  ) => _remote.patchServiceAgreement(clientId, id, body);
+
+  Future<List<RiskAssessmentOut>> listRiskAssessments(String clientId) async {
+    final items = await _remote.listRiskAssessments(clientId);
+    return [...items]..sort((a, b) => b.version.compareTo(a.version));
+  }
+
+  Future<RiskAssessmentOut> createRiskAssessment(
+    String clientId,
+    RiskAssessmentCreateRequest body,
+  ) => _remote.createRiskAssessment(clientId, body);
+
+  Future<RiskAssessmentOut> getRiskAssessment(String clientId, String id) =>
+      _remote.getRiskAssessment(clientId, id);
+
+  Future<RiskAssessmentOut> patchRiskAssessment(
+    String clientId,
+    String id,
+    RiskAssessmentPatchRequest body,
+  ) => _remote.patchRiskAssessment(clientId, id, body);
+
+  Future<List<DocumentExpiryDigestItem>> listDocumentExpiryDigest({
+    int withinDays = 90,
+  }) => _remote.listDocumentExpiryDigest(withinDays: withinDays);
 }

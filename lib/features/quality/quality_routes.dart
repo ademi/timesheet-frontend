@@ -9,6 +9,7 @@ import '../compliance_ops/bindings/compliance_ops_binding.dart';
 import '../compliance_ops/views/staff_compliance_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/quality_bindings.dart';
+import 'views/audit_config_view.dart';
 import 'views/audit_trail_view.dart';
 import 'views/complaints_view.dart';
 import 'views/evidence_packs_view.dart';
@@ -22,6 +23,17 @@ abstract final class QualityPages {
   QualityPages._();
 
   static List<GetPage> get routes => [
+    GetPage(
+      name: AppRoutes.staffAuditConfig,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(anyOf: AppPermissions.auditConfigReadAnyOf),
+      ],
+      binding: AuditConfigBinding(),
+      page: () => const AuditConfigView(),
+      transition: Transition.rightToLeft,
+    ),
     GetPage(
       name: AppRoutes.staffCompliance,
       middlewares: [

@@ -8,8 +8,10 @@ import '../models/audit_pack_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
 import '../models/ndis_incident_models.dart';
+import '../models/quality_config_models.dart';
 import '../models/retention_models.dart';
 import '../models/risk_ci_models.dart';
+import '../models/training_models.dart';
 
 /// Remote for `/v1/quality/*`, domain audit trail, and retention APIs.
 class QualityRemoteDataSource {
@@ -35,6 +37,149 @@ class QualityRemoteDataSource {
     try {
       final res = await _dio.get<Map<String, dynamic>>(ApiPaths.qualityConfig);
       return Map<String, dynamic>.from(res.data ?? const {});
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Tenant config + Practice Standards (FE-4.1) -------------------------
+
+  Future<QualityConfigOut> getQualityConfig() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(ApiPaths.qualityConfig);
+      return QualityConfigOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  /// PATCH tenant overrides. Keys mapped to `null` clear the override.
+  Future<QualityConfigOut> patchQualityConfig(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityConfig,
+        data: body,
+      );
+      return QualityConfigOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<PracticeStandardOut>> listStandards({
+    String? frameworkCode,
+    String? domain,
+    String? module,
+    bool? active,
+    int limit = 500,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityStandards,
+        queryParameters: {
+          if (frameworkCode != null && frameworkCode.isNotEmpty)
+            'framework_code': frameworkCode,
+          if (domain != null && domain.isNotEmpty) 'domain': domain,
+          if (module != null && module.isNotEmpty) 'module': module,
+          if (active != null) 'active': active,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, PracticeStandardOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<PracticeStandardOut> createStandard(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityStandards,
+        data: body,
+      );
+      return PracticeStandardOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<PracticeStandardOut> patchStandard(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityStandard(id),
+        data: body,
+      );
+      return PracticeStandardOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<EvidenceMappingOut>> listStandardMappings({
+    String? standardId,
+    String? recordType,
+    int limit = 500,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityStandardsMappings,
+        queryParameters: {
+          if (standardId != null && standardId.isNotEmpty)
+            'standard_id': standardId,
+          if (recordType != null && recordType.isNotEmpty)
+            'record_type': recordType,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, EvidenceMappingOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EvidenceMappingOut> createStandardMapping(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityStandardsMappings,
+        data: body,
+      );
+      return EvidenceMappingOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EvidenceMappingOut> patchStandardMapping(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityStandardsMapping(id),
+        data: body,
+      );
+      return EvidenceMappingOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }
@@ -857,6 +1002,240 @@ class QualityRemoteDataSource {
         );
       }
       return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Workforce training & supervision (FE-4.2) ---------------------------
+
+  Future<List<TrainingMatrixRowOut>> listTrainingMatrix({
+    String? roleId,
+    int limit = 500,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.workforceTrainingMatrix,
+        queryParameters: {
+          if (roleId != null && roleId.isNotEmpty)
+            'risk_assessed_role_id': roleId,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, TrainingMatrixRowOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<TrainingMatrixRowOut> createTrainingMatrixItem(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.workforceTrainingMatrix,
+        data: body,
+      );
+      return TrainingMatrixRowOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<TrainingMatrixRowOut> patchTrainingMatrixItem(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.workforceTrainingMatrixItem(id),
+        data: body,
+      );
+      return TrainingMatrixRowOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<void> deleteTrainingMatrixItem(String id) async {
+    try {
+      await _dio.delete<dynamic>(ApiPaths.workforceTrainingMatrixItem(id));
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<TrainingRecordOut>> listTrainingRecords({
+    String? contractorId,
+    String? topic,
+    String? status,
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.workforceTrainingRecords,
+        queryParameters: {
+          if (contractorId != null && contractorId.isNotEmpty)
+            'contractor_id': contractorId,
+          if (topic != null && topic.isNotEmpty) 'topic': topic,
+          if (status != null && status.isNotEmpty) 'status': status,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, TrainingRecordOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<TrainingRecordOut> createTrainingRecord(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.workforceTrainingRecords,
+        data: body,
+      );
+      return TrainingRecordOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<TrainingRecordOut> patchTrainingRecord(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.workforceTrainingRecord(id),
+        data: body,
+      );
+      return TrainingRecordOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Map<String, dynamic> _gapQuery({
+    String? contractorId,
+    String? roleId,
+    String? topic,
+  }) => {
+    if (contractorId != null && contractorId.isNotEmpty)
+      'contractor_id': contractorId,
+    if (roleId != null && roleId.isNotEmpty) 'risk_assessed_role_id': roleId,
+    if (topic != null && topic.isNotEmpty) 'topic': topic,
+  };
+
+  Future<List<TrainingGapOut>> listTrainingGaps({
+    String? contractorId,
+    String? roleId,
+    String? topic,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.workforceTrainingGaps,
+        queryParameters: {
+          'format': 'json',
+          ..._gapQuery(contractorId: contractorId, roleId: roleId, topic: topic),
+        },
+      );
+      return _mapList(res.data, TrainingGapOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> exportTrainingGapsCsv({
+    String? contractorId,
+    String? roleId,
+    String? topic,
+  }) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.workforceTrainingGaps,
+        queryParameters: {
+          'format': 'csv',
+          ..._gapQuery(contractorId: contractorId, roleId: roleId, topic: topic),
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty training gap export',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<SupervisionSessionOut>> listSupervisionSessions({
+    String? contractorId,
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.workforceSupervisionSessions,
+        queryParameters: {
+          if (contractorId != null && contractorId.isNotEmpty)
+            'contractor_id': contractorId,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, SupervisionSessionOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<SupervisionSessionOut> createSupervisionSession(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.workforceSupervisionSessions,
+        data: body,
+      );
+      return SupervisionSessionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<SupervisionSessionOut> patchSupervisionSession(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.workforceSupervisionSession(id),
+        data: body,
+      );
+      return SupervisionSessionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }

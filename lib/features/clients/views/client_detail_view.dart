@@ -10,15 +10,20 @@ import '../../../shared/widgets/form_sticky_actions.dart';
 import '../../../shared/widgets/profile_photo_editor.dart';
 import '../../../shared/widgets/subject_tab_bar.dart';
 import '../controllers/clients_controller.dart';
+import '../controllers/participant_file_controller.dart';
 import '../controllers/support_plan_controller.dart';
 import '../data/models/client_models.dart';
+import '../data/models/participant_file_models.dart';
 import '../widgets/client_detail_care_plan_section.dart';
 import '../widgets/client_detail_contacts_section.dart';
 import '../widgets/client_detail_overview_section.dart';
 import '../widgets/client_detail_profile_section.dart';
+import '../widgets/client_detail_risk_assessments_section.dart';
+import '../widgets/client_detail_service_agreements_section.dart';
 import '../widgets/client_detail_sites_section.dart';
 import '../widgets/client_detail_visits_section.dart';
 import '../widgets/ndis_capture_prompt.dart';
+import '../widgets/participant_file_widgets.dart';
 
 class ClientDetailView extends GetView<ClientsController> {
   const ClientDetailView({super.key});
@@ -30,6 +35,8 @@ class ClientDetailView extends GetView<ClientsController> {
     'People',
     'Places',
     'Visits',
+    'Agreements',
+    'Risk',
   ];
 
   @override
@@ -161,6 +168,13 @@ class ClientDetailView extends GetView<ClientsController> {
                               : null,
                     ),
                   ],
+                  if (controller.documentExpiryItems.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DocumentExpiryBanner(
+                      items: controller.documentExpiryItems.toList(),
+                      onTapItem: _openDigestItem,
+                    ),
+                  ],
                   if (controller.showNdisCapturePrompt) ...[
                     const SizedBox(height: 12),
                     NdisCapturePrompt(
@@ -281,6 +295,28 @@ class ClientDetailView extends GetView<ClientsController> {
             onOpenOngoing: controller.openOngoingSupport,
           ),
         );
+      case ClientsController.tabAgreements:
+        if (!Get.isRegistered<ParticipantFileController>()) {
+          return _scrollTab(_participantFileUnavailable());
+        }
+        return _scrollTab(
+          ClientDetailServiceAgreementsSection(
+            controller: Get.find<ParticipantFileController>(),
+            canEdit: canEdit,
+            onOpenDocument: controller.openClientDocument,
+          ),
+        );
+      case ClientsController.tabRiskAssessments:
+        if (!Get.isRegistered<ParticipantFileController>()) {
+          return _scrollTab(_participantFileUnavailable());
+        }
+        return _scrollTab(
+          ClientDetailRiskAssessmentsSection(
+            controller: Get.find<ParticipantFileController>(),
+            canEdit: canEdit,
+            onOpenDocument: controller.openClientDocument,
+          ),
+        );
       case ClientsController.tabProfile:
         return _scrollTab(ClientDetailProfileSection(controller: controller));
       case ClientsController.tabOverview:
@@ -291,6 +327,22 @@ class ClientDetailView extends GetView<ClientsController> {
             canEditOverride: canEdit,
           ),
         );
+    }
+  }
+
+  Widget _participantFileUnavailable() => const Text(
+    'You need clients.read to view the participant file.',
+    style: TextStyle(color: AppColors.textMuted),
+  );
+
+  /// Banner row tap → the tab that fixes it (consent expiry → Profile & docs).
+  void _openDigestItem(DocumentExpiryDigestItem item) {
+    if (item.isServiceAgreement) {
+      controller.tabIndex.value = ClientsController.tabAgreements;
+    } else if (item.isRiskAssessment) {
+      controller.tabIndex.value = ClientsController.tabRiskAssessments;
+    } else {
+      controller.tabIndex.value = ClientsController.tabProfile;
     }
   }
 

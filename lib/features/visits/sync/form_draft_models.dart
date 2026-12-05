@@ -16,6 +16,7 @@ class FormDraftItem {
     this.attempts = 0,
     this.lastError,
     this.isTerminalFailure = false,
+    this.linkedGoalIds = const <String>[],
   });
 
   final String draftKey;
@@ -33,6 +34,9 @@ class FormDraftItem {
   final int attempts;
   final String? lastError;
   final bool isTerminalFailure;
+
+  /// Optional support plan goals linked to the note (G12).
+  final List<String> linkedGoalIds;
 
   static String makeKey({
     required String visitId,
@@ -62,6 +66,7 @@ class FormDraftItem {
         'attempts': attempts,
         'last_error': lastError,
         'is_terminal_failure': isTerminalFailure,
+        if (linkedGoalIds.isNotEmpty) 'linked_goal_ids': linkedGoalIds,
       };
 
   factory FormDraftItem.fromJson(Map<String, dynamic> j) {
@@ -89,6 +94,12 @@ class FormDraftItem {
       attempts: j['attempts'] as int? ?? 0,
       lastError: j['last_error'] as String?,
       isTerminalFailure: j['is_terminal_failure'] as bool? ?? false,
+      linkedGoalIds: j['linked_goal_ids'] is List
+          ? (j['linked_goal_ids'] as List)
+              .map((e) => e.toString())
+              .where((e) => e.isNotEmpty)
+              .toList()
+          : const <String>[],
     );
   }
 
@@ -103,6 +114,7 @@ class FormDraftItem {
     String? lastError,
     bool clearLastError = false,
     bool? isTerminalFailure,
+    List<String>? linkedGoalIds,
   }) =>
       FormDraftItem(
         draftKey: draftKey,
@@ -118,6 +130,7 @@ class FormDraftItem {
         attempts: attempts ?? this.attempts,
         lastError: clearLastError ? null : (lastError ?? this.lastError),
         isTerminalFailure: isTerminalFailure ?? this.isTerminalFailure,
+        linkedGoalIds: linkedGoalIds ?? this.linkedGoalIds,
       );
 }
 

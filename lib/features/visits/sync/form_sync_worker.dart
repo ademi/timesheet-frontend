@@ -130,6 +130,7 @@ class FormSyncWorker with WidgetsBindingObserver {
           formTemplateId: item.formTemplateId,
           payloadJson: item.payloadJson,
           clientEventId: eventId,
+          linkedGoalIds: item.linkedGoalIds,
         ),
       );
       await store.ack(item.draftKey);

@@ -25,6 +25,14 @@ bool _canManageXero() {
   );
 }
 
+bool _canViewAuditConfig() {
+  if (!Get.isRegistered<SessionService>()) return false;
+  return Get.find<SessionService>().hasAny(const [
+    AppPermissions.tenantsRead,
+    AppPermissions.tenantsManage,
+  ]);
+}
+
 class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
   const StaffTenantSettingsView({super.key});
 
@@ -154,6 +162,16 @@ class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
                       ),
                       onTap:
                           () => AppNavigator.push(AppRoutes.staffXeroSettings),
+                    ),
+                  if (_canViewAuditConfig())
+                    ListTile(
+                      key: const Key('settings-audit-config-tile'),
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: const Text('Audit constants & standards'),
+                      subtitle: const Text(
+                        'Alert timings, practice standards and evidence mappings',
+                      ),
+                      onTap: () => AppNavigator.push(AppRoutes.staffAuditConfig),
                     ),
                   ListTile(
                     leading: const Icon(Icons.flag_outlined),

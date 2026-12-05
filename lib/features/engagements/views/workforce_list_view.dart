@@ -37,6 +37,13 @@ class WorkforceListView extends GetView<WorkforceController> {
                   AppNavigator.push(AppRoutes.staffWorkforceRiskAssessedRoles),
               icon: const Icon(Icons.work_outline),
             ),
+          if (controller.canReadTraining)
+            IconButton(
+              tooltip: 'Training & supervision',
+              onPressed: () =>
+                  AppNavigator.push(AppRoutes.staffWorkforceTraining),
+              icon: const Icon(Icons.school_outlined),
+            ),
           if (controller.canInvite)
             IconButton(
               tooltip: 'Import CSV',

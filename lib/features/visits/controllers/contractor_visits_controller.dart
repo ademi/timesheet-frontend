@@ -645,6 +645,7 @@ class ContractorVisitsController extends GetxController {
   Future<void> submitForm(
     VisitFormRequirement req, {
     required Map<String, dynamic> payloadJson,
+    List<String> linkedGoalIds = const <String>[],
   }) async {
     final visit = selected.value;
     if (visit == null) return;
@@ -674,6 +675,7 @@ class ContractorVisitsController extends GetxController {
           updatedAtIso: DateTime.now().toUtc().toIso8601String(),
           clientEventId: clientEventId,
           stage: FormDraftStage.queued,
+          linkedGoalIds: linkedGoalIds,
         ),
       );
       formDraftRevision.value++;
@@ -698,6 +700,7 @@ class ContractorVisitsController extends GetxController {
           formTemplateId: req.formTemplateId,
           payloadJson: payloadJson,
           clientEventId: clientEventId,
+          linkedGoalIds: linkedGoalIds,
         ),
       );
       await formDraftStore.ack(draftKey);

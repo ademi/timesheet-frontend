@@ -6,6 +6,7 @@ import '../../../../shared/models/profile_photo_models.dart';
 import '../models/budget_summary_models.dart';
 import '../models/client_models.dart';
 import '../models/client_profile_models.dart';
+import '../models/participant_file_models.dart';
 import '../models/support_plan_models.dart';
 import '../models/strengths_needs_models.dart';
 
@@ -729,6 +730,160 @@ class ClientsRemoteDataSource {
         },
       );
       return _mapList(response.data, ClientFormDefaultOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // ── FE-4.4 participant file (service agreements / risk / digest) ─────────
+
+  Future<List<ServiceAgreementOut>> listServiceAgreements(
+    String clientId,
+  ) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        ApiPaths.clientServiceAgreements(clientId),
+      );
+      return _mapList(response.data, ServiceAgreementOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ServiceAgreementOut> createServiceAgreement(
+    String clientId,
+    ServiceAgreementCreateRequest body,
+  ) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.clientServiceAgreements(clientId),
+        data: body.toJson(),
+      );
+      return _require(
+        response.data,
+        ServiceAgreementOut.fromJson,
+        'service agreement',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ServiceAgreementOut> getServiceAgreement(
+    String clientId,
+    String id,
+  ) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.clientServiceAgreement(clientId, id),
+      );
+      return _require(
+        response.data,
+        ServiceAgreementOut.fromJson,
+        'service agreement',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ServiceAgreementOut> patchServiceAgreement(
+    String clientId,
+    String id,
+    ServiceAgreementPatchRequest body,
+  ) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.clientServiceAgreement(clientId, id),
+        data: body.toJson(),
+      );
+      return _require(
+        response.data,
+        ServiceAgreementOut.fromJson,
+        'service agreement',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<RiskAssessmentOut>> listRiskAssessments(String clientId) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        ApiPaths.clientRiskAssessments(clientId),
+      );
+      return _mapList(response.data, RiskAssessmentOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RiskAssessmentOut> createRiskAssessment(
+    String clientId,
+    RiskAssessmentCreateRequest body,
+  ) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.clientRiskAssessments(clientId),
+        data: body.toJson(),
+      );
+      return _require(
+        response.data,
+        RiskAssessmentOut.fromJson,
+        'risk assessment',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RiskAssessmentOut> getRiskAssessment(
+    String clientId,
+    String id,
+  ) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.clientRiskAssessment(clientId, id),
+      );
+      return _require(
+        response.data,
+        RiskAssessmentOut.fromJson,
+        'risk assessment',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RiskAssessmentOut> patchRiskAssessment(
+    String clientId,
+    String id,
+    RiskAssessmentPatchRequest body,
+  ) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.clientRiskAssessment(clientId, id),
+        data: body.toJson(),
+      );
+      return _require(
+        response.data,
+        RiskAssessmentOut.fromJson,
+        'risk assessment',
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<DocumentExpiryDigestItem>> listDocumentExpiryDigest({
+    int withinDays = 90,
+  }) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        ApiPaths.clientDocumentExpiryDigest,
+        queryParameters: {'within_days': withinDays},
+      );
+      return parseDocumentExpiryDigest(response.data);
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }

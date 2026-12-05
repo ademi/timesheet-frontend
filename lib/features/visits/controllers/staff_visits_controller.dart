@@ -13,6 +13,8 @@ import '../../../core/time/tenant_civil_time.dart';
 import '../../../shared/utils/name_sort.dart';
 import '../../../shared/widgets/app_toast.dart';
 import '../../../shared/widgets/eligibility_incomplete_panel.dart';
+import '../../quality/utils/sa_roster_warning.dart';
+import '../../quality/widgets/sa_roster_warning_banner.dart';
 import '../../payroll/controllers/staff_tenant_settings_controller.dart';
 import '../../payroll/data/repositories/payroll_repository.dart';
 import '../../clients/data/repositories/clients_repository.dart';
@@ -81,6 +83,12 @@ class StaffVisitsController extends GetxController {
 
   /// Structured reasons from ``credential_gate_blocked`` on assign/publish.
   final credentialGateReasons = <String>[].obs;
+
+  /// G13 soft warn: `sa_missing:{client_id}` codes from the last publish/assign.
+  final saGateWarnings = <String>[].obs;
+
+  /// G13 hard mode: `sa_missing:{client_id}` reasons from ``service_agreement_missing``.
+  final saGateReasons = <String>[].obs;
   final overlay = Rxn<RosterOverlayOut>();
   final overlayWarning = RxnString();
   final boardVisits = <VisitOut>[].obs;
@@ -896,6 +904,8 @@ class StaffVisitsController extends GetxController {
     isSaving.value = true;
     errorMessage.value = null;
     credentialGateReasons.clear();
+    saGateReasons.clear();
+    saGateWarnings.clear();
     try {
       selectedShift.value = await _shiftsRepository.publishShift(
         shift.id,
@@ -904,6 +914,7 @@ class StaffVisitsController extends GetxController {
           budgetOverrideReason: budgetOverrideReason,
         ),
       );
+      _applySaSoftWarnings(selectedShift.value);
       if (!Get.testMode) {
         AppToast.success('Published', selectedShift.value!.jobTitle);
       }
@@ -926,6 +937,22 @@ class StaffVisitsController extends GetxController {
               overrideReason: reason.trim(),
               budgetOverrideReason: budgetOverrideReason,
             );
+          }
+        }
+      } else if (e.isServiceAgreementMissing) {
+        saGateReasons.assignAll(e.eligibilityReasons);
+        if (overrideReason == null || overrideReason.trim().isEmpty) {
+          final reason = await promptSaGateOverride(
+            reasons: e.eligibilityReasons,
+            actionLabel: 'Publish with override',
+          );
+          if (reason != null && reason.trim().isNotEmpty) {
+            isSaving.value = false;
+            await publishSelectedShift(
+              overrideReason: reason.trim(),
+              budgetOverrideReason: budgetOverrideReason,
+            );
+            return;
           }
         }
       } else if (e.isBudgetBurnBlocked) {
@@ -1171,12 +1198,15 @@ class StaffVisitsController extends GetxController {
     isSaving.value = true;
     errorMessage.value = null;
     credentialGateReasons.clear();
+    saGateReasons.clear();
+    saGateWarnings.clear();
     try {
       selectedShift.value = await _shiftsRepository.assignShift(
         shiftId: shift.id,
         contractorId: contractorId,
         overrideReason: overrideReason,
       );
+      _applySaSoftWarnings(selectedShift.value);
       await load();
     } on AppFailure catch (e) {
       errorMessage.value = e.message;
@@ -1199,10 +1229,105 @@ class StaffVisitsController extends GetxController {
             );
           }
         }
+      } else if (e.isServiceAgreementMissing) {
+        saGateReasons.assignAll(e.eligibilityReasons);
+        if (overrideReason == null || overrideReason.trim().isEmpty) {
+          final reason = await promptSaGateOverride(
+            reasons: e.eligibilityReasons,
+            actionLabel: 'Assign with override',
+          );
+          if (reason != null && reason.trim().isNotEmpty) {
+            isSaving.value = false;
+            await assignSelectedShift(
+              contractorId,
+              skipConfirm: true,
+              overrideReason: reason.trim(),
+            );
+            return;
+          }
+        }
       }
     } finally {
       isSaving.value = false;
     }
+  }
+
+  /// Soft warn (G13): copy `sa_missing:*` codes from the shift response.
+  void _applySaSoftWarnings(ShiftOut? shift) {
+    saGateWarnings.assignAll(
+      shift == null ? const <String>[] : filterSaMissingWarnings(shift.warnings),
+    );
+  }
+
+  /// Client display name for [clientId] using the selected shift, if known.
+  String? saParticipantName(String clientId) {
+    final shift = selectedShift.value;
+    if (shift == null) return null;
+    if (shift.clientId == clientId) return shift.clientName;
+    for (final p in shift.participants) {
+      if (p.participantId == clientId) return p.participantName;
+    }
+    return null;
+  }
+
+  /// Hard-mode SA gate (G13) — audited override, mirrors credential gate UX.
+  @visibleForTesting
+  Future<String?> promptSaGateOverride({
+    required List<String> reasons,
+    String actionLabel = 'Continue with override',
+  }) async {
+    if (Get.testMode) return null;
+    final controller = TextEditingController();
+    final result = await Get.dialog<String>(
+      AlertDialog(
+        title: const Text(saGateOverrideTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (reasons.isNotEmpty)
+                SaRosterWarningBanner(
+                  warnings: reasons,
+                  nameFor: saParticipantName,
+                )
+              else
+                const Text(saMissingBannerBody),
+              const SizedBox(height: 12),
+              const Text(
+                'To continue, enter an audited override reason '
+                '(no silent bypass).',
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: controller,
+                decoration: const InputDecoration(
+                  labelText: 'Override reason',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
+                autofocus: true,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isEmpty) return;
+              Get.back(result: text);
+            },
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    return result;
   }
 
   @visibleForTesting

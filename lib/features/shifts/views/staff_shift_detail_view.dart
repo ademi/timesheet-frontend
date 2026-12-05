@@ -10,6 +10,8 @@ import '../../../shared/utils/humanize_label.dart';
 import '../../../shared/utils/visit_datetime_format.dart';
 import '../../../shared/widgets/async_action.dart';
 import '../../../shared/widgets/eligibility_incomplete_panel.dart';
+import '../../quality/utils/sa_roster_warning.dart';
+import '../../quality/widgets/sa_roster_warning_banner.dart';
 import '../../shifts/data/models/shift_models.dart';
 import '../../shifts/data/models/shift_travel_models.dart';
 import '../../shifts/utils/allocation_math.dart';
@@ -91,6 +93,26 @@ class _StaffShiftDetailViewState extends State<StaffShiftDetailView> {
                             title: 'Screening / credentials incomplete',
                             reasons:
                                 controller.credentialGateReasons.toList(),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (controller.saGateReasons.isNotEmpty) ...[
+                          SaRosterWarningBanner(
+                            title: saGateOverrideTitle,
+                            warnings: controller.saGateReasons.toList(),
+                            nameFor: controller.saParticipantName,
+                          ),
+                          const SizedBox(height: 12),
+                        ] else if (mergeSaMissingWarnings(
+                          controller.saGateWarnings,
+                          shift.warnings,
+                        ).isNotEmpty) ...[
+                          SaRosterWarningBanner(
+                            warnings: mergeSaMissingWarnings(
+                              controller.saGateWarnings,
+                              shift.warnings,
+                            ),
+                            nameFor: controller.saParticipantName,
                           ),
                           const SizedBox(height: 12),
                         ],
@@ -177,9 +199,12 @@ class _StaffShiftDetailViewState extends State<StaffShiftDetailView> {
                         ] else ...[
                           Text('Support workers planned: ${shift.workerCount}'),
                         ],
-                        if (shift.warnings.isNotEmpty) ...[
+                        if (shift.warnings
+                            .any((w) => !isSaMissingWarning(w))) ...[
                           const SizedBox(height: 8),
-                          for (final w in shift.warnings)
+                          for (final w in shift.warnings.where(
+                            (w) => !isSaMissingWarning(w),
+                          ))
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Text(

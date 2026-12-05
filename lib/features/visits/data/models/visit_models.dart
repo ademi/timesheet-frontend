@@ -185,6 +185,7 @@ class VisitFormSubmissionOut {
     this.authorRole,
     this.isLateEntry = false,
     this.lateEntryMinutes,
+    this.linkedGoalIds = const <String>[],
   });
 
   final String id;
@@ -200,8 +201,12 @@ class VisitFormSubmissionOut {
   final bool isLateEntry;
   final int? lateEntryMinutes;
 
+  /// Support plan goal ids linked to this progress note (G12).
+  final List<String> linkedGoalIds;
+
   factory VisitFormSubmissionOut.fromJson(Map<String, dynamic> json) {
     final payload = json['payload_json'];
+    final goalsRaw = json['linked_goal_ids'];
     return VisitFormSubmissionOut(
       id: json['id'].toString(),
       formTemplateId: json['form_template_id'].toString(),
@@ -224,6 +229,12 @@ class VisitFormSubmissionOut {
       authorRole: json['author_role']?.toString(),
       isLateEntry: json['is_late_entry'] == true,
       lateEntryMinutes: (json['late_entry_minutes'] as num?)?.toInt(),
+      linkedGoalIds: goalsRaw is List
+          ? goalsRaw
+              .map((e) => e.toString())
+              .where((s) => s.isNotEmpty)
+              .toList()
+          : const <String>[],
     );
   }
 }
@@ -558,6 +569,7 @@ class VisitFormSubmitRequest {
     this.deviceRecordedAt,
     this.backfillReason,
     this.amendmentReason,
+    this.linkedGoalIds = const <String>[],
   });
 
   final String formTemplateId;
@@ -566,6 +578,7 @@ class VisitFormSubmitRequest {
   final DateTime? deviceRecordedAt;
   final String? backfillReason;
   final String? amendmentReason;
+  final List<String> linkedGoalIds;
 
   Map<String, dynamic> toJson() => {
     'form_template_id': formTemplateId,
@@ -578,6 +591,7 @@ class VisitFormSubmitRequest {
       'backfill_reason': backfillReason!.trim(),
     if (amendmentReason != null && amendmentReason!.trim().isNotEmpty)
       'amendment_reason': amendmentReason!.trim(),
+    if (linkedGoalIds.isNotEmpty) 'linked_goal_ids': linkedGoalIds,
   };
 }
 

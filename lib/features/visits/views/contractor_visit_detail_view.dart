@@ -9,6 +9,7 @@ import '../../../shared/utils/external_url.dart';
 import '../../../shared/utils/humanize_label.dart';
 import '../../../shared/utils/visit_datetime_format.dart';
 import '../../../shared/widgets/async_action.dart';
+import '../../clients/data/repositories/clients_repository.dart';
 import '../../quality/bindings/quality_bindings.dart';
 import '../../quality/data/repositories/quality_repository.dart';
 import '../../quality/widgets/worker_complaint_sheet.dart';
@@ -17,6 +18,7 @@ import '../controllers/contractor_visits_controller.dart';
 import '../controllers/visit_shift_brief_controller.dart';
 import '../data/models/visit_models.dart';
 import '../services/visit_location_service.dart';
+import '../widgets/linked_goals_picker.dart';
 import '../widgets/shift_brief_panel.dart';
 import '../widgets/visit_schema_form.dart';
 
@@ -265,6 +267,8 @@ class _ContractorVisitDetailViewState extends State<ContractorVisitDetailView> {
                             requirements: reqs,
                             visit: v,
                             controller: controller,
+                            briefClientId: brief?.clientId,
+                            briefGoals: brief?.goals ?? const [],
                           ),
                         ],
                         if (v.isCompleted)
@@ -485,11 +489,17 @@ class _FormsAccordion extends StatefulWidget {
     required this.requirements,
     required this.visit,
     required this.controller,
+    this.briefClientId,
+    this.briefGoals = const [],
   });
 
   final List<VisitFormRequirement> requirements;
   final VisitOut visit;
   final ContractorVisitsController controller;
+
+  /// Client + goals from the shift brief (preferred source for goal options).
+  final String? briefClientId;
+  final List<Map<String, dynamic>> briefGoals;
 
   @override
   State<_FormsAccordion> createState() => _FormsAccordionState();
@@ -497,11 +507,52 @@ class _FormsAccordion extends StatefulWidget {
 
 class _FormsAccordionState extends State<_FormsAccordion> {
   String? _expandedId;
+  List<String> _linkedGoalIds = const [];
+  List<LinkedGoalOption> _fetchedGoals = const [];
+  String? _fetchedForClientId;
+
+  List<LinkedGoalOption> get _goalOptions {
+    final fromBrief = goalOptionsFromMaps(widget.briefGoals);
+    return fromBrief.isNotEmpty ? fromBrief : _fetchedGoals;
+  }
+
+  /// Fallback when the brief carries no goal ids: active support plan via
+  /// [ClientsRepository] (if registered and the user may read plans).
+  Future<void> _maybeFetchGoals() async {
+    final clientId = widget.briefClientId?.trim();
+    if (clientId == null || clientId.isEmpty) return;
+    if (goalOptionsFromMaps(widget.briefGoals).isNotEmpty) return;
+    if (_fetchedForClientId == clientId) return;
+    if (!Get.isRegistered<ClientsRepository>()) return;
+    _fetchedForClientId = clientId;
+    try {
+      final plans =
+          await Get.find<ClientsRepository>().listSupportPlans(clientId);
+      if (!mounted) return;
+      setState(() => _fetchedGoals = goalOptionsFromPlans(plans));
+    } catch (_) {
+      // Optional feature — never block note entry.
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _FormsAccordion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.briefClientId != widget.briefClientId) {
+      _linkedGoalIds = const [];
+      _fetchedGoals = const [];
+      _fetchedForClientId = null;
+    }
+    // ignore: discarded_futures
+    _maybeFetchGoals();
+  }
 
   @override
   void initState() {
     super.initState();
     _expandedId = _defaultExpandedId();
+    // ignore: discarded_futures
+    _maybeFetchGoals();
   }
 
   String? _defaultExpandedId() {
@@ -557,6 +608,15 @@ class _FormsAccordionState extends State<_FormsAccordion> {
           style: TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),
+        if (_goalOptions.isNotEmpty && widget.visit.isCheckedIn) ...[
+          LinkedGoalsPicker(
+            options: _goalOptions,
+            selectedIds: _linkedGoalIds,
+            enabled: !widget.controller.isSaving.value,
+            onChanged: (ids) => setState(() => _linkedGoalIds = ids),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (reqs.isEmpty)
           const Text(
             'No forms required for this visit.',
@@ -653,6 +713,7 @@ class _FormsAccordionState extends State<_FormsAccordion> {
                     (payload) => widget.controller.submitForm(
                       req,
                       payloadJson: payload,
+                      linkedGoalIds: _linkedGoalIds,
                     ),
               ),
             ),

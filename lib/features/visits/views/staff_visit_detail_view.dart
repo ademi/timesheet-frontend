@@ -17,6 +17,7 @@ import '../../attendance/widgets/visit_attendance_review_banner.dart';
 import '../../quality/widgets/revision_history_sheet.dart';
 import '../../quality/widgets/visit_credential_validity_chip.dart';
 import '../../quality/widgets/visit_time_adjustment_history.dart';
+import '../widgets/visit_progress_note_card.dart';
 import 'staff_record_visit_dialog.dart';
 
 String _fmt(DateTime dt) => formatVisitDateTime(dt);
@@ -117,17 +118,32 @@ class _StaffVisitDetailViewState extends State<StaffVisitDetailView> {
                           ),
                         ],
                         const SizedBox(height: 8),
+                        // Check-in / time history block (separate from notes).
                         VisitTimeAdjustmentHistory(
                           visit: v,
                           onAmended: controller.refreshSelected,
                         ),
                         if (v.formSubmissions.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Progress notes',
-                            style: Get.textTheme.titleMedium,
+                          const Divider(
+                            key: Key('progress-notes-divider'),
+                            height: 32,
+                            thickness: 1.5,
                           ),
-                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.edit_note_outlined,
+                                size: 20,
+                                color: AppColors.brandDark,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Progress notes',
+                                style: Get.textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           if (v.isBilledOrExported)
                             const Padding(
                               padding: EdgeInsets.only(bottom: 8),
@@ -140,35 +156,13 @@ class _StaffVisitDetailViewState extends State<StaffVisitDetailView> {
                               ),
                             ),
                           for (final sub in v.formSubmissions)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  'Form ${sub.formTemplateId}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  [
-                                    if (sub.authorName?.isNotEmpty == true)
-                                      sub.authorName!,
-                                    if (sub.isBackfilled) 'Backfilled',
-                                    if (sub.isLateEntry) 'Late entry',
-                                    if (sub.updatedAt != null)
-                                      formatVisitDateTime(sub.updatedAt!),
-                                  ].join(' · '),
-                                ),
-                                trailing: TextButton(
-                                  onPressed: () =>
-                                      showFormSubmissionRevisionHistory(
-                                    context: context,
-                                    visitId: v.id,
-                                    templateId: sub.formTemplateId,
-                                  ),
-                                  child: const Text('History'),
-                                ),
+                            VisitProgressNoteCard(
+                              submission: sub,
+                              onHistory: () =>
+                                  showFormSubmissionRevisionHistory(
+                                context: context,
+                                visitId: v.id,
+                                templateId: sub.formTemplateId,
                               ),
                             ),
                         ],

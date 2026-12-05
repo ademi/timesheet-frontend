@@ -5,8 +5,10 @@ import '../models/audit_pack_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
 import '../models/ndis_incident_models.dart';
+import '../models/quality_config_models.dart';
 import '../models/retention_models.dart';
 import '../models/risk_ci_models.dart';
+import '../models/training_models.dart';
 
 /// Quality / QMS repository — config, audit trail, retention, evidence packs, QMS registers.
 class QualityRepository {
@@ -14,7 +16,60 @@ class QualityRepository {
 
   final QualityRemoteDataSource _remote;
 
+  /// Raw config map (kept for light consumers such as incident disclaimer copy).
   Future<Map<String, dynamic>> getConfig() => _remote.getConfig();
+
+  // --- Tenant config + Practice Standards (FE-4.1) -------------------------
+
+  Future<QualityConfigOut> getQualityConfig() => _remote.getQualityConfig();
+
+  Future<QualityConfigOut> patchQualityConfig(Map<String, dynamic> body) =>
+      _remote.patchQualityConfig(body);
+
+  Future<List<PracticeStandardOut>> listStandards({
+    String? frameworkCode,
+    String? domain,
+    String? module,
+    bool? active,
+    int limit = 500,
+    int offset = 0,
+  }) => _remote.listStandards(
+    frameworkCode: frameworkCode,
+    domain: domain,
+    module: module,
+    active: active,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<PracticeStandardOut> createStandard(Map<String, dynamic> body) =>
+      _remote.createStandard(body);
+
+  Future<PracticeStandardOut> patchStandard(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchStandard(id, body);
+
+  Future<List<EvidenceMappingOut>> listStandardMappings({
+    String? standardId,
+    String? recordType,
+    int limit = 500,
+    int offset = 0,
+  }) => _remote.listStandardMappings(
+    standardId: standardId,
+    recordType: recordType,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<EvidenceMappingOut> createStandardMapping(
+    Map<String, dynamic> body,
+  ) => _remote.createStandardMapping(body);
+
+  Future<EvidenceMappingOut> patchStandardMapping(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchStandardMapping(id, body);
 
   Future<DomainAuditEventPage> listDomainEvents({
     String? entityType,
@@ -288,4 +343,89 @@ class QualityRepository {
 
   Future<Uint8List> exportInternalAudits({String format = 'csv'}) =>
       _remote.exportInternalAudits(format: format);
+
+  // --- Workforce training & supervision (FE-4.2) ---------------------------
+
+  Future<List<TrainingMatrixRowOut>> listTrainingMatrix({
+    String? roleId,
+    int limit = 500,
+    int offset = 0,
+  }) => _remote.listTrainingMatrix(
+    roleId: roleId,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<TrainingMatrixRowOut> createTrainingMatrixItem(
+    Map<String, dynamic> body,
+  ) => _remote.createTrainingMatrixItem(body);
+
+  Future<TrainingMatrixRowOut> patchTrainingMatrixItem(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchTrainingMatrixItem(id, body);
+
+  Future<void> deleteTrainingMatrixItem(String id) =>
+      _remote.deleteTrainingMatrixItem(id);
+
+  Future<List<TrainingRecordOut>> listTrainingRecords({
+    String? contractorId,
+    String? topic,
+    String? status,
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listTrainingRecords(
+    contractorId: contractorId,
+    topic: topic,
+    status: status,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<TrainingRecordOut> createTrainingRecord(Map<String, dynamic> body) =>
+      _remote.createTrainingRecord(body);
+
+  Future<TrainingRecordOut> patchTrainingRecord(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchTrainingRecord(id, body);
+
+  Future<List<TrainingGapOut>> listTrainingGaps({
+    String? contractorId,
+    String? roleId,
+    String? topic,
+  }) => _remote.listTrainingGaps(
+    contractorId: contractorId,
+    roleId: roleId,
+    topic: topic,
+  );
+
+  Future<Uint8List> exportTrainingGapsCsv({
+    String? contractorId,
+    String? roleId,
+    String? topic,
+  }) => _remote.exportTrainingGapsCsv(
+    contractorId: contractorId,
+    roleId: roleId,
+    topic: topic,
+  );
+
+  Future<List<SupervisionSessionOut>> listSupervisionSessions({
+    String? contractorId,
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listSupervisionSessions(
+    contractorId: contractorId,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<SupervisionSessionOut> createSupervisionSession(
+    Map<String, dynamic> body,
+  ) => _remote.createSupervisionSession(body);
+
+  Future<SupervisionSessionOut> patchSupervisionSession(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchSupervisionSession(id, body);
 }

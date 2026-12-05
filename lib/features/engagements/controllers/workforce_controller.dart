@@ -133,6 +133,10 @@ class WorkforceController extends GetxController {
   bool get canRead => _session.hasPermission(AppPermissions.contractorsRead);
   bool get canReadCredentials =>
       _session.hasPermission(AppPermissions.credentialsRead);
+  bool get canReadTraining => _session.hasAny([
+    AppPermissions.workforceTrainingRead,
+    AppPermissions.workforceTrainingManage,
+  ]);
   bool get canViewVisits =>
       _session.hasPermission(AppPermissions.visitsRead) ||
       _session.hasPermission(AppPermissions.visitsManage) ||

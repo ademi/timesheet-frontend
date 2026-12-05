@@ -26,6 +26,7 @@ import '../../visits/data/models/visit_models.dart';
 import '../../visits/data/repositories/visits_repository.dart';
 import '../data/models/client_models.dart';
 import '../data/models/client_profile_models.dart';
+import '../data/models/participant_file_models.dart';
 import '../data/models/support_plan_models.dart';
 import '../data/repositories/clients_repository.dart';
 import '../utils/client_quick_facts.dart';
@@ -36,6 +37,7 @@ import '../utils/site_geocode_apply.dart';
 import '../utils/support_plan_keys.dart';
 import '../widgets/contact_form_host.dart';
 import '../widgets/site_form_host.dart';
+import 'participant_file_controller.dart';
 import 'requirement_draft.dart';
 import 'support_plan_controller.dart';
 
@@ -136,6 +138,9 @@ class ClientsController extends GetxController
   final isLoadingStandingJob = false.obs;
   final supportPlan = Rxn<SupportPlanDto>();
   final isLoadingSupportPlan = false.obs;
+
+  /// FE-4.4 — digest rows (review overdue / expiring) for the selected client.
+  final documentExpiryItems = <DocumentExpiryDigestItem>[].obs;
 
   /// A8-X1 — per-client form defaults (visit form resolver input).
   final formDefaults = <ClientFormDefaultOut>[].obs;
@@ -298,6 +303,9 @@ class ClientsController extends GetxController
     super.onInit();
     ever<int>(tabIndex, (i) {
       if (i == tabCarePlan) ensureCarePlanController();
+      if (i == tabAgreements || i == tabRiskAssessments) {
+        ensureParticipantFileController();
+      }
     });
     // Hydrate detail from route id/args before list load so a fresh
     // ClientsBinding after onboarding never lands on "Client not found."
@@ -379,6 +387,7 @@ class ClientsController extends GetxController
   @override
   void onClose() {
     releaseCarePlanController();
+    releaseParticipantFileController();
     _disposeRequirementDrafts();
     nameCtrl.dispose();
     emailCtrl.dispose();
@@ -1586,6 +1595,9 @@ class ClientsController extends GetxController
   static const tabPeople = 3; // was tabContacts
   static const tabPlaces = 4; // was tabLocations / tabSites (=2)
   static const tabVisits = 5;
+  // FE-4.4 — appended so existing indices stay stable.
+  static const tabAgreements = 6;
+  static const tabRiskAssessments = 7;
   // Name aliases ONLY (same ints as above — never old numbers):
   static const tabSupport = tabCarePlan;
   static const tabDetails = tabProfile;
@@ -1608,6 +1620,7 @@ class ClientsController extends GetxController
     profileFacts.clear();
     standingJob.value = null;
     supportPlan.value = null;
+    documentExpiryItems.clear();
     _disposeRequirementDrafts();
     requirementDrafts.clear();
     // Sync Overview text controllers immediately. openDetailById used to skip
@@ -1673,6 +1686,7 @@ class ClientsController extends GetxController
     final previousId = selected.value?.id;
     if (previousId != null && previousId != id) {
       releaseCarePlanController();
+      releaseParticipantFileController();
     }
     isLoading.value = true;
     try {
@@ -1693,6 +1707,10 @@ class ClientsController extends GetxController
       }
       if (tabIndex.value == tabCarePlan) {
         ensureCarePlanController();
+      }
+      if (tabIndex.value == tabAgreements ||
+          tabIndex.value == tabRiskAssessments) {
+        ensureParticipantFileController();
       }
     } on AppFailure catch (e) {
       errorMessage.value = e.message;
@@ -1809,6 +1827,61 @@ class ClientsController extends GetxController
     await loadClientVisits();
     await loadStandingJob();
     await loadSupportPlanSummary();
+    await loadDocumentExpiryDigest();
+  }
+
+  /// FE-4.4 — header banner source: tenant digest filtered to this client.
+  /// Non-blocking; failures leave the banner hidden.
+  Future<void> loadDocumentExpiryDigest() async {
+    final id = selected.value?.id;
+    if (id == null || !canRead) {
+      documentExpiryItems.clear();
+      return;
+    }
+    try {
+      final all = await _repository.listDocumentExpiryDigest(withinDays: 90);
+      if (selected.value?.id != id) return;
+      documentExpiryItems.assignAll([
+        for (final i in all)
+          if (i.clientId == id) i,
+      ]);
+    } on AppFailure {
+      documentExpiryItems.clear();
+    } catch (_) {
+      documentExpiryItems.clear();
+    }
+  }
+
+  /// Puts or replaces [ParticipantFileController] for the selected client.
+  void ensureParticipantFileController() {
+    final client = selected.value;
+    if (client == null || !canRead) return;
+    if (Get.isRegistered<ParticipantFileController>()) {
+      final existing = Get.find<ParticipantFileController>();
+      if (existing.clientId == client.id) {
+        // ignore: discarded_futures
+        existing.loadAll();
+        return;
+      }
+      Get.delete<ParticipantFileController>(force: true);
+    }
+    final controller = Get.put(
+      ParticipantFileController(
+        repository: _repository,
+        session: _session,
+        clientId: client.id,
+        // ignore: discarded_futures
+        onChanged: () => loadDocumentExpiryDigest(),
+      ),
+    );
+    // ignore: discarded_futures
+    controller.loadAll();
+  }
+
+  void releaseParticipantFileController() {
+    if (Get.isRegistered<ParticipantFileController>()) {
+      Get.delete<ParticipantFileController>(force: true);
+    }
   }
 
   Future<void> _reloadAllSiteStops(String clientId) async {

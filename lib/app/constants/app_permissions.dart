@@ -117,6 +117,15 @@ abstract final class AppPermissions {
   /// Superuser — UI gates treat as all permissions (mirror backend).
   static const platformAdmin = 'platform.admin';
 
+  /// Read access to Settings → Audit constants & Practice Standards.
+  static const List<String> auditConfigReadAnyOf = [
+    tenantsRead,
+    tenantsManage,
+    qualityPoliciesRead,
+    qualityPoliciesManage,
+    auditDomainView,
+  ];
+
   /// Any permission that unlocks the Quality & Compliance hub / nav item.
   static const List<String> qualityComplianceHubAnyOf = [
     credentialsReview,

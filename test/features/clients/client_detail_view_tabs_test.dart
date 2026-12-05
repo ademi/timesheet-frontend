@@ -85,6 +85,8 @@ void main() {
     expect(ClientsController.tabPeople, 3);
     expect(ClientsController.tabPlaces, 4);
     expect(ClientsController.tabVisits, 5);
+    expect(ClientsController.tabAgreements, 6);
+    expect(ClientsController.tabRiskAssessments, 7);
     expect(ClientsController.tabSupport, ClientsController.tabCarePlan);
     expect(ClientsController.tabDetails, ClientsController.tabProfile);
     expect(ClientsController.tabContacts, ClientsController.tabPeople);
@@ -95,13 +97,15 @@ void main() {
     expect(ClientsController.tabSites, isNot(2));
   });
 
-  testWidgets('shows six Option B tabs with Overview first', (tester) async {
+  testWidgets('shows eight tabs (Option B + Agreements/Risk) Overview first', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GetMaterialApp(home: ClientDetailView()));
 
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 8; i++) {
       expect(find.byKey(ValueKey('client-detail-tab-$i')), findsOneWidget);
     }
-    expect(find.byKey(const ValueKey('client-detail-tab-6')), findsNothing);
+    expect(find.byKey(const ValueKey('client-detail-tab-8')), findsNothing);
 
     final bar = tester.widget<SubjectTabBar>(find.byType(SubjectTabBar));
     expect(bar.labels, [
@@ -111,6 +115,8 @@ void main() {
       'People',
       'Places',
       'Visits',
+      'Agreements',
+      'Risk',
     ]);
     expect(bar.labels[ClientsController.tabCarePlan], 'Support plan');
     expect(bar.labels[ClientsController.tabVisits], 'Visits');

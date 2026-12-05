@@ -11,6 +11,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/responsive/breakpoints.dart';
 import '../../../core/services/session_service.dart';
 import '../../../shared/widgets/app_toast.dart';
+import '../../clients/data/models/participant_file_models.dart';
 import '../../clients/data/repositories/clients_repository.dart';
 import '../../engagements/data/models/engagement_models.dart';
 import '../../engagements/data/repositories/engagements_repository.dart';
@@ -95,6 +96,14 @@ class HomeAlertsController extends GetxController {
   final expiryDigest = Rxn<EmployerExpiryDigestOut>();
   final auditCountdown = Rxn<AuditCountdownOut>();
   final auditCountdownDismissed = false.obs;
+
+  /// FE-4.4 — participant file review-due / consent-expiry digest (staff).
+  final participantDocDigest = <DocumentExpiryDigestItem>[].obs;
+
+  bool get showParticipantDocDigest =>
+      isStaff && canReadClients && participantDocDigest.isNotEmpty;
+  int get participantDocOverdueCount =>
+      participantDocDigest.where((i) => i.isOverdue).length;
 
   bool get hasBurnAlerts => burnAlerts.isNotEmpty;
   int get burnAlertCount => burnAlerts.length;
@@ -247,6 +256,7 @@ class HomeAlertsController extends GetxController {
 
     await _loadPilotOnboarding();
     await _loadExpiryDigest();
+    await _loadParticipantDocDigest();
     await _loadAuditCountdown();
 
     await notificationsFuture;
@@ -443,6 +453,39 @@ class HomeAlertsController extends GetxController {
     } on AppFailure {
       expiryDigest.value = null;
     }
+  }
+
+  Future<void> _loadParticipantDocDigest() async {
+    final repo = _clientsRepository;
+    if (!isStaff || !canReadClients || repo == null) {
+      participantDocDigest.clear();
+      return;
+    }
+    try {
+      final items = await repo.listDocumentExpiryDigest(withinDays: 90);
+      // Overdue first, then soonest due.
+      final sorted = [...items]..sort(
+        (a, b) => (a.effectiveDays ?? 1 << 30).compareTo(
+          b.effectiveDays ?? 1 << 30,
+        ),
+      );
+      participantDocDigest.assignAll(sorted);
+    } on AppFailure {
+      participantDocDigest.clear();
+    } catch (_) {
+      // Non-blocking: home still useful without the participant-file strip.
+      participantDocDigest.clear();
+    }
+  }
+
+  void openParticipantFromDigest(DocumentExpiryDigestItem item) {
+    if (item.clientId.isEmpty) return;
+    AppNavigator.push(
+      AppNavigator.location(
+        AppRoutes.staffClientDetail,
+        query: {'id': item.clientId},
+      ),
+    );
   }
 
   Future<void> _loadAuditCountdown() async {
@@ -913,6 +956,10 @@ class HomeAlertsView extends GetView<HomeAlertsController> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (controller.showParticipantDocDigest) ...[
+                      _ParticipantDocDigestCard(controller: controller),
+                      const SizedBox(height: 16),
+                    ],
                     if (controller.showContractorExpiryStrip) ...[
                       MaterialBanner(
                         content: Text(
@@ -1007,6 +1054,90 @@ class HomeAlertsView extends GetView<HomeAlertsController> {
         );
       }),
     );
+  }
+}
+
+/// FE-4.4 — participant file alerts (review overdue / consent expiring) with
+/// one tap per row into the client detail.
+class _ParticipantDocDigestCard extends StatelessWidget {
+  const _ParticipantDocDigestCard({required this.controller});
+
+  final HomeAlertsController controller;
+
+  static const _maxRows = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final items = controller.participantDocDigest.toList();
+      if (items.isEmpty) return const SizedBox.shrink();
+      final overdue = controller.participantDocOverdueCount;
+      final critical = overdue > 0;
+      final fg = critical ? AppColors.error : AppColors.openSlot;
+      final shown = items.take(_maxRows).toList();
+      return Container(
+        key: const ValueKey('home-participant-doc-digest'),
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+        decoration: BoxDecoration(
+          color:
+              critical
+                  ? AppColors.errorBackground
+                  : AppColors.openSlotBackground,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: fg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.folder_open_outlined, color: fg, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${items.length} participant file '
+                    'alert${items.length == 1 ? '' : 's'}'
+                    '${critical ? ' · $overdue overdue' : ''}',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: fg),
+                  ),
+                ),
+              ],
+            ),
+            for (final item in shown)
+              ListTile(
+                key: ValueKey('home-doc-digest-${item.clientId}-${item.kind}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  item.clientName ?? 'Participant',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  item.summary,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: item.isOverdue ? AppColors.error : AppColors.textMuted,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => controller.openParticipantFromDigest(item),
+              ),
+            if (items.length > shown.length)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '+${items.length - shown.length} more',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
   }
 }
 

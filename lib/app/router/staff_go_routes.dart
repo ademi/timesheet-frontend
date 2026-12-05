@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/integrations/xero/bindings/xero_binding.dart';
 import '../../features/integrations/xero/views/xero_settings_view.dart';
 import '../../features/payroll/bindings/payroll_binding.dart';
+import '../../features/quality/bindings/quality_bindings.dart';
+import '../../features/quality/views/audit_config_view.dart';
 import '../../features/payroll/views/staff_add_view.dart';
 import '../../features/payroll/views/staff_detail_view.dart';
 import '../constants/app_permissions.dart';
@@ -55,6 +57,21 @@ List<RouteBase> buildStaffGoRoutes() => [
       syncGetxFromGoRouterState(state);
       XeroSettingsBinding().dependencies();
       return const XeroSettingsView();
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.staffAuditConfig,
+    redirect: (context, state) {
+      final denied = redirectMissingPermission(
+        route: state.matchedLocation,
+        anyOf: AppPermissions.auditConfigReadAnyOf,
+      );
+      return denied?.name;
+    },
+    builder: (context, state) {
+      syncGetxFromGoRouterState(state);
+      AuditConfigBinding().dependencies();
+      return const AuditConfigView();
     },
   ),
   // BE default OAuth return → staff path (preserve ?xero=… for FE-1).

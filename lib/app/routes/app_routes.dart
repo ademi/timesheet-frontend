@@ -33,6 +33,7 @@ abstract class AppRoutes {
       '/staff/workforce/screening-register';
   static const staffWorkforceRiskAssessedRoles =
       '/staff/workforce/risk-assessed-roles';
+  static const staffWorkforceTraining = '/staff/workforce/training';
   static const staffClientForm = '/staff/clients/form';
   static const staffClientOnboarding = '/staff/clients/onboarding';
   static const staffClientDetail = '/staff/clients/detail';
@@ -120,6 +121,9 @@ abstract class AppRoutes {
 
   /// Settings → Integrations → Xero (staff path).
   static const staffXeroSettings = '/staff/settings/integrations/xero';
+
+  /// Settings → Audit constants & Practice Standards (FE-4.1).
+  static const staffAuditConfig = '/staff/settings/audit-config';
 
   /// OAuth browser return path (matches BE default `…/settings/integrations/xero`).
   static const xeroSettingsOAuthReturn = '/settings/integrations/xero';

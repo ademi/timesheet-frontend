@@ -8,6 +8,7 @@ import '../../app/routes/middlewares/permission_guard.dart';
 import '../quality/bindings/quality_bindings.dart';
 import '../quality/views/risk_assessed_roles_view.dart';
 import '../quality/views/screening_register_view.dart';
+import '../quality/views/training_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/engagements_binding.dart';
 import 'views/workforce_detail_view.dart';
@@ -83,6 +84,22 @@ abstract final class EngagementsPages {
       ],
       binding: RiskAssessedRolesBinding(),
       page: () => const RiskAssessedRolesView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.staffWorkforceTraining,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(
+          anyOf: [
+            AppPermissions.workforceTrainingRead,
+            AppPermissions.workforceTrainingManage,
+          ],
+        ),
+      ],
+      binding: TrainingBinding(),
+      page: () => const TrainingView(),
       transition: Transition.rightToLeft,
     ),
   ];
