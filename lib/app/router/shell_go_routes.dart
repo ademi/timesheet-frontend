@@ -27,10 +27,12 @@ import '../../features/payroll/views/staff_tenant_settings_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
 import '../../features/quality/views/audit_trail_view.dart';
 import '../../features/quality/views/complaints_view.dart';
+import '../../features/quality/views/emergency_plans_view.dart';
 import '../../features/quality/views/evidence_packs_view.dart';
 import '../../features/quality/views/ndis_incidents_view.dart';
 import '../../features/quality/views/quality_compliance_hub_view.dart';
 import '../../features/quality/views/quality_section_placeholder_view.dart';
+import '../../features/quality/views/restrictive_practices_view.dart';
 import '../../features/quality/views/retention_view.dart';
 import '../../features/quality/views/risk_ci_view.dart';
 import '../../features/shell/contractor_shell.dart';
@@ -194,12 +196,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityRpRead,
           AppPermissions.qualityRpManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Restrictive practices',
-          blurb:
-              'Module 2A authorised practices, usage log, and monthly report.',
-        ),
+        onEnter: () => RestrictivePracticesBinding().dependencies(),
+        child: const RestrictivePracticesView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceEmergencyPlans,
@@ -207,11 +205,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityPoliciesRead,
           AppPermissions.qualityPoliciesManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Emergency & disaster plans',
-          blurb: 'Org/site/house emergency plans and acknowledgements.',
-        ),
+        onEnter: () => EmergencyPlansBinding().dependencies(),
+        child: const EmergencyPlansView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceAuditCycles,

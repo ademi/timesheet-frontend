@@ -10,24 +10,25 @@ enum NdisIncidentCategory {
   otherNonReportable;
 
   String get apiValue => switch (this) {
-        NdisIncidentCategory.death => 'death',
-        NdisIncidentCategory.seriousInjury => 'serious_injury',
-        NdisIncidentCategory.abuseNeglect => 'abuse_neglect',
-        NdisIncidentCategory.unlawfulContact => 'unlawful_contact',
-        NdisIncidentCategory.sexualMisconduct => 'sexual_misconduct',
-        NdisIncidentCategory.unauthorisedRp => 'unauthorised_rp',
-        NdisIncidentCategory.otherNonReportable => 'other_non_reportable',
-      };
+    NdisIncidentCategory.death => 'death',
+    NdisIncidentCategory.seriousInjury => 'serious_injury',
+    NdisIncidentCategory.abuseNeglect => 'abuse_neglect',
+    NdisIncidentCategory.unlawfulContact => 'unlawful_contact',
+    NdisIncidentCategory.sexualMisconduct => 'sexual_misconduct',
+    NdisIncidentCategory.unauthorisedRp => 'unauthorised_rp',
+    NdisIncidentCategory.otherNonReportable => 'other_non_reportable',
+  };
 
   String get label => switch (this) {
-        NdisIncidentCategory.death => 'Death',
-        NdisIncidentCategory.seriousInjury => 'Serious injury',
-        NdisIncidentCategory.abuseNeglect => 'Abuse / neglect',
-        NdisIncidentCategory.unlawfulContact => 'Unlawful sexual / physical contact',
-        NdisIncidentCategory.sexualMisconduct => 'Sexual misconduct',
-        NdisIncidentCategory.unauthorisedRp => 'Unauthorised restrictive practice',
-        NdisIncidentCategory.otherNonReportable => 'Other (non-reportable)',
-      };
+    NdisIncidentCategory.death => 'Death',
+    NdisIncidentCategory.seriousInjury => 'Serious injury',
+    NdisIncidentCategory.abuseNeglect => 'Abuse / neglect',
+    NdisIncidentCategory.unlawfulContact =>
+      'Unlawful sexual / physical contact',
+    NdisIncidentCategory.sexualMisconduct => 'Sexual misconduct',
+    NdisIncidentCategory.unauthorisedRp => 'Unauthorised restrictive practice',
+    NdisIncidentCategory.otherNonReportable => 'Other (non-reportable)',
+  };
 
   static NdisIncidentCategory? tryParse(String? raw) {
     switch (raw) {
@@ -59,16 +60,16 @@ enum NdisIncidentPriority {
   nonReportable;
 
   String get apiValue => switch (this) {
-        NdisIncidentPriority.p1_24h => 'p1_24h',
-        NdisIncidentPriority.p2_5bd => 'p2_5bd',
-        NdisIncidentPriority.nonReportable => 'non_reportable',
-      };
+    NdisIncidentPriority.p1_24h => 'p1_24h',
+    NdisIncidentPriority.p2_5bd => 'p2_5bd',
+    NdisIncidentPriority.nonReportable => 'non_reportable',
+  };
 
   String get label => switch (this) {
-        NdisIncidentPriority.p1_24h => 'P1 — 24 hours',
-        NdisIncidentPriority.p2_5bd => 'P2 — 5 business days',
-        NdisIncidentPriority.nonReportable => 'Non-reportable',
-      };
+    NdisIncidentPriority.p1_24h => 'P1 — 24 hours',
+    NdisIncidentPriority.p2_5bd => 'P2 — 5 business days',
+    NdisIncidentPriority.nonReportable => 'Non-reportable',
+  };
 
   static NdisIncidentPriority? tryParse(String? raw) {
     switch (raw) {
@@ -82,6 +83,34 @@ enum NdisIncidentPriority {
         return null;
     }
   }
+}
+
+/// Prefill for "create incident" deep-links (e.g. unauthorised restrictive
+/// practice → category `unauthorised_rp`). Consumed once on page open.
+class NdisIncidentPrefill {
+  const NdisIncidentPrefill({
+    required this.category,
+    required this.title,
+    required this.description,
+    this.occurredAt,
+    this.becameAwareAt,
+    this.isReportable,
+    this.participantIds = const [],
+    this.visitId,
+    this.sourceUseId,
+  });
+
+  final String category;
+  final String title;
+  final String description;
+  final DateTime? occurredAt;
+  final DateTime? becameAwareAt;
+  final bool? isReportable;
+  final List<String> participantIds;
+  final String? visitId;
+
+  /// Restrictive-practice use that triggered this incident (audit breadcrumb).
+  final String? sourceUseId;
 }
 
 enum DeadlineChipUrgency { none, ok, approaching, overdue }
@@ -152,13 +181,15 @@ class NdisIncidentActionOut {
       tenantId: json['tenant_id'].toString(),
       description: json['description']?.toString() ?? '',
       ownerUserId: json['owner_user_id']?.toString(),
-      dueDate: json['due_date'] != null
-          ? DateTime.tryParse(json['due_date'].toString())
-          : null,
+      dueDate:
+          json['due_date'] != null
+              ? DateTime.tryParse(json['due_date'].toString())
+              : null,
       status: json['status']?.toString() ?? 'open',
-      completedAt: json['completed_at'] != null
-          ? DateTime.tryParse(json['completed_at'].toString())
-          : null,
+      completedAt:
+          json['completed_at'] != null
+              ? DateTime.tryParse(json['completed_at'].toString())
+              : null,
       evidenceDocumentId: json['evidence_document_id']?.toString(),
       createdAt: DateTime.parse(json['created_at'].toString()),
       updatedAt: DateTime.parse(json['updated_at'].toString()),
@@ -288,9 +319,10 @@ class NdisIncidentOut {
       isReportable: json['is_reportable'] as bool? ?? false,
       sirsReportable: json['sirs_reportable'] as bool? ?? false,
       status: json['status']?.toString() ?? 'open',
-      occurredAt: json['occurred_at'] != null
-          ? DateTime.tryParse(json['occurred_at'].toString())
-          : null,
+      occurredAt:
+          json['occurred_at'] != null
+              ? DateTime.tryParse(json['occurred_at'].toString())
+              : null,
       becameAwareAt: DateTime.parse(json['became_aware_at'].toString()),
       locationText: json['location_text']?.toString(),
       siteLabel: json['site_label']?.toString(),
@@ -299,41 +331,48 @@ class NdisIncidentOut {
       visitId: json['visit_id']?.toString(),
       reportedByUserId: json['reported_by_user_id']?.toString(),
       reportedByContractorId: json['reported_by_contractor_id']?.toString(),
-      deviceRecordedAt: json['device_recorded_at'] != null
-          ? DateTime.tryParse(json['device_recorded_at'].toString())
-          : null,
-      deadlineAt: json['deadline_at'] != null
-          ? DateTime.tryParse(json['deadline_at'].toString())
-          : null,
+      deviceRecordedAt:
+          json['device_recorded_at'] != null
+              ? DateTime.tryParse(json['device_recorded_at'].toString())
+              : null,
+      deadlineAt:
+          json['deadline_at'] != null
+              ? DateTime.tryParse(json['deadline_at'].toString())
+              : null,
       reportingStage: json['reporting_stage']?.toString(),
       commissionReference: json['commission_reference']?.toString(),
-      notifiedAt: json['notified_at'] != null
-          ? DateTime.tryParse(json['notified_at'].toString())
-          : null,
+      notifiedAt:
+          json['notified_at'] != null
+              ? DateTime.tryParse(json['notified_at'].toString())
+              : null,
       investigationSummary: json['investigation_summary']?.toString(),
       rootCause: json['root_cause']?.toString(),
-      closedAt: json['closed_at'] != null
-          ? DateTime.tryParse(json['closed_at'].toString())
-          : null,
+      closedAt:
+          json['closed_at'] != null
+              ? DateTime.tryParse(json['closed_at'].toString())
+              : null,
       closedByUserId: json['closed_by_user_id']?.toString(),
       createdAt: DateTime.parse(json['created_at'].toString()),
       updatedAt: DateTime.parse(json['updated_at'].toString()),
-      participantIds: participantsRaw is List
-          ? participantsRaw.map((e) => e.toString()).toList(growable: false)
-          : const [],
-      workerIds: workersRaw is List
-          ? workersRaw.map((e) => e.toString()).toList(growable: false)
-          : const [],
-      actions: actionsRaw is List
-          ? actionsRaw
-              .whereType<Map>()
-              .map(
-                (e) => NdisIncidentActionOut.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
-              )
-              .toList(growable: false)
-          : const [],
+      participantIds:
+          participantsRaw is List
+              ? participantsRaw.map((e) => e.toString()).toList(growable: false)
+              : const [],
+      workerIds:
+          workersRaw is List
+              ? workersRaw.map((e) => e.toString()).toList(growable: false)
+              : const [],
+      actions:
+          actionsRaw is List
+              ? actionsRaw
+                  .whereType<Map>()
+                  .map(
+                    (e) => NdisIncidentActionOut.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList(growable: false)
+              : const [],
     );
   }
 }
@@ -363,31 +402,38 @@ class NdisIncidentTrendsOut {
     Map<String, int> asIntMap(dynamic raw) {
       if (raw is! Map) return const {};
       return raw.map(
-        (k, v) => MapEntry(k.toString(), (v is num) ? v.toInt() : int.tryParse('$v') ?? 0),
+        (k, v) => MapEntry(
+          k.toString(),
+          (v is num) ? v.toInt() : int.tryParse('$v') ?? 0,
+        ),
       );
     }
 
     final bucketsRaw = json['buckets'];
     return NdisIncidentTrendsOut(
-      dateFrom: json['date_from'] != null
-          ? DateTime.tryParse(json['date_from'].toString())
-          : null,
-      dateTo: json['date_to'] != null
-          ? DateTime.tryParse(json['date_to'].toString())
-          : null,
+      dateFrom:
+          json['date_from'] != null
+              ? DateTime.tryParse(json['date_from'].toString())
+              : null,
+      dateTo:
+          json['date_to'] != null
+              ? DateTime.tryParse(json['date_to'].toString())
+              : null,
       byMonth: asIntMap(json['by_month']),
       byCategory: asIntMap(json['by_category']),
       bySeverity: asIntMap(json['by_severity']),
       bySite: asIntMap(json['by_site']),
-      buckets: bucketsRaw is List
-          ? bucketsRaw
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList(growable: false)
-          : const [],
-      total: (json['total'] is num)
-          ? (json['total'] as num).toInt()
-          : int.tryParse('${json['total']}') ?? 0,
+      buckets:
+          bucketsRaw is List
+              ? bucketsRaw
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList(growable: false)
+              : const [],
+      total:
+          (json['total'] is num)
+              ? (json['total'] as num).toInt()
+              : int.tryParse('${json['total']}') ?? 0,
     );
   }
 }

@@ -86,15 +86,18 @@ class ComplaintOut {
       category: json['category']?.toString() ?? 'other',
       description: json['description']?.toString() ?? '',
       receivedAt: DateTime.parse(json['received_at'].toString()),
-      acknowledgedAt: json['acknowledged_at'] != null
-          ? DateTime.tryParse(json['acknowledged_at'].toString())
-          : null,
-      resolvedAt: json['resolved_at'] != null
-          ? DateTime.tryParse(json['resolved_at'].toString())
-          : null,
-      feedbackToComplainantAt: json['feedback_to_complainant_at'] != null
-          ? DateTime.tryParse(json['feedback_to_complainant_at'].toString())
-          : null,
+      acknowledgedAt:
+          json['acknowledged_at'] != null
+              ? DateTime.tryParse(json['acknowledged_at'].toString())
+              : null,
+      resolvedAt:
+          json['resolved_at'] != null
+              ? DateTime.tryParse(json['resolved_at'].toString())
+              : null,
+      feedbackToComplainantAt:
+          json['feedback_to_complainant_at'] != null
+              ? DateTime.tryParse(json['feedback_to_complainant_at'].toString())
+              : null,
       outcomeSummary: json['outcome_summary']?.toString(),
       escalatedToCommission: json['escalated_to_commission'] as bool? ?? false,
       commissionRef: json['commission_ref']?.toString(),

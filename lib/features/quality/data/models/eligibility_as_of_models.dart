@@ -45,12 +45,14 @@ class CredentialOnDateOut {
       credentialId: json['credential_id']?.toString() ?? '',
       credentialType: json['credential_type']?.toString() ?? '',
       statusOnDate: json['status_on_date']?.toString() ?? '',
-      issuedOn: json['issued_on'] != null
-          ? DateTime.tryParse(json['issued_on'].toString())
-          : null,
-      expiresOn: json['expires_on'] != null
-          ? DateTime.tryParse(json['expires_on'].toString())
-          : null,
+      issuedOn:
+          json['issued_on'] != null
+              ? DateTime.tryParse(json['issued_on'].toString())
+              : null,
+      expiresOn:
+          json['expires_on'] != null
+              ? DateTime.tryParse(json['expires_on'].toString())
+              : null,
     );
   }
 }
@@ -87,16 +89,23 @@ class EligibilityAsOfOut {
     return EligibilityAsOfOut(
       contractorId: json['contractor_id']?.toString() ?? '',
       engagementId: json['engagement_id']?.toString() ?? '',
-      asOf: DateTime.tryParse(asOfRaw) ?? DateTime.parse('${asOfRaw}T00:00:00Z'),
+      asOf:
+          DateTime.tryParse(asOfRaw) ?? DateTime.parse('${asOfRaw}T00:00:00Z'),
       ok: json['ok'] == true,
-      requirements: mapList(json['requirements'], EligibilityRequirementAsOf.fromJson),
+      requirements: mapList(
+        json['requirements'],
+        EligibilityRequirementAsOf.fromJson,
+      ),
       credentialsConsidered: mapList(
         json['credentials_considered'],
         CredentialOnDateOut.fromJson,
       ),
-      basis: (json['basis'] is List)
-          ? (json['basis'] as List).map((e) => e.toString()).toList(growable: false)
-          : const [],
+      basis:
+          (json['basis'] is List)
+              ? (json['basis'] as List)
+                  .map((e) => e.toString())
+                  .toList(growable: false)
+              : const [],
     );
   }
 }
@@ -120,19 +129,21 @@ class CredentialValidityOnDateOut {
     final asOfRaw = json['as_of']?.toString() ?? '';
     final failing = json['failing_requirements'];
     return CredentialValidityOnDateOut(
-      asOf: DateTime.tryParse(asOfRaw) ?? DateTime.parse('${asOfRaw}T00:00:00Z'),
+      asOf:
+          DateTime.tryParse(asOfRaw) ?? DateTime.parse('${asOfRaw}T00:00:00Z'),
       ok: json['ok'] == true,
       requirementsChecked: (json['requirements_checked'] as num?)?.toInt() ?? 0,
-      failingRequirements: failing is List
-          ? failing
-              .whereType<Map>()
-              .map(
-                (e) => EligibilityRequirementAsOf.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
-              )
-              .toList(growable: false)
-          : const [],
+      failingRequirements:
+          failing is List
+              ? failing
+                  .whereType<Map>()
+                  .map(
+                    (e) => EligibilityRequirementAsOf.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList(growable: false)
+              : const [],
       contractorId: json['contractor_id']?.toString(),
     );
   }

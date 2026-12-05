@@ -4,15 +4,18 @@ import '../datasources/quality_remote_datasource.dart';
 import '../models/audit_pack_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
+import '../models/emergency_plan_models.dart';
 import '../models/ndis_incident_models.dart';
 import '../models/quality_config_models.dart';
+import '../models/restrictive_practice_models.dart';
 import '../models/retention_models.dart';
 import '../models/risk_ci_models.dart';
 import '../models/training_models.dart';
 
 /// Quality / QMS repository — config, audit trail, retention, evidence packs, QMS registers.
 class QualityRepository {
-  QualityRepository({required QualityRemoteDataSource remote}) : _remote = remote;
+  QualityRepository({required QualityRemoteDataSource remote})
+    : _remote = remote;
 
   final QualityRemoteDataSource _remote;
 
@@ -62,9 +65,8 @@ class QualityRepository {
     offset: offset,
   );
 
-  Future<EvidenceMappingOut> createStandardMapping(
-    Map<String, dynamic> body,
-  ) => _remote.createStandardMapping(body);
+  Future<EvidenceMappingOut> createStandardMapping(Map<String, dynamic> body) =>
+      _remote.createStandardMapping(body);
 
   Future<EvidenceMappingOut> patchStandardMapping(
     String id,
@@ -80,17 +82,16 @@ class QualityRepository {
     bool? isBackfilled,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listDomainEvents(
-        entityType: entityType,
-        entityId: entityId,
-        actorUserId: actorUserId,
-        from: from,
-        to: to,
-        isBackfilled: isBackfilled,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listDomainEvents(
+    entityType: entityType,
+    entityId: entityId,
+    actorUserId: actorUserId,
+    from: from,
+    to: to,
+    isBackfilled: isBackfilled,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<Uint8List> exportDomainEventsCsv({
     String? entityType,
@@ -99,15 +100,14 @@ class QualityRepository {
     DateTime? from,
     DateTime? to,
     bool? isBackfilled,
-  }) =>
-      _remote.exportDomainEventsCsv(
-        entityType: entityType,
-        entityId: entityId,
-        actorUserId: actorUserId,
-        from: from,
-        to: to,
-        isBackfilled: isBackfilled,
-      );
+  }) => _remote.exportDomainEventsCsv(
+    entityType: entityType,
+    entityId: entityId,
+    actorUserId: actorUserId,
+    from: from,
+    to: to,
+    isBackfilled: isBackfilled,
+  );
 
   Future<List<RetentionPolicyOut>> listRetentionPolicies() =>
       _remote.listRetentionPolicies();
@@ -116,25 +116,23 @@ class QualityRepository {
     bool? activeOnly,
     String? scopeType,
     String? scopeId,
-  }) =>
-      _remote.listLegalHolds(
-        activeOnly: activeOnly,
-        scopeType: scopeType,
-        scopeId: scopeId,
-      );
+  }) => _remote.listLegalHolds(
+    activeOnly: activeOnly,
+    scopeType: scopeType,
+    scopeId: scopeId,
+  );
 
   Future<LegalHoldOut> createLegalHold({
     required String scopeType,
     required String scopeId,
     required String reason,
     DateTime? reviewAt,
-  }) =>
-      _remote.createLegalHold(
-        scopeType: scopeType,
-        scopeId: scopeId,
-        reason: reason,
-        reviewAt: reviewAt,
-      );
+  }) => _remote.createLegalHold(
+    scopeType: scopeType,
+    scopeId: scopeId,
+    reason: reason,
+    reviewAt: reviewAt,
+  );
 
   Future<LegalHoldOut> releaseLegalHold(String id, {String? releaseNote}) =>
       _remote.releaseLegalHold(id, releaseNote: releaseNote);
@@ -143,25 +141,23 @@ class QualityRepository {
     String? recordType,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listArchivedRecords(
-        recordType: recordType,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listArchivedRecords(
+    recordType: recordType,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<List<AuditPackOut>> listAuditPacks({
     String? scopeType,
     String? scopeId,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listAuditPacks(
-        scopeType: scopeType,
-        scopeId: scopeId,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listAuditPacks(
+    scopeType: scopeType,
+    scopeId: scopeId,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<AuditPackOut> createAuditPack({
     required String scopeType,
@@ -169,14 +165,13 @@ class QualityRepository {
     required DateTime dateFrom,
     required DateTime dateTo,
     String? idempotencyKey,
-  }) =>
-      _remote.createAuditPack(
-        scopeType: scopeType,
-        scopeId: scopeId,
-        dateFrom: dateFrom,
-        dateTo: dateTo,
-        idempotencyKey: idempotencyKey,
-      );
+  }) => _remote.createAuditPack(
+    scopeType: scopeType,
+    scopeId: scopeId,
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    idempotencyKey: idempotencyKey,
+  );
 
   Future<AuditPackOut> getAuditPack(String id) => _remote.getAuditPack(id);
 
@@ -195,24 +190,22 @@ class QualityRepository {
     DateTime? dateTo,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listIncidents(
-        status: status,
-        category: category,
-        isReportable: isReportable,
-        clientId: clientId,
-        contractorId: contractorId,
-        dateFrom: dateFrom,
-        dateTo: dateTo,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listIncidents(
+    status: status,
+    category: category,
+    isReportable: isReportable,
+    clientId: clientId,
+    contractorId: contractorId,
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<NdisIncidentTrendsOut> getIncidentTrends({
     DateTime? dateFrom,
     DateTime? dateTo,
-  }) =>
-      _remote.getIncidentTrends(dateFrom: dateFrom, dateTo: dateTo);
+  }) => _remote.getIncidentTrends(dateFrom: dateFrom, dateTo: dateTo);
 
   Future<NdisIncidentOut> getIncident(String id) => _remote.getIncident(id);
 
@@ -225,18 +218,15 @@ class QualityRepository {
   Future<NdisIncidentActionOut> createIncidentAction(
     String incidentId,
     Map<String, dynamic> body,
-  ) =>
-      _remote.createIncidentAction(incidentId, body);
+  ) => _remote.createIncidentAction(incidentId, body);
 
   Future<NdisIncidentActionOut> patchIncidentAction(
     String incidentId,
     String actionId,
     Map<String, dynamic> body,
-  ) =>
-      _remote.patchIncidentAction(incidentId, actionId, body);
+  ) => _remote.patchIncidentAction(incidentId, actionId, body);
 
-  Future<NdisIncidentOut> closeIncident(String id) =>
-      _remote.closeIncident(id);
+  Future<NdisIncidentOut> closeIncident(String id) => _remote.closeIncident(id);
 
   Future<Uint8List> downloadIncidentPdf(String id) =>
       _remote.downloadIncidentPdf(id);
@@ -251,13 +241,12 @@ class QualityRepository {
     String? clientId,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listComplaints(
-        status: status,
-        clientId: clientId,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listComplaints(
+    status: status,
+    clientId: clientId,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<ComplaintOut> getComplaint(String id) => _remote.getComplaint(id);
 
@@ -273,6 +262,87 @@ class QualityRepository {
   Future<ComplaintOut> createContractorComplaint(Map<String, dynamic> body) =>
       _remote.createContractorComplaint(body);
 
+  // --- Emergency & disaster plans (FE-4.8) ---------------------------------
+
+  Future<List<EmergencyPlanOut>> listEmergencyPlans({
+    String? scope,
+    String? scopeId,
+    String? status,
+    int limit = 100,
+    int offset = 0,
+  }) => _remote.listEmergencyPlans(
+    scope: scope,
+    scopeId: scopeId,
+    status: status,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<EmergencyPlanOut> getEmergencyPlan(String id) =>
+      _remote.getEmergencyPlan(id);
+
+  Future<EmergencyPlanOut> createEmergencyPlan(Map<String, dynamic> body) =>
+      _remote.createEmergencyPlan(body);
+
+  Future<EmergencyPlanOut> patchEmergencyPlan(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchEmergencyPlan(id, body);
+
+  Future<List<EmergencyPlanAckOut>> listEmergencyPlanAcks(String id) =>
+      _remote.listEmergencyPlanAcks(id);
+
+  Future<EmergencyPlanAckOut> createEmergencyPlanAck(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.createEmergencyPlanAck(id, body);
+
+  Future<EmergencyPlanAckOut> createContractorEmergencyPlanAck(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.createContractorEmergencyPlanAck(id, body);
+
+  /// Active plans the worker has not yet acknowledged.
+  ///
+  /// There is no dedicated pending endpoint: uses the plan list. When the API
+  /// includes a per-caller hint (`pending_ack` / `acknowledged_by_me`) it is
+  /// trusted; otherwise the plan's ack list is checked for [contractorId].
+  /// Permission or network errors yield an empty list (banner stays hidden).
+  Future<List<EmergencyPlanOut>> listPendingEmergencyPlansForWorker(
+    String contractorId,
+  ) async {
+    final List<EmergencyPlanOut> plans;
+    try {
+      plans = await _remote.listEmergencyPlans(limit: 100);
+    } catch (_) {
+      return const [];
+    }
+    final pending = <EmergencyPlanOut>[];
+    for (final plan in plans) {
+      if (!plan.isActive) continue;
+      final hint = plan.pendingAck;
+      if (hint != null) {
+        if (hint) pending.add(plan);
+        continue;
+      }
+      try {
+        final acks = await _remote.listEmergencyPlanAcks(plan.id);
+        final acked = acks.any(
+          (a) =>
+              a.isWorker &&
+              a.subjectId == contractorId &&
+              (plan.version == null ||
+                  a.planVersion == null ||
+                  a.planVersion == plan.version),
+        );
+        if (!acked) pending.add(plan);
+      } catch (_) {
+        // Cannot verify — do not nag.
+      }
+    }
+    return pending;
+  }
+
   // --- Risk / CI / Internal audits -----------------------------------------
 
   Future<List<OrgRiskOut>> listRisks({
@@ -280,13 +350,12 @@ class QualityRepository {
     String? status,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listRisks(
-        overdueReview: overdueReview,
-        status: status,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listRisks(
+    overdueReview: overdueReview,
+    status: status,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<OrgRiskOut> createRisk(Map<String, dynamic> body) =>
       _remote.createRisk(body);
@@ -303,14 +372,13 @@ class QualityRepository {
     String? status,
     int limit = 50,
     int offset = 0,
-  }) =>
-      _remote.listCiActions(
-        overdue: overdue,
-        sourceType: sourceType,
-        status: status,
-        limit: limit,
-        offset: offset,
-      );
+  }) => _remote.listCiActions(
+    overdue: overdue,
+    sourceType: sourceType,
+    status: status,
+    limit: limit,
+    offset: offset,
+  );
 
   Future<CiActionOut> createCiAction(Map<String, dynamic> body) =>
       _remote.createCiAction(body);
@@ -326,11 +394,7 @@ class QualityRepository {
     int limit = 50,
     int offset = 0,
   }) =>
-      _remote.listInternalAudits(
-        status: status,
-        limit: limit,
-        offset: offset,
-      );
+      _remote.listInternalAudits(status: status, limit: limit, offset: offset);
 
   Future<InternalAuditOut> createInternalAudit(Map<String, dynamic> body) =>
       _remote.createInternalAudit(body);
@@ -338,8 +402,7 @@ class QualityRepository {
   Future<InternalAuditOut> patchInternalAudit(
     String id,
     Map<String, dynamic> body,
-  ) =>
-      _remote.patchInternalAudit(id, body);
+  ) => _remote.patchInternalAudit(id, body);
 
   Future<Uint8List> exportInternalAudits({String format = 'csv'}) =>
       _remote.exportInternalAudits(format: format);
@@ -350,11 +413,8 @@ class QualityRepository {
     String? roleId,
     int limit = 500,
     int offset = 0,
-  }) => _remote.listTrainingMatrix(
-    roleId: roleId,
-    limit: limit,
-    offset: offset,
-  );
+  }) =>
+      _remote.listTrainingMatrix(roleId: roleId, limit: limit, offset: offset);
 
   Future<TrainingMatrixRowOut> createTrainingMatrixItem(
     Map<String, dynamic> body,
@@ -428,4 +488,56 @@ class QualityRepository {
     String id,
     Map<String, dynamic> body,
   ) => _remote.patchSupervisionSession(id, body);
+
+  // --- Restrictive practices / Module 2A (FE-4.6) --------------------------
+
+  Future<List<RestrictivePracticeOut>> listRestrictivePractices({
+    String? clientId,
+    String? status,
+    String? practiceType,
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listRestrictivePractices(
+    clientId: clientId,
+    status: status,
+    practiceType: practiceType,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<RestrictivePracticeOut> getRestrictivePractice(String id) =>
+      _remote.getRestrictivePractice(id);
+
+  Future<RestrictivePracticeOut> createRestrictivePractice(
+    Map<String, dynamic> body,
+  ) => _remote.createRestrictivePractice(body);
+
+  Future<RestrictivePracticeOut> patchRestrictivePractice(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchRestrictivePractice(id, body);
+
+  Future<List<RestrictivePracticeUseOut>> listRestrictivePracticeUses(
+    String practiceId, {
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listRestrictivePracticeUses(
+    practiceId,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<RestrictivePracticeUseOut> createRestrictivePracticeUse(
+    String practiceId,
+    Map<String, dynamic> body,
+  ) => _remote.createRestrictivePracticeUse(practiceId, body);
+
+  /// Monthly Commission report bytes (`format` = `csv` | `pdf`).
+  Future<Uint8List> downloadRestrictivePracticesMonthlyReport({
+    required String month,
+    String format = 'csv',
+  }) => _remote.downloadRestrictivePracticesMonthlyReport(
+    month: month,
+    format: format,
+  );
 }

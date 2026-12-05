@@ -39,15 +39,18 @@ class FormSubmissionRevisionOut {
       submittedByUserId: json['submitted_by_user_id']?.toString(),
       isBackfilled: json['is_backfilled'] == true,
       backfillReason: json['backfill_reason']?.toString(),
-      deviceRecordedAt: json['device_recorded_at'] != null
-          ? DateTime.tryParse(json['device_recorded_at'].toString())
-          : null,
-      validFrom: json['valid_from'] != null
-          ? DateTime.tryParse(json['valid_from'].toString())
-          : null,
-      validTo: json['valid_to'] != null
-          ? DateTime.tryParse(json['valid_to'].toString())
-          : null,
+      deviceRecordedAt:
+          json['device_recorded_at'] != null
+              ? DateTime.tryParse(json['device_recorded_at'].toString())
+              : null,
+      validFrom:
+          json['valid_from'] != null
+              ? DateTime.tryParse(json['valid_from'].toString())
+              : null,
+      validTo:
+          json['valid_to'] != null
+              ? DateTime.tryParse(json['valid_to'].toString())
+              : null,
       changedByUserId: json['changed_by_user_id']?.toString(),
       amendedAfterBilling: json['amended_after_billing'] == true,
       amendmentReason: json['amendment_reason']?.toString(),
@@ -75,16 +78,17 @@ class FormSubmissionRevisionsOut {
       visitId: json['visit_id']?.toString() ?? '',
       formTemplateId: json['form_template_id']?.toString() ?? '',
       current: current is Map ? Map<String, dynamic>.from(current) : null,
-      revisions: revs is List
-          ? revs
-              .whereType<Map>()
-              .map(
-                (e) => FormSubmissionRevisionOut.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
-              )
-              .toList(growable: false)
-          : const [],
+      revisions:
+          revs is List
+              ? revs
+                  .whereType<Map>()
+                  .map(
+                    (e) => FormSubmissionRevisionOut.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList(growable: false)
+              : const [],
     );
   }
 }
@@ -116,16 +120,19 @@ class SupportPlanRevisionOut {
       revisionNo: (json['revision_no'] as num?)?.toInt() ?? 0,
       changeKind: json['change_kind']?.toString() ?? 'update',
       status: json['status']?.toString(),
-      nextReviewAt: json['next_review_at'] != null
-          ? DateTime.tryParse(json['next_review_at'].toString())
-          : null,
+      nextReviewAt:
+          json['next_review_at'] != null
+              ? DateTime.tryParse(json['next_review_at'].toString())
+              : null,
       body: body is Map ? Map<String, dynamic>.from(body) : null,
-      validFrom: json['valid_from'] != null
-          ? DateTime.tryParse(json['valid_from'].toString())
-          : null,
-      validTo: json['valid_to'] != null
-          ? DateTime.tryParse(json['valid_to'].toString())
-          : null,
+      validFrom:
+          json['valid_from'] != null
+              ? DateTime.tryParse(json['valid_from'].toString())
+              : null,
+      validTo:
+          json['valid_to'] != null
+              ? DateTime.tryParse(json['valid_to'].toString())
+              : null,
       changedByUserId: json['changed_by_user_id']?.toString(),
     );
   }
@@ -152,19 +159,21 @@ class SupportPlanRevisionsOut {
       planId: json['plan_id']?.toString() ?? '',
       clientId: json['client_id']?.toString() ?? '',
       currentStatus: json['current_status']?.toString(),
-      currentUpdatedAt: json['current_updated_at'] != null
-          ? DateTime.tryParse(json['current_updated_at'].toString())
-          : null,
-      revisions: revs is List
-          ? revs
-              .whereType<Map>()
-              .map(
-                (e) => SupportPlanRevisionOut.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
-              )
-              .toList(growable: false)
-          : const [],
+      currentUpdatedAt:
+          json['current_updated_at'] != null
+              ? DateTime.tryParse(json['current_updated_at'].toString())
+              : null,
+      revisions:
+          revs is List
+              ? revs
+                  .whereType<Map>()
+                  .map(
+                    (e) => SupportPlanRevisionOut.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList(growable: false)
+              : const [],
     );
   }
 }

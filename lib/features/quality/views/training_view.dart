@@ -110,9 +110,10 @@ class _TrainingViewState extends State<TrainingView>
       body: Column(
         children: [
           Obx(
-            () => (c.isLoading.value || c.isSaving.value)
-                ? const LinearProgressIndicator(minHeight: 2)
-                : const SizedBox(height: 2),
+            () =>
+                (c.isLoading.value || c.isSaving.value)
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : const SizedBox(height: 2),
           ),
           Expanded(
             child: TabBarView(
@@ -264,11 +265,12 @@ class _MatrixTab extends StatelessWidget {
                                 Text(
                                   c.roleLabel(
                                     roleId,
-                                    fallback: c.matrix
-                                        .firstWhereOrNull(
-                                          (m) => m.roleId == roleId,
-                                        )
-                                        ?.roleName,
+                                    fallback:
+                                        c.matrix
+                                            .firstWhereOrNull(
+                                              (m) => m.roleId == roleId,
+                                            )
+                                            ?.roleName,
                                   ),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
@@ -319,15 +321,16 @@ class _MatrixTab extends StatelessWidget {
     String topic,
   ) {
     final row = c.matrixCell(roleId, topic);
-    final VoidCallback? onTap = c.canManage
-        ? () => _showMatrixDialog(
-            context,
-            c,
-            existing: row,
-            roleId: roleId,
-            topic: topic,
-          )
-        : null;
+    final VoidCallback? onTap =
+        c.canManage
+            ? () => _showMatrixDialog(
+              context,
+              c,
+              existing: row,
+              roleId: roleId,
+              topic: topic,
+            )
+            : null;
     if (row == null) {
       return DataCell(
         const Text('—', style: TextStyle(color: AppColors.textMuted)),
@@ -404,99 +407,109 @@ Future<void> _showMatrixDialog(
   try {
     final action = await showDialog<String>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(editing ? 'Edit requirement' : 'Add requirement'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedRole,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Role',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: '',
-                        child: Text('All roles'),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setState) => AlertDialog(
+                  title: Text(editing ? 'Edit requirement' : 'Add requirement'),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            initialValue: selectedRole,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Role',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('All roles'),
+                              ),
+                              for (final r in c.roles)
+                                DropdownMenuItem(
+                                  value: r.id,
+                                  child: Text(r.roleName),
+                                ),
+                            ],
+                            onChanged:
+                                lockCell
+                                    ? null
+                                    : (v) =>
+                                        setState(() => selectedRole = v ?? ''),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: topicCtrl,
+                            enabled: !lockCell,
+                            decoration: const InputDecoration(
+                              labelText: 'Topic',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Mandatory'),
+                            value: mandatory,
+                            onChanged: (v) => setState(() => mandatory = v),
+                          ),
+                          TextField(
+                            controller: monthsCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Refresher (months)',
+                              helperText: 'Leave blank for no refresher',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Enforce roster gate'),
+                            subtitle: const Text(
+                              'Block rostering when this training is missing or expired.',
+                            ),
+                            value: gate,
+                            onChanged: (v) => setState(() => gate = v),
+                          ),
+                        ],
                       ),
-                      for (final r in c.roles)
-                        DropdownMenuItem(value: r.id, child: Text(r.roleName)),
-                    ],
-                    onChanged: lockCell
-                        ? null
-                        : (v) => setState(() => selectedRole = v ?? ''),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: topicCtrl,
-                    enabled: !lockCell,
-                    decoration: const InputDecoration(
-                      labelText: 'Topic',
-                      border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Mandatory'),
-                    value: mandatory,
-                    onChanged: (v) => setState(() => mandatory = v),
-                  ),
-                  TextField(
-                    controller: monthsCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Refresher (months)',
-                      helperText: 'Leave blank for no refresher',
-                      border: OutlineInputBorder(),
+                  actions: [
+                    if (editing)
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, 'delete'),
+                        child: const Text(
+                          'Remove',
+                          style: TextStyle(color: AppColors.error),
+                        ),
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Cancel'),
                     ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Enforce roster gate'),
-                    subtitle: const Text(
-                      'Block rostering when this training is missing or expired.',
+                    FilledButton(
+                      onPressed: () {
+                        if (topicCtrl.text.trim().isEmpty) {
+                          AppToast.error(
+                            'Training matrix',
+                            'Topic is required',
+                          );
+                          return;
+                        }
+                        Navigator.pop(ctx, 'save');
+                      },
+                      child: const Text('Save'),
                     ),
-                    value: gate,
-                    onChanged: (v) => setState(() => gate = v),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            if (editing)
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'delete'),
-                child: const Text(
-                  'Remove',
-                  style: TextStyle(color: AppColors.error),
+                  ],
                 ),
-              ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (topicCtrl.text.trim().isEmpty) {
-                  AppToast.error('Training matrix', 'Topic is required');
-                  return;
-                }
-                Navigator.pop(ctx, 'save');
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
     if (action == 'delete' && existing != null) {
       await c.deleteMatrixItem(existing);
@@ -642,7 +655,9 @@ class _RecordTile extends StatelessWidget {
     final r = record;
     final c = controller;
     final expired = r.isExpired();
-    final due = r.isRefresherDue(withinDays: TrainingController.refresherAlertDays);
+    final due = r.isRefresherDue(
+      withinDays: TrainingController.refresherAlertDays,
+    );
     final worker = c.workerLabel(r.contractorId, fallback: r.contractorName);
     return QualityCard(
       highlight: expired,
@@ -702,10 +717,11 @@ class _RecordTile extends StatelessWidget {
             children: [
               if (r.hasCertificate)
                 OutlinedButton.icon(
-                  onPressed: () => c.openDocument(
-                    r.certificateDocumentId!,
-                    DocumentOwnerTypes.trainingRecord,
-                  ),
+                  onPressed:
+                      () => c.openDocument(
+                        r.certificateDocumentId!,
+                        DocumentOwnerTypes.trainingRecord,
+                      ),
                   icon: const Icon(Icons.description_outlined, size: 18),
                   label: const Text('View certificate'),
                 )
@@ -719,7 +735,9 @@ class _RecordTile extends StatelessWidget {
                   onPressed: () => c.pickAndUploadCertificate(r.id),
                   icon: const Icon(Icons.upload_file, size: 18),
                   label: Text(
-                    r.hasCertificate ? 'Replace certificate' : 'Upload certificate',
+                    r.hasCertificate
+                        ? 'Replace certificate'
+                        : 'Upload certificate',
                   ),
                 ),
             ],
@@ -743,108 +761,132 @@ Future<void> _showRecordDialog(
   try {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: const Text('Add training record'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _WorkerPicker(
-                    controller: c,
-                    value: worker,
-                    onChanged: (v) => setState(() => worker = v),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: topicCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Topic',
-                      border: OutlineInputBorder(),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setState) => AlertDialog(
+                  title: const Text('Add training record'),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _WorkerPicker(
+                            controller: c,
+                            value: worker,
+                            onChanged: (v) => setState(() => worker = v),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: topicCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Topic',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          if (c.matrixTopics.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                for (final t in c.matrixTopics.take(8))
+                                  ActionChip(
+                                    label: Text(
+                                      t,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    onPressed:
+                                        () =>
+                                            setState(() => topicCtrl.text = t),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: providerCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Training provider',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          QualityPickerField(
+                            label: 'Completed on',
+                            valueText:
+                                completed == null
+                                    ? ''
+                                    : formatVisitDate(completed!),
+                            onTap: () async {
+                              final p = await pickQualityDate(
+                                ctx,
+                                initial: completed,
+                              );
+                              if (p != null) setState(() => completed = p);
+                            },
+                            onClear: () => setState(() => completed = null),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: monthsCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Refresher (months)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          QualityPickerField(
+                            label: 'Expires on',
+                            valueText:
+                                expires == null
+                                    ? ''
+                                    : formatVisitDate(expires!),
+                            onTap: () async {
+                              final p = await pickQualityDate(
+                                ctx,
+                                initial: expires,
+                              );
+                              if (p != null) setState(() => expires = p);
+                            },
+                            onClear: () => setState(() => expires = null),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Upload the certificate from the record after saving.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  if (c.matrixTopics.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        for (final t in c.matrixTopics.take(8))
-                          ActionChip(
-                            label: Text(t, style: const TextStyle(fontSize: 12)),
-                            onPressed: () =>
-                                setState(() => topicCtrl.text = t),
-                          ),
-                      ],
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (worker == null || topicCtrl.text.trim().isEmpty) {
+                          AppToast.error(
+                            'Training',
+                            'Worker and topic are required',
+                          );
+                          return;
+                        }
+                        Navigator.pop(ctx, true);
+                      },
+                      child: const Text('Add'),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: providerCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Training provider',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  QualityPickerField(
-                    label: 'Completed on',
-                    valueText: completed == null ? '' : formatVisitDate(completed!),
-                    onTap: () async {
-                      final p = await pickQualityDate(ctx, initial: completed);
-                      if (p != null) setState(() => completed = p);
-                    },
-                    onClear: () => setState(() => completed = null),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: monthsCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Refresher (months)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  QualityPickerField(
-                    label: 'Expires on',
-                    valueText: expires == null ? '' : formatVisitDate(expires!),
-                    onTap: () async {
-                      final p = await pickQualityDate(ctx, initial: expires);
-                      if (p != null) setState(() => expires = p);
-                    },
-                    onClear: () => setState(() => expires = null),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Upload the certificate from the record after saving.',
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                  ),
-                ],
-              ),
-            ),
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (worker == null || topicCtrl.text.trim().isEmpty) {
-                  AppToast.error('Training', 'Worker and topic are required');
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              child: const Text('Add'),
-            ),
-          ],
-        ),
-      ),
     );
     if (ok != true || worker == null) return;
     await c.createRecord(
@@ -1210,10 +1252,11 @@ class _SessionTile extends StatelessWidget {
             children: [
               if (s.documentId != null)
                 OutlinedButton.icon(
-                  onPressed: () => c.openDocument(
-                    s.documentId!,
-                    DocumentOwnerTypes.supervisionLog,
-                  ),
+                  onPressed:
+                      () => c.openDocument(
+                        s.documentId!,
+                        DocumentOwnerTypes.supervisionLog,
+                      ),
                   icon: const Icon(Icons.description_outlined, size: 18),
                   label: const Text('View document'),
                 ),
@@ -1222,7 +1265,9 @@ class _SessionTile extends StatelessWidget {
                   onPressed: () => c.pickAndUploadSessionDocument(s.id),
                   icon: const Icon(Icons.upload_file, size: 18),
                   label: Text(
-                    s.documentId == null ? 'Attach document' : 'Replace document',
+                    s.documentId == null
+                        ? 'Attach document'
+                        : 'Replace document',
                   ),
                 ),
             ],
@@ -1238,9 +1283,10 @@ Future<void> _showSessionDialog(
   TrainingController c,
 ) async {
   final notesCtrl = TextEditingController();
-  String? worker = c.sessionsWorkerFilter.value.isEmpty
-      ? null
-      : c.sessionsWorkerFilter.value;
+  String? worker =
+      c.sessionsWorkerFilter.value.isEmpty
+          ? null
+          : c.sessionsWorkerFilter.value;
   var type = TrainingController.supervisionSessionTypes.first;
   var signoff = false;
   DateTime date = DateTime.now();
@@ -1248,90 +1294,105 @@ Future<void> _showSessionDialog(
   try {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: const Text('Log supervision session'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _WorkerPicker(
-                    controller: c,
-                    value: worker,
-                    onChanged: (v) => setState(() => worker = v),
-                  ),
-                  const SizedBox(height: 12),
-                  QualityPickerField(
-                    label: 'Session date',
-                    valueText: formatVisitDate(date),
-                    onTap: () async {
-                      final p = await pickQualityDate(ctx, initial: date);
-                      if (p != null) setState(() => date = p);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: type,
-                    decoration: const InputDecoration(
-                      labelText: 'Session type',
-                      border: OutlineInputBorder(),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setState) => AlertDialog(
+                  title: const Text('Log supervision session'),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _WorkerPicker(
+                            controller: c,
+                            value: worker,
+                            onChanged: (v) => setState(() => worker = v),
+                          ),
+                          const SizedBox(height: 12),
+                          QualityPickerField(
+                            label: 'Session date',
+                            valueText: formatVisitDate(date),
+                            onTap: () async {
+                              final p = await pickQualityDate(
+                                ctx,
+                                initial: date,
+                              );
+                              if (p != null) setState(() => date = p);
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: type,
+                            decoration: const InputDecoration(
+                              labelText: 'Session type',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              for (final t
+                                  in TrainingController.supervisionSessionTypes)
+                                DropdownMenuItem(
+                                  value: t,
+                                  child: Text(humanizeLabel(t)),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => type = v ?? type),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: notesCtrl,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Notes',
+                              alignLabelWithHint: true,
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Competency signed off'),
+                            value: signoff,
+                            onChanged: (v) => setState(() => signoff = v),
+                          ),
+                          QualityPickerField(
+                            label: 'Next session due',
+                            valueText:
+                                nextDue == null
+                                    ? ''
+                                    : formatVisitDate(nextDue!),
+                            onTap: () async {
+                              final p = await pickQualityDate(
+                                ctx,
+                                initial: nextDue,
+                              );
+                              if (p != null) setState(() => nextDue = p);
+                            },
+                            onClear: () => setState(() => nextDue = null),
+                          ),
+                        ],
+                      ),
                     ),
-                    items: [
-                      for (final t in TrainingController.supervisionSessionTypes)
-                        DropdownMenuItem(value: t, child: Text(humanizeLabel(t))),
-                    ],
-                    onChanged: (v) => setState(() => type = v ?? type),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: notesCtrl,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Cancel'),
                     ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Competency signed off'),
-                    value: signoff,
-                    onChanged: (v) => setState(() => signoff = v),
-                  ),
-                  QualityPickerField(
-                    label: 'Next session due',
-                    valueText: nextDue == null ? '' : formatVisitDate(nextDue!),
-                    onTap: () async {
-                      final p = await pickQualityDate(ctx, initial: nextDue);
-                      if (p != null) setState(() => nextDue = p);
-                    },
-                    onClear: () => setState(() => nextDue = null),
-                  ),
-                ],
-              ),
-            ),
+                    FilledButton(
+                      onPressed: () {
+                        if (worker == null) {
+                          AppToast.error('Supervision', 'Select a worker');
+                          return;
+                        }
+                        Navigator.pop(ctx, true);
+                      },
+                      child: const Text('Log session'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (worker == null) {
-                  AppToast.error('Supervision', 'Select a worker');
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              child: const Text('Log session'),
-            ),
-          ],
-        ),
-      ),
     );
     if (ok != true || worker == null) return;
     await c.createSession(

@@ -39,6 +39,14 @@ class NdisIncidentsController extends GetxController {
   final isLoadingDetail = false.obs;
   final errorMessage = RxnString();
 
+  /// Prefill handed over from other registers (e.g. unauthorised restrictive
+  /// practice → `unauthorised_rp`). Consumed once in [onInit].
+  static NdisIncidentPrefill? pendingCreateIncident;
+
+  /// Set when [pendingCreateIncident] was consumed; the view opens the create
+  /// dialog with these values then calls [clearPendingPrefill].
+  final pendingPrefill = Rxn<NdisIncidentPrefill>();
+
   final statusFilter = RxnString();
   final reportableOnly = false.obs;
   final priorityFilter = RxnString();
@@ -56,14 +64,23 @@ class NdisIncidentsController extends GetxController {
 
   List<String> get closeBlockers => selected.value?.closeBlockers ?? const [];
 
-  bool get canCloseSelected =>
-      canManage && (selected.value?.canClose ?? false);
+  bool get canCloseSelected => canManage && (selected.value?.canClose ?? false);
 
   @override
   void onInit() {
     super.onInit();
+    _consumePendingCreate();
     refreshAll();
   }
+
+  void _consumePendingCreate() {
+    final pending = pendingCreateIncident;
+    if (pending == null) return;
+    pendingCreateIncident = null;
+    if (canManage) pendingPrefill.value = pending;
+  }
+
+  void clearPendingPrefill() => pendingPrefill.value = null;
 
   Future<void> refreshAll() async {
     await Future.wait([loadIncidents(), loadTrends(), _loadConfigDisclaimer()]);
@@ -93,7 +110,9 @@ class NdisIncidentsController extends GetxController {
       var filtered = list;
       final prio = priorityFilter.value;
       if (prio != null && prio.isNotEmpty) {
-        filtered = list.where((i) => i.priority == prio).toList(growable: false);
+        filtered = list
+            .where((i) => i.priority == prio)
+            .toList(growable: false);
       }
       incidents.assignAll(filtered);
       final selId = selected.value?.id;
@@ -281,14 +300,18 @@ class NdisIncidentsController extends GetxController {
     }
   }
 
-  Future<bool> completeAction(String actionId, {String? evidenceDocumentId}) async {
+  Future<bool> completeAction(
+    String actionId, {
+    String? evidenceDocumentId,
+  }) async {
     final id = selected.value?.id;
     if (id == null || !canManage) return false;
     isSaving.value = true;
     try {
       await _repository.patchIncidentAction(id, actionId, {
         'status': 'completed',
-        if (evidenceDocumentId != null) 'evidence_document_id': evidenceDocumentId,
+        if (evidenceDocumentId != null)
+          'evidence_document_id': evidenceDocumentId,
       });
       await openIncident(id);
       if (!Get.testMode) {
@@ -327,9 +350,10 @@ class NdisIncidentsController extends GetxController {
           ownerType: DocumentOwnerTypes.ndisIncident,
           ownerId: incident.id,
           filename: file.name,
-          contentType: file.extension == 'pdf'
-              ? 'application/pdf'
-              : 'application/octet-stream',
+          contentType:
+              file.extension == 'pdf'
+                  ? 'application/pdf'
+                  : 'application/octet-stream',
           sizeBytes: bytes.length,
           category: 'cap_evidence',
         ),
@@ -353,10 +377,7 @@ class NdisIncidentsController extends GetxController {
     if (incident == null || !canManage) return false;
     if (!incident.canClose) {
       if (!Get.testMode) {
-        AppToast.error(
-          'Cannot close yet',
-          incident.closeBlockers.join('\n'),
-        );
+        AppToast.error('Cannot close yet', incident.closeBlockers.join('\n'));
       }
       return false;
     }

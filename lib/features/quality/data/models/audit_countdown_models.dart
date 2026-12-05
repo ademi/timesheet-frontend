@@ -13,6 +13,7 @@ class AuditCountdownMilestoneOut {
   final String label;
   final DateTime dueDate;
   final int daysRemaining;
+
   /// upcoming | due | overdue | past
   final String window;
 
@@ -42,7 +43,7 @@ class AuditCountdownOut {
     this.milestones = const [],
     this.disclaimer =
         'Countdown dates are provider-recorded planning aids commonly sampled '
-        'during NDIS audits; confirm current Commission requirements independently.',
+            'during NDIS audits; confirm current Commission requirements independently.',
   });
 
   final DateTime asOf;
@@ -90,16 +91,17 @@ class AuditCountdownOut {
     }
 
     final rawMilestones = json['milestones'];
-    final milestones = rawMilestones is List
-        ? rawMilestones
-            .whereType<Map>()
-            .map(
-              (e) => AuditCountdownMilestoneOut.fromJson(
-                Map<String, dynamic>.from(e),
-              ),
-            )
-            .toList(growable: false)
-        : const <AuditCountdownMilestoneOut>[];
+    final milestones =
+        rawMilestones is List
+            ? rawMilestones
+                .whereType<Map>()
+                .map(
+                  (e) => AuditCountdownMilestoneOut.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList(growable: false)
+            : const <AuditCountdownMilestoneOut>[];
 
     return AuditCountdownOut(
       asOf: DateTime.parse(json['as_of'].toString()),
@@ -114,7 +116,8 @@ class AuditCountdownOut {
       daysToMidterm: (json['days_to_midterm'] as num?)?.toInt(),
       daysToRecertification: (json['days_to_recertification'] as num?)?.toInt(),
       milestones: milestones,
-      disclaimer: json['disclaimer']?.toString() ??
+      disclaimer:
+          json['disclaimer']?.toString() ??
           'Countdown dates are provider-recorded planning aids commonly sampled '
               'during NDIS audits; confirm current Commission requirements independently.',
     );

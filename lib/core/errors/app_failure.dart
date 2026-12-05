@@ -359,6 +359,7 @@ class AppFailure implements Exception {
       'visit_locked_after_billing',
       'amendment_reason_required',
       'open_followups_remaining',
+      'module_2a_disabled',
       'legal_hold_already_active',
       'legal_hold_already_released',
       'legal_hold_scope_not_found',
@@ -449,6 +450,7 @@ class AppFailure implements Exception {
       case 'visit_locked_after_billing':
       case 'amendment_reason_required':
       case 'open_followups_remaining':
+      case 'module_2a_disabled':
       case 'legal_hold_already_active':
       case 'legal_hold_already_released':
       case 'legal_hold_scope_not_found':
@@ -708,6 +710,9 @@ class AppFailure implements Exception {
         return 'Cannot close this incident until all corrective actions are '
             'completed and (for reportable incidents) commission reference, '
             'notified date, and root cause are recorded.';
+      case 'module_2a_disabled':
+        return 'Restrictive practices (Module 2A) is not enabled for this '
+            'organisation.';
       case 'legal_hold_already_active':
         return 'A legal hold is already active for this record.';
       case 'legal_hold_already_released':

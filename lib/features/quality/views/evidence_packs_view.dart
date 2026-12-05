@@ -44,16 +44,18 @@ class EvidencePacksView extends StatelessWidget {
                         Text(
                           'Helps maintain records commonly sampled in NDIS audits. '
                           'Generated packs include a PDF summary, CSVs, and a SHA-256 manifest.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         if (!c.canExport) ...[
                           const SizedBox(height: 8),
                           const QualityReadOnlyBanner(),
                         ],
                         const SizedBox(height: 16),
-                        Text('Generate evidence pack', style: Get.textTheme.titleMedium),
+                        Text(
+                          'Generate evidence pack',
+                          style: Get.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 8),
                         _ScopeTypeSelector(controller: c),
                         const SizedBox(height: 12),
@@ -62,16 +64,20 @@ class EvidencePacksView extends StatelessWidget {
                         _DatePresets(controller: c),
                         const SizedBox(height: 16),
                         FilledButton.icon(
-                          onPressed: (!c.canExport || c.isGenerating.value)
-                              ? null
-                              : c.generate,
-                          icon: c.isGenerating.value
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.inventory_2_outlined),
+                          onPressed:
+                              (!c.canExport || c.isGenerating.value)
+                                  ? null
+                                  : c.generate,
+                          icon:
+                              c.isGenerating.value
+                                  ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                  : const Icon(Icons.inventory_2_outlined),
                           label: Text(
                             c.isGenerating.value
                                 ? 'Generating…'
@@ -86,9 +92,8 @@ class EvidencePacksView extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           'Controlled export history for auditors — who generated what, when, and the ZIP checksum.',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         if (c.errorMessage.value != null) ...[
                           const SizedBox(height: 12),
@@ -99,7 +104,9 @@ class EvidencePacksView extends StatelessWidget {
                         ],
                         const SizedBox(height: 12),
                         if (!c.isLoading.value && c.packs.isEmpty)
-                          const Text('No evidence packs have been generated yet.')
+                          const Text(
+                            'No evidence packs have been generated yet.',
+                          )
                         else
                           for (final pack in c.packs) ...[
                             _PackHistoryTile(pack: pack, controller: c),
@@ -210,9 +217,10 @@ class _ScopePicker extends StatelessWidget {
                   onSubmitted: (_) => onSubmit(),
                   decoration: InputDecoration(
                     labelText: 'Search support workers',
-                    hintText: controller.isLoadingPickers.value
-                        ? 'Loading…'
-                        : 'Name or email',
+                    hintText:
+                        controller.isLoadingPickers.value
+                            ? 'Loading…'
+                            : 'Name or email',
                     border: const OutlineInputBorder(),
                   ),
                 );
@@ -243,9 +251,10 @@ class _ScopePicker extends StatelessWidget {
                   onSubmitted: (_) => onSubmit(),
                   decoration: InputDecoration(
                     labelText: 'Search SIL houses',
-                    hintText: controller.isLoadingPickers.value
-                        ? 'Loading…'
-                        : 'House name',
+                    hintText:
+                        controller.isLoadingPickers.value
+                            ? 'Loading…'
+                            : 'House name',
                     border: const OutlineInputBorder(),
                   ),
                 );
@@ -266,9 +275,10 @@ class _DatePresets extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final range = controller.dateRange.value;
-      final label = range == null
-          ? 'No dates selected'
-          : formatVisitDateRange(range.start, range.end);
+      final label =
+          range == null
+              ? 'No dates selected'
+              : formatVisitDateRange(range.start, range.end);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -299,10 +309,7 @@ class _DatePresets extends StatelessWidget {
 }
 
 class _PackHistoryTile extends StatelessWidget {
-  const _PackHistoryTile({
-    required this.pack,
-    required this.controller,
-  });
+  const _PackHistoryTile({required this.pack, required this.controller});
 
   final AuditPackOut pack;
   final EvidencePackController controller;
@@ -319,27 +326,29 @@ class _PackHistoryTile extends StatelessWidget {
           [
             formatVisitDateRange(pack.dateFrom, pack.dateTo),
             'Created ${formatVisitDateTime(pack.createdAt)}',
-            if (pack.requestedByUserId != null)
-              'By ${pack.requestedByUserId}',
+            if (pack.requestedByUserId != null) 'By ${pack.requestedByUserId}',
             if (pack.sha256Checksum != null && pack.sha256Checksum!.isNotEmpty)
               'SHA-256 ${pack.sha256Checksum}',
             if (pack.errorDetail != null) pack.errorDetail!,
           ].join('\n'),
         ),
         isThreeLine: true,
-        trailing: pack.isReady
-            ? IconButton(
-                tooltip: 'Re-download ZIP',
-                onPressed: downloading ? null : () => controller.downloadPack(pack),
-                icon: downloading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.download_outlined),
-              )
-            : null,
+        trailing:
+            pack.isReady
+                ? IconButton(
+                  tooltip: 'Re-download ZIP',
+                  onPressed:
+                      downloading ? null : () => controller.downloadPack(pack),
+                  icon:
+                      downloading
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : const Icon(Icons.download_outlined),
+                )
+                : null,
       ),
     );
   }

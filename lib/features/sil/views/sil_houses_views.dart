@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_toast.dart';
 import '../../../shared/widgets/searchable_client_field.dart';
 import '../controllers/sil_houses_controller.dart';
 import '../data/models/sil_models.dart';
+import 'sil_module_5a_tab.dart';
 
 class SilHousesListView extends GetView<SilHousesController> {
   const SilHousesListView({super.key});
@@ -120,233 +121,256 @@ class SilHouseDetailView extends GetView<SilHouseDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        leading: const AppBackButton(fallbackRoute: AppRoutes.staffSilHouses),
-        title: Obx(
-          () => Text(controller.bundle.value?.house.name ?? 'SIL house'),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          leading: const AppBackButton(fallbackRoute: AppRoutes.staffSilHouses),
+          title: Obx(
+            () => Text(controller.bundle.value?.house.name ?? 'SIL house'),
+          ),
+          bottom: const TabBar(
+            tabs: [Tab(text: 'Overview'), Tab(text: 'Module 5A Evidence')],
+          ),
         ),
-      ),
-      body: Obx(() {
-        if (controller.isLoading.value && controller.bundle.value == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final b = controller.bundle.value;
-        if (b == null) {
-          return Center(
-            child: Text(controller.errorMessage.value ?? 'House not found'),
-          );
-        }
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            PageContent(
-              width: PageContentWidth.narrow,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        body: Obx(() {
+          if (controller.isLoading.value && controller.bundle.value == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final b = controller.bundle.value;
+          if (b == null) {
+            return Center(
+              child: Text(controller.errorMessage.value ?? 'House not found'),
+            );
+          }
+          return TabBarView(
+            children: [
+              ListView(
+                padding: const EdgeInsets.all(16),
                 children: [
-                  Text(
-                    'Present occupancy: ${b.presentOccupancy} / ${b.members.length}'
-                    '${b.house.bedCapacity != null ? ' (beds ${b.house.bedCapacity})' : ''}',
-                    style: Get.textTheme.titleMedium,
-                  ),
-                  if (controller.overlay.value != null) ...[
-                    const SizedBox(height: 8),
-                    _VacancyStrip(overlay: controller.overlay.value!),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed:
-                          controller.isSaving.value
-                              ? null
-                              : () => controller.draftFillShift(),
-                      icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Draft fill shift'),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Creates an unpublished shift tomorrow morning (tenant '
-                      'time), then opens it. On Roster: Status = Unpublished, '
-                      'check Unfilled — use › if it sits in the next week.',
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  _CapacityCostEditor(
-                    bedCapacity: b.house.bedCapacity,
-                    fixedWeeklyCost: b.house.fixedWeeklyCost,
-                    enabled: !controller.isSaving.value,
-                    onSave: ({bedCapacity, fixedWeeklyCost}) =>
-                        controller.saveCapacityCost(
-                          bedCapacity: bedCapacity,
-                          fixedWeeklyCost: fixedWeeklyCost,
-                        ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Funded roster of care',
-                    style: Get.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'By local time-of-day',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 16),
-                  for (final band in _bands) ...[
-                    _RocBandEditor(
-                      band: band,
-                      existing: _blockFor(b.rocBlocks, band),
-                      enabled: !controller.isSaving.value,
-                      onSave: (workers, participants) => controller.saveRocBlock(
-                        band: band,
-                        workers: workers,
-                        participants: participants,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Participants',
+                  PageContent(
+                    width: PageContentWidth.narrow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Present occupancy: ${b.presentOccupancy} / ${b.members.length}'
+                          '${b.house.bedCapacity != null ? ' (beds ${b.house.bedCapacity})' : ''}',
                           style: Get.textTheme.titleMedium,
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed:
-                            controller.isSaving.value
-                                ? null
-                                : () => _promptLinkMember(context),
-                        icon: const Icon(Icons.person_add_alt_1_outlined),
-                        label: const Text('Add participant'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Link clients to this house, then set occupancy.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  if (b.members.isEmpty)
-                    const Text(
-                      'No participants yet. Use Add participant to link someone.',
-                      style: TextStyle(color: AppColors.textMuted),
-                    ),
-                  for (final m in b.members)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(m.clientName ?? m.clientId),
-                      subtitle: Text(
-                        [
-                          m.isPresent
-                              ? 'Present'
-                              : humanizeLabel(m.occupancyStatus),
-                          if (m.bedLabel != null && m.bedLabel!.isNotEmpty)
-                            m.bedLabel,
-                        ].join(' · '),
-                      ),
-                      trailing: DropdownButton<String>(
-                        value: m.occupancyStatus,
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'present',
-                            child: Text('Present'),
+                        if (controller.overlay.value != null) ...[
+                          const SizedBox(height: 8),
+                          _VacancyStrip(overlay: controller.overlay.value!),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed:
+                                controller.isSaving.value
+                                    ? null
+                                    : () => controller.draftFillShift(),
+                            icon: const Icon(Icons.add_circle_outline),
+                            label: const Text('Draft fill shift'),
                           ),
-                          DropdownMenuItem(
-                            value: 'vacant',
-                            child: Text('Vacant'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'hospital',
-                            child: Text('Hospital'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'other_absent',
-                            child: Text('Other absent'),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Creates an unpublished shift tomorrow morning (tenant '
+                            'time), then opens it. On Roster: Status = Unpublished, '
+                            'check Unfilled — use › if it sits in the next week.',
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
-                        onChanged:
-                            controller.isSaving.value
-                                ? null
-                                : (v) {
-                                  if (v == null) return;
-                                  controller.setOccupancy(
-                                    clientId: m.clientId,
-                                    status: v,
-                                  );
-                                },
-                      ),
-                    ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Compatibility rules',
+                        const SizedBox(height: 12),
+                        _CapacityCostEditor(
+                          bedCapacity: b.house.bedCapacity,
+                          fixedWeeklyCost: b.house.fixedWeeklyCost,
+                          enabled: !controller.isSaving.value,
+                          onSave:
+                              ({bedCapacity, fixedWeeklyCost}) =>
+                                  controller.saveCapacityCost(
+                                    bedCapacity: bedCapacity,
+                                    fixedWeeklyCost: fixedWeeklyCost,
+                                  ),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          'Funded roster of care',
                           style: Get.textTheme.titleMedium,
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed:
-                            controller.isSaving.value
-                                ? null
-                                : b.members.isEmpty
-                                ? () => AppToast.error(
-                                  'Add a participant first',
-                                  'Compatibility rules need a housemate subject.',
-                                )
-                                : () => _promptCompatRule(context, b.members),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    b.members.isEmpty
-                        ? 'Add participants before creating compatibility rules.'
-                        : 'Soft warn or hard-block assign when a housemate is present.',
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
+                        const SizedBox(height: 4),
+                        const Text(
+                          'By local time-of-day',
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        for (final band in _bands) ...[
+                          _RocBandEditor(
+                            band: band,
+                            existing: _blockFor(b.rocBlocks, band),
+                            enabled: !controller.isSaving.value,
+                            onSave:
+                                (workers, participants) =>
+                                    controller.saveRocBlock(
+                                      band: band,
+                                      workers: workers,
+                                      participants: participants,
+                                    ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Participants',
+                                style: Get.textTheme.titleMedium,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed:
+                                  controller.isSaving.value
+                                      ? null
+                                      : () => _promptLinkMember(context),
+                              icon: const Icon(Icons.person_add_alt_1_outlined),
+                              label: const Text('Add participant'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Link clients to this house, then set occupancy.',
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (b.members.isEmpty)
+                          const Text(
+                            'No participants yet. Use Add participant to link someone.',
+                            style: TextStyle(color: AppColors.textMuted),
+                          ),
+                        for (final m in b.members)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(m.clientName ?? m.clientId),
+                            subtitle: Text(
+                              [
+                                m.isPresent
+                                    ? 'Present'
+                                    : humanizeLabel(m.occupancyStatus),
+                                if (m.bedLabel != null &&
+                                    m.bedLabel!.isNotEmpty)
+                                  m.bedLabel,
+                              ].join(' · '),
+                            ),
+                            trailing: DropdownButton<String>(
+                              value: m.occupancyStatus,
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'present',
+                                  child: Text('Present'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'vacant',
+                                  child: Text('Vacant'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'hospital',
+                                  child: Text('Hospital'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'other_absent',
+                                  child: Text('Other absent'),
+                                ),
+                              ],
+                              onChanged:
+                                  controller.isSaving.value
+                                      ? null
+                                      : (v) {
+                                        if (v == null) return;
+                                        controller.setOccupancy(
+                                          clientId: m.clientId,
+                                          status: v,
+                                        );
+                                      },
+                            ),
+                          ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Compatibility rules',
+                                style: Get.textTheme.titleMedium,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed:
+                                  controller.isSaving.value
+                                      ? null
+                                      : b.members.isEmpty
+                                      ? () => AppToast.error(
+                                        'Add a participant first',
+                                        'Compatibility rules need a housemate subject.',
+                                      )
+                                      : () =>
+                                          _promptCompatRule(context, b.members),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Add'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          b.members.isEmpty
+                              ? 'Add participants before creating compatibility rules.'
+                              : 'Soft warn or hard-block assign when a housemate is present.',
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        if (controller.compatRules.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8),
+                            child: Text(
+                              'No compatibility rules yet.',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          ),
+                        for (final rule in controller.compatRules)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(rule.reason),
+                            subtitle: Text(
+                              '${rule.isHard ? 'Hard block' : 'Soft warn'}'
+                              '${rule.againstClientId != null ? ' · participant ${rule.againstClientId!.substring(0, 8)}…' : ''}',
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed:
+                                  controller.isSaving.value
+                                      ? null
+                                      : () =>
+                                          controller.removeCompatRule(rule.id),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if (controller.compatRules.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
-                        'No compatibility rules yet.',
-                        style: TextStyle(color: AppColors.textMuted),
-                      ),
-                    ),
-                  for (final rule in controller.compatRules)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(rule.reason),
-                      subtitle: Text(
-                        '${rule.isHard ? 'Hard block' : 'Soft warn'}'
-                        '${rule.againstClientId != null ? ' · participant ${rule.againstClientId!.substring(0, 8)}…' : ''}',
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed:
-                            controller.isSaving.value
-                                ? null
-                                : () => controller.removeCompatRule(rule.id),
-                      ),
-                    ),
                 ],
               ),
-            ),
-          ],
-        );
-      }),
+              SilModule5aTab(controller: controller),
+            ],
+          );
+        }),
+      ),
     );
   }
 
@@ -480,7 +504,8 @@ class SilHouseDetailView extends GetView<SilHouseDetailController> {
   ) async {
     final reasonCtrl = TextEditingController();
     var severity = 'soft_warn';
-    String? againstClientId = members.isNotEmpty ? members.first.clientId : null;
+    String? againstClientId =
+        members.isNotEmpty ? members.first.clientId : null;
     final ok = await Get.dialog<bool>(
       StatefulBuilder(
         builder: (context, setState) {
@@ -754,9 +779,7 @@ class _CapacityCostEditorState extends State<_CapacityCostEditor> {
   @override
   void initState() {
     super.initState();
-    _beds = TextEditingController(
-      text: widget.bedCapacity?.toString() ?? '',
-    );
+    _beds = TextEditingController(text: widget.bedCapacity?.toString() ?? '');
     _cost = TextEditingController(
       text: widget.fixedWeeklyCost?.toStringAsFixed(0) ?? '',
     );

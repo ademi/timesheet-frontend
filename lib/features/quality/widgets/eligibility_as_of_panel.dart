@@ -12,10 +12,7 @@ import '../data/models/eligibility_as_of_models.dart';
 
 /// Workforce Credentials tab: "Check eligibility as of date".
 class EligibilityAsOfPanel extends StatefulWidget {
-  const EligibilityAsOfPanel({
-    super.key,
-    required this.contractorId,
-  });
+  const EligibilityAsOfPanel({super.key, required this.contractorId});
 
   final String contractorId;
 
@@ -110,13 +107,14 @@ class _EligibilityAsOfPanelState extends State<EligibilityAsOfPanel> {
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _loading ? null : _pickAndCheck,
-          icon: _loading
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.history_edu_outlined),
+          icon:
+              _loading
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Icon(Icons.history_edu_outlined),
           label: Text(
             _asOf == null
                 ? 'Check eligibility as of date'
@@ -132,9 +130,10 @@ class _EligibilityAsOfPanelState extends State<EligibilityAsOfPanel> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: result.ok
-                  ? const Color(0xFFDCFCE7)
-                  : AppColors.errorBackground,
+              color:
+                  result.ok
+                      ? const Color(0xFFDCFCE7)
+                      : AppColors.errorBackground,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -146,9 +145,8 @@ class _EligibilityAsOfPanelState extends State<EligibilityAsOfPanel> {
                       : 'Not eligible as of ${formatVisitDate(result.asOf)}',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: result.ok
-                        ? const Color(0xFF15803D)
-                        : AppColors.error,
+                    color:
+                        result.ok ? const Color(0xFF15803D) : AppColors.error,
                   ),
                 ),
                 const SizedBox(height: 8),

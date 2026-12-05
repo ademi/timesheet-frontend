@@ -250,7 +250,8 @@ class TrainingController extends GetxController {
   /// Distinct topics across the matrix (sorted).
   List<String> get matrixTopics {
     final topics = <String>{for (final m in matrix) m.topic};
-    return topics.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return topics.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
   /// Role ids present in the matrix (null id => "All roles"), ordered by label.
@@ -268,9 +269,7 @@ class TrainingController extends GetxController {
 
   TrainingMatrixRowOut? matrixCell(String? roleId, String topic) {
     return matrix.firstWhereOrNull(
-      (m) =>
-          m.roleId == roleId &&
-          m.topic.toLowerCase() == topic.toLowerCase(),
+      (m) => m.roleId == roleId && m.topic.toLowerCase() == topic.toLowerCase(),
     );
   }
 
@@ -282,9 +281,14 @@ class TrainingController extends GetxController {
       final existing = latest[key];
       if (existing == null || _isNewer(r, existing)) latest[key] = r;
     }
-    final alerts = latest.values
-        .where((r) => r.isExpired() || r.isRefresherDue(withinDays: refresherAlertDays))
-        .toList();
+    final alerts =
+        latest.values
+            .where(
+              (r) =>
+                  r.isExpired() ||
+                  r.isRefresherDue(withinDays: refresherAlertDays),
+            )
+            .toList();
     alerts.sort(
       (a, b) => (a.daysUntilExpiry() ?? 0).compareTo(b.daysUntilExpiry() ?? 0),
     );
@@ -302,7 +306,9 @@ class TrainingController extends GetxController {
   List<TrainingRecordOut> get visibleRecords {
     if (!refresherAlertsOnly.value) return records.toList(growable: false);
     final alertIds = {for (final r in refresherAlerts) r.id};
-    return records.where((r) => alertIds.contains(r.id)).toList(growable: false);
+    return records
+        .where((r) => alertIds.contains(r.id))
+        .toList(growable: false);
   }
 
   List<String> get gapReasons {
@@ -485,9 +491,10 @@ class TrainingController extends GetxController {
       if (result.usedProxy && bytes != null) {
         await downloadBytesAsFile(
           bytes: bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
-          filename: ownerType == DocumentOwnerTypes.trainingRecord
-              ? 'training-certificate-$documentId'
-              : 'supervision-attachment-$documentId',
+          filename:
+              ownerType == DocumentOwnerTypes.trainingRecord
+                  ? 'training-certificate-$documentId'
+                  : 'supervision-attachment-$documentId',
           mimeType: 'application/octet-stream',
         );
       }

@@ -39,17 +39,16 @@ class DomainAuditEventOut {
       id: json['id'].toString(),
       entityType: json['entity_type']?.toString() ?? '',
       entityId: json['entity_id']?.toString() ?? '',
-      action: json['action']?.toString() ??
-          payload['action']?.toString() ??
-          '',
+      action: json['action']?.toString() ?? payload['action']?.toString() ?? '',
       actorUserId: json['actor_user_id']?.toString(),
       actorEmail: json['actor_email']?.toString(),
       payload: payload,
       isBackfilled: json['is_backfilled'] == true,
       backfillReason: json['backfill_reason']?.toString(),
-      deviceRecordedAt: json['device_recorded_at'] != null
-          ? DateTime.tryParse(json['device_recorded_at'].toString())
-          : null,
+      deviceRecordedAt:
+          json['device_recorded_at'] != null
+              ? DateTime.tryParse(json['device_recorded_at'].toString())
+              : null,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -70,12 +69,17 @@ class DomainAuditEventPage {
 
   factory DomainAuditEventPage.fromJson(Map<String, dynamic> json) {
     final raw = json['items'];
-    final items = raw is List
-        ? raw
-            .whereType<Map>()
-            .map((e) => DomainAuditEventOut.fromJson(Map<String, dynamic>.from(e)))
-            .toList(growable: false)
-        : const <DomainAuditEventOut>[];
+    final items =
+        raw is List
+            ? raw
+                .whereType<Map>()
+                .map(
+                  (e) => DomainAuditEventOut.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList(growable: false)
+            : const <DomainAuditEventOut>[];
     return DomainAuditEventPage(
       items: items,
       total: (json['total'] as num?)?.toInt() ?? items.length,

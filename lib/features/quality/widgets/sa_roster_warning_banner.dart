@@ -53,9 +53,7 @@ class SaRosterWarningBanner extends StatelessWidget {
                 children: [
                   const Text('• '),
                   Expanded(
-                    child: Text(
-                      saMissingParticipantLine(w, nameFor: nameFor),
-                    ),
+                    child: Text(saMissingParticipantLine(w, nameFor: nameFor)),
                   ),
                 ],
               ),

@@ -7,8 +7,10 @@ import '../../../../core/errors/app_failure.dart';
 import '../models/audit_pack_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
+import '../models/emergency_plan_models.dart';
 import '../models/ndis_incident_models.dart';
 import '../models/quality_config_models.dart';
+import '../models/restrictive_practice_models.dart';
 import '../models/retention_models.dart';
 import '../models/risk_ci_models.dart';
 import '../models/training_models.dart';
@@ -263,9 +265,12 @@ class QualityRemoteDataSource {
     try {
       final res = await _dio.get<dynamic>(ApiPaths.retentionPolicies);
       final raw = res.data;
-      final list = raw is List
-          ? raw
-          : (raw is Map ? (raw['items'] ?? raw['policies'] ?? const []) : const []);
+      final list =
+          raw is List
+              ? raw
+              : (raw is Map
+                  ? (raw['items'] ?? raw['policies'] ?? const [])
+                  : const []);
       if (list is! List) return const [];
       return list
           .whereType<Map>()
@@ -286,14 +291,18 @@ class QualityRemoteDataSource {
         ApiPaths.legalHolds,
         queryParameters: {
           if (activeOnly != null) 'active_only': activeOnly,
-          if (scopeType != null && scopeType.isNotEmpty) 'scope_type': scopeType,
+          if (scopeType != null && scopeType.isNotEmpty)
+            'scope_type': scopeType,
           if (scopeId != null && scopeId.isNotEmpty) 'scope_id': scopeId,
         },
       );
       final raw = res.data;
-      final list = raw is List
-          ? raw
-          : (raw is Map ? (raw['items'] ?? raw['holds'] ?? const []) : const []);
+      final list =
+          raw is List
+              ? raw
+              : (raw is Map
+                  ? (raw['items'] ?? raw['holds'] ?? const [])
+                  : const []);
       if (list is! List) return const [];
       return list
           .whereType<Map>()
@@ -391,16 +400,18 @@ class QualityRemoteDataSource {
       final res = await _dio.get<dynamic>(
         ApiPaths.qualityAuditPacks,
         queryParameters: {
-          if (scopeType != null && scopeType.isNotEmpty) 'scope_type': scopeType,
+          if (scopeType != null && scopeType.isNotEmpty)
+            'scope_type': scopeType,
           if (scopeId != null && scopeId.isNotEmpty) 'scope_id': scopeId,
           'limit': limit,
           'offset': offset,
         },
       );
       final raw = res.data;
-      final list = raw is List
-          ? raw
-          : (raw is Map ? (raw['items'] ?? const []) : const []);
+      final list =
+          raw is List
+              ? raw
+              : (raw is Map ? (raw['items'] ?? const []) : const []);
       if (list is! List) return const [];
       return list
           .whereType<Map>()
@@ -783,6 +794,133 @@ class QualityRemoteDataSource {
     }
   }
 
+  // --- Emergency & disaster plans (FE-4.8) ---------------------------------
+
+  Future<List<EmergencyPlanOut>> listEmergencyPlans({
+    String? scope,
+    String? scopeId,
+    String? status,
+    int limit = 100,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityEmergencyPlans,
+        queryParameters: {
+          if (scope != null && scope.isNotEmpty) 'scope': scope,
+          if (scopeId != null && scopeId.isNotEmpty) 'scope_id': scopeId,
+          if (status != null && status.isNotEmpty) 'status': status,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, EmergencyPlanOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EmergencyPlanOut> getEmergencyPlan(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.qualityEmergencyPlan(id),
+      );
+      return EmergencyPlanOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EmergencyPlanOut> createEmergencyPlan(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityEmergencyPlans,
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('emergency-plan')},
+        ),
+      );
+      return EmergencyPlanOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EmergencyPlanOut> patchEmergencyPlan(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityEmergencyPlan(id),
+        data: body,
+      );
+      return EmergencyPlanOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<EmergencyPlanAckOut>> listEmergencyPlanAcks(String id) async {
+    try {
+      final res = await _dio.get<dynamic>(ApiPaths.qualityEmergencyPlanAck(id));
+      return _mapList(res.data, EmergencyPlanAckOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EmergencyPlanAckOut> createEmergencyPlanAck(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityEmergencyPlanAck(id),
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('emergency-ack')},
+        ),
+      );
+      return EmergencyPlanAckOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  /// Worker self-acknowledgement.
+  Future<EmergencyPlanAckOut> createContractorEmergencyPlanAck(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.contractorMeEmergencyPlanAck(id),
+        data: body,
+        options: Options(
+          headers: {
+            'Idempotency-Key': newIdempotencyKey('worker-emergency-ack'),
+          },
+        ),
+      );
+      return EmergencyPlanAckOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   // --- Risk / CI / Internal audits -----------------------------------------
 
   Future<List<OrgRiskOut>> listRisks({
@@ -1150,7 +1288,11 @@ class QualityRemoteDataSource {
         ApiPaths.workforceTrainingGaps,
         queryParameters: {
           'format': 'json',
-          ..._gapQuery(contractorId: contractorId, roleId: roleId, topic: topic),
+          ..._gapQuery(
+            contractorId: contractorId,
+            roleId: roleId,
+            topic: topic,
+          ),
         },
       );
       return _mapList(res.data, TrainingGapOut.fromJson);
@@ -1169,7 +1311,11 @@ class QualityRemoteDataSource {
         ApiPaths.workforceTrainingGaps,
         queryParameters: {
           'format': 'csv',
-          ..._gapQuery(contractorId: contractorId, roleId: roleId, topic: topic),
+          ..._gapQuery(
+            contractorId: contractorId,
+            roleId: roleId,
+            topic: topic,
+          ),
         },
         options: Options(responseType: ResponseType.bytes),
       );
@@ -1241,13 +1387,147 @@ class QualityRemoteDataSource {
     }
   }
 
+  // --- Restrictive practices / Module 2A (FE-4.6) --------------------------
+
+  Future<List<RestrictivePracticeOut>> listRestrictivePractices({
+    String? clientId,
+    String? status,
+    String? practiceType,
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityRestrictivePractices,
+        queryParameters: {
+          if (clientId != null && clientId.isNotEmpty) 'client_id': clientId,
+          if (status != null && status.isNotEmpty) 'status': status,
+          if (practiceType != null && practiceType.isNotEmpty)
+            'practice_type': practiceType,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, RestrictivePracticeOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RestrictivePracticeOut> getRestrictivePractice(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.qualityRestrictivePractice(id),
+      );
+      return RestrictivePracticeOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RestrictivePracticeOut> createRestrictivePractice(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityRestrictivePractices,
+        data: body,
+      );
+      return RestrictivePracticeOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RestrictivePracticeOut> patchRestrictivePractice(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityRestrictivePractice(id),
+        data: body,
+      );
+      return RestrictivePracticeOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<RestrictivePracticeUseOut>> listRestrictivePracticeUses(
+    String practiceId, {
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityRestrictivePracticeUses(practiceId),
+        queryParameters: {'limit': limit, 'offset': offset},
+      );
+      return _mapList(res.data, RestrictivePracticeUseOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<RestrictivePracticeUseOut> createRestrictivePracticeUse(
+    String practiceId,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityRestrictivePracticeUses(practiceId),
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('rp-use')},
+        ),
+      );
+      return RestrictivePracticeUseOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> downloadRestrictivePracticesMonthlyReport({
+    required String month,
+    String format = 'csv',
+  }) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityRestrictivePracticesMonthlyReport,
+        queryParameters: {'month': month, 'format': format},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty monthly report',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   static List<T> _mapList<T>(
     dynamic raw,
     T Function(Map<String, dynamic>) fromJson,
   ) {
-    final list = raw is List
-        ? raw
-        : (raw is Map ? (raw['items'] ?? const []) : const []);
+    final list =
+        raw is List
+            ? raw
+            : (raw is Map ? (raw['items'] ?? const []) : const []);
     if (list is! List) return const [];
     return list
         .whereType<Map>()

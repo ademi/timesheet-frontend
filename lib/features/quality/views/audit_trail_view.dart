@@ -25,13 +25,14 @@ class AuditTrailView extends StatelessWidget {
           Obx(
             () => TextButton.icon(
               onPressed: c.isExporting.value ? null : c.exportCsv,
-              icon: c.isExporting.value
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.download_outlined),
+              icon:
+                  c.isExporting.value
+                      ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : const Icon(Icons.download_outlined),
               label: const Text('CSV'),
             ),
           ),
@@ -52,9 +53,8 @@ class AuditTrailView extends StatelessWidget {
                         Text(
                           'Append-only record of who changed which records. '
                           'Helps maintain records commonly sampled in NDIS audits.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         const SizedBox(height: 8),
                         const QualityReadOnlyBanner(),
@@ -86,9 +86,10 @@ class AuditTrailView extends StatelessWidget {
                         if (c.events.length < c.total.value) ...[
                           const SizedBox(height: 8),
                           OutlinedButton(
-                            onPressed: c.isLoading.value
-                                ? null
-                                : () => c.load(offset: c.events.length),
+                            onPressed:
+                                c.isLoading.value
+                                    ? null
+                                    : () => c.load(offset: c.events.length),
                             child: const Text('Load more'),
                           ),
                         ],
@@ -217,14 +218,15 @@ class _EventCard extends StatelessWidget {
           '${event.actorEmail != null ? ' · ${event.actorEmail}' : ''}',
           style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
-        trailing: event.isBackfilled
-            ? Chip(
-                label: const Text('Backfilled'),
-                visualDensity: VisualDensity.compact,
-                backgroundColor: AppColors.openSlotBackground,
-                labelStyle: const TextStyle(fontSize: 11),
-              )
-            : null,
+        trailing:
+            event.isBackfilled
+                ? Chip(
+                  label: const Text('Backfilled'),
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: AppColors.openSlotBackground,
+                  labelStyle: const TextStyle(fontSize: 11),
+                )
+                : null,
         children: [
           if (event.backfillReason?.isNotEmpty == true)
             Padding(
@@ -269,9 +271,8 @@ class _JsonBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = value == null
-        ? '—'
-        : const JsonEncoder.withIndent('  ').convert(value);
+    final text =
+        value == null ? '—' : const JsonEncoder.withIndent('  ').convert(value);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(8),
@@ -283,7 +284,10 @@ class _JsonBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
           const SizedBox(height: 4),
           SelectableText(
             text,

@@ -23,8 +23,10 @@ class RiskAssessedRolesView extends StatelessWidget {
         title: const Text('Risk-assessed roles'),
         actions: [
           TextButton(
-            onPressed: () =>
-                AppNavigator.push(AppRoutes.staffWorkforceScreeningRegister),
+            onPressed:
+                () => AppNavigator.push(
+                  AppRoutes.staffWorkforceScreeningRegister,
+                ),
             child: const Text('Screening register'),
           ),
           IconButton(
@@ -38,9 +40,8 @@ class RiskAssessedRolesView extends StatelessWidget {
         if (!c.canManage) return const SizedBox.shrink();
         return FloatingActionButton.extended(
           heroTag: 'risk-role-create',
-          onPressed: c.isSaving.value
-              ? null
-              : () => _showRoleEditor(context, c),
+          onPressed:
+              c.isSaving.value ? null : () => _showRoleEditor(context, c),
           backgroundColor: AppColors.cta,
           foregroundColor: AppColors.onCta,
           icon: const Icon(Icons.add),
@@ -64,9 +65,8 @@ class RiskAssessedRolesView extends StatelessWidget {
                           'Maintain the organisation’s risk-assessed role list '
                           '(Worker Screening Rules s 18). Updates should be '
                           'reviewed within the configured business-day window.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         if (c.isReadOnly) ...[
                           const SizedBox(height: 8),
@@ -105,21 +105,23 @@ class RiskAssessedRolesView extends StatelessWidget {
                           'Engagement ↔ role links appear on the s 18 Screening Register. '
                           'Assign by linking a role on the worker engagement; open the '
                           'register to verify the current mapping.',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         const SizedBox(height: 8),
                         OutlinedButton.icon(
-                          onPressed: () => AppNavigator.push(
-                            AppRoutes.staffWorkforceScreeningRegister,
-                          ),
+                          onPressed:
+                              () => AppNavigator.push(
+                                AppRoutes.staffWorkforceScreeningRegister,
+                              ),
                           icon: const Icon(Icons.badge_outlined),
                           label: const Text('Open Screening Register'),
                         ),
                         const SizedBox(height: 8),
                         if (c.roles.isNotEmpty)
-                          for (final role in c.roles.where((r) => r.isActive)) ...[
+                          for (final role in c.roles.where(
+                            (r) => r.isActive,
+                          )) ...[
                             _AssignmentSummary(
                               roleName: role.roleName,
                               count: c.assignmentsForRole(role.roleName).length,
@@ -131,15 +133,15 @@ class RiskAssessedRolesView extends StatelessWidget {
                         Text(
                           'History includes days since last review vs the '
                           '${c.history.isEmpty ? 20 : c.history.first.updateWindowBusinessDays}-business-day update window.',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          initialValue: c.historyRoleFilter.value.isEmpty
-                              ? ''
-                              : c.historyRoleFilter.value,
+                          initialValue:
+                              c.historyRoleFilter.value.isEmpty
+                                  ? ''
+                                  : c.historyRoleFilter.value,
                           decoration: const InputDecoration(
                             labelText: 'Filter by role',
                             border: OutlineInputBorder(),
@@ -204,40 +206,42 @@ class _RoleTile extends StatelessWidget {
           ].join(' · '),
         ),
         isThreeLine: true,
-        trailing: controller.canManage
-            ? PopupMenuButton<String>(
-                onSelected: (value) async {
-                  switch (value) {
-                    case 'edit':
-                      await _showRoleEditor(context, controller, role: role);
-                    case 'end':
-                      await controller.endRole(role);
-                    case 'reopen':
-                      await controller.reopenRole(role);
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  if (role.effectiveTo == null)
-                    const PopupMenuItem(value: 'end', child: Text('End role'))
-                  else
-                    const PopupMenuItem(
-                      value: 'reopen',
-                      child: Text('Reopen role'),
-                    ),
-                ],
-              )
-            : null,
+        trailing:
+            controller.canManage
+                ? PopupMenuButton<String>(
+                  onSelected: (value) async {
+                    switch (value) {
+                      case 'edit':
+                        await _showRoleEditor(context, controller, role: role);
+                      case 'end':
+                        await controller.endRole(role);
+                      case 'reopen':
+                        await controller.reopenRole(role);
+                    }
+                  },
+                  itemBuilder:
+                      (_) => [
+                        const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        if (role.effectiveTo == null)
+                          const PopupMenuItem(
+                            value: 'end',
+                            child: Text('End role'),
+                          )
+                        else
+                          const PopupMenuItem(
+                            value: 'reopen',
+                            child: Text('Reopen role'),
+                          ),
+                      ],
+                )
+                : null,
       ),
     );
   }
 }
 
 class _AssignmentSummary extends StatelessWidget {
-  const _AssignmentSummary({
-    required this.roleName,
-    required this.count,
-  });
+  const _AssignmentSummary({required this.roleName, required this.count});
 
   final String roleName;
   final int count;
@@ -278,20 +282,21 @@ class _HistoryTile extends StatelessWidget {
                   '(window ${change.updateWindowBusinessDays} bd)',
           ].join(' · '),
         ),
-        trailing: overdue
-            ? Chip(
-                label: const Text('>20 bd'),
-                backgroundColor: AppColors.errorBackground,
-                labelStyle: const TextStyle(
-                  color: AppColors.error,
-                  fontSize: 12,
+        trailing:
+            overdue
+                ? Chip(
+                  label: const Text('>20 bd'),
+                  backgroundColor: AppColors.errorBackground,
+                  labelStyle: const TextStyle(
+                    color: AppColors.error,
+                    fontSize: 12,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                )
+                : Chip(
+                  label: Text('${change.updateWindowBusinessDays} bd ok'),
+                  visualDensity: VisualDensity.compact,
                 ),
-                visualDensity: VisualDensity.compact,
-              )
-            : Chip(
-                label: Text('${change.updateWindowBusinessDays} bd ok'),
-                visualDensity: VisualDensity.compact,
-              ),
       ),
     );
   }
@@ -367,9 +372,8 @@ Future<void> _showRoleEditor(
     await controller.createRole(
       roleName: name,
       isRiskAssessed: isRiskAssessed,
-      rationale: rationaleCtrl.text.trim().isEmpty
-          ? null
-          : rationaleCtrl.text.trim(),
+      rationale:
+          rationaleCtrl.text.trim().isEmpty ? null : rationaleCtrl.text.trim(),
     );
   } else {
     await controller.updateRole(

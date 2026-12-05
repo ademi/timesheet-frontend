@@ -8,6 +8,7 @@ import '../../../app/themes/app_colors.dart';
 import '../../../core/responsive/page_content.dart';
 import '../../../core/services/session_service.dart';
 import '../../compliance_ops/widgets/notification_bell_button.dart';
+import '../controllers/quality_hub_controller.dart';
 
 /// Staff Quality & Compliance hub — section cards for QMS + OAIC privacy.
 class QualityComplianceHubView extends StatelessWidget {
@@ -24,7 +25,20 @@ class QualityComplianceHubView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sections = _visibleSections();
+    final hub =
+        Get.isRegistered<QualityHubController>()
+            ? Get.find<QualityHubController>()
+            : null;
+    if (hub == null) return _buildScaffold(context, rpEnabled: false);
+    // Module 2A gate: Restrictive practices card only when tenant enables it.
+    return Obx(
+      () =>
+          _buildScaffold(context, rpEnabled: hub.module2aEnabled.value == true),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context, {required bool rpEnabled}) {
+    final sections = _visibleSections(rpEnabled: rpEnabled);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -34,8 +48,8 @@ class QualityComplianceHubView extends StatelessWidget {
           leadingActions: [
             if (_any([AppPermissions.credentialsReview]))
               TextButton(
-                onPressed: () =>
-                    AppNavigator.push(AppRoutes.staffCredentialReview),
+                onPressed:
+                    () => AppNavigator.push(AppRoutes.staffCredentialReview),
                 child: const Text('Credential review'),
               ),
           ],
@@ -50,9 +64,9 @@ class QualityComplianceHubView extends StatelessWidget {
               children: [
                 Text(
                   'Helps maintain records commonly sampled in NDIS audits.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 16),
                 if (sections.isEmpty)
@@ -86,7 +100,7 @@ class QualityComplianceHubView extends StatelessWidget {
     );
   }
 
-  List<_HubSection> _visibleSections() {
+  List<_HubSection> _visibleSections({required bool rpEnabled}) {
     final all = <_HubSection>[
       _HubSection(
         title: 'Audit evidence packs',
@@ -128,6 +142,15 @@ class QualityComplianceHubView extends StatelessWidget {
           AppPermissions.qualityRiskManage,
         ],
       ),
+      if (rpEnabled)
+        _HubSection(
+          title: 'Restrictive practices',
+          subtitle:
+              'Module 2A authorised practices, usage log, monthly report.',
+          icon: Icons.health_and_safety_outlined,
+          route: AppRoutes.staffComplianceRestrictivePractices,
+          anyOf: [AppPermissions.qualityRpRead, AppPermissions.qualityRpManage],
+        ),
       _HubSection(
         title: 'Audit trail',
         subtitle: 'Append-only domain events with diffs and CSV export.',

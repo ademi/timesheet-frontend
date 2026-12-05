@@ -142,9 +142,9 @@ abstract final class ApiPaths {
   static String qualityCiAction(String id) => '$qualityCiActions/$id';
   static const qualityInternalAudits = '$_v1/quality/internal-audits';
   static const qualityInternalAuditsExport = '$qualityInternalAudits/export';
-  static String qualityInternalAudit(String id) =>
-      '$qualityInternalAudits/$id';
-  static const qualityRestrictivePractices = '$_v1/quality/restrictive-practices';
+  static String qualityInternalAudit(String id) => '$qualityInternalAudits/$id';
+  static const qualityRestrictivePractices =
+      '$_v1/quality/restrictive-practices';
   static String qualityRestrictivePractice(String id) =>
       '$qualityRestrictivePractices/$id';
   static String qualityRestrictivePracticeUses(String id) =>
@@ -170,10 +170,8 @@ abstract final class ApiPaths {
       '${qualityAuditCycle(id)}/sample-size';
   static String qualityAuditCycleParticipants(String id) =>
       '${qualityAuditCycle(id)}/participants';
-  static String qualityAuditCycleParticipant(
-    String id,
-    String participantId,
-  ) => '${qualityAuditCycleParticipants(id)}/$participantId';
+  static String qualityAuditCycleParticipant(String id, String participantId) =>
+      '${qualityAuditCycleParticipants(id)}/$participantId';
   static String qualityAuditCycleCaps(String id) =>
       '${qualityAuditCycle(id)}/caps';
   static String qualityAuditCycleCap(String id, String capId) =>
@@ -285,13 +283,11 @@ abstract final class ApiPaths {
   static String clientStrengthsNeedsAssessment(
     String clientId,
     String assessmentId,
-  ) =>
-      '${clientStrengthsNeeds(clientId)}/$assessmentId';
+  ) => '${clientStrengthsNeeds(clientId)}/$assessmentId';
   static String clientStrengthsNeedsSubmit(
     String clientId,
     String assessmentId,
-  ) =>
-      '${clientStrengthsNeedsAssessment(clientId, assessmentId)}/submit';
+  ) => '${clientStrengthsNeedsAssessment(clientId, assessmentId)}/submit';
   static String clientStrengthsNeedsImport(
     String clientId,
     String assessmentId,
@@ -496,12 +492,23 @@ abstract final class ApiPaths {
   static const silHouses = '$_v1/sil/houses';
   static String silHouse(String id) => '$silHouses/$id';
   static String silHouseOverlay(String id) => '${silHouse(id)}/overlay';
-  static String silHouseFillVacancy(String id) => '${silHouse(id)}/fill-vacancy';
+  static String silHouseFillVacancy(String id) =>
+      '${silHouse(id)}/fill-vacancy';
   static String silHouseMembers(String id) => '${silHouse(id)}/members';
   static String silHouseRocBlocks(String id) => '${silHouse(id)}/roc-blocks';
-  static String silHouseCompatRules(String id) => '${silHouse(id)}/compat-rules';
+  static String silHouseCompatRules(String id) =>
+      '${silHouse(id)}/compat-rules';
   static String silHouseCompatRule(String houseId, String ruleId) =>
       '${silHouseCompatRules(houseId)}/$ruleId';
+  // SIL Module 5A (house evidence)
+  static String silHouseModule5aDocuments(String houseId) =>
+      '${silHouse(houseId)}/module-5a/documents';
+  static String silHouseModule5aDocument(String houseId, String id) =>
+      '${silHouseModule5aDocuments(houseId)}/$id';
+  static String silHouseModule5aDecisions(String houseId) =>
+      '${silHouse(houseId)}/module-5a/decisions';
+  static String silHouseModule5aEvidence(String houseId) =>
+      '${silHouse(houseId)}/module-5a-evidence';
   static String jobSilHouse(String jobId) => '$_v1/sil/jobs/$jobId/house';
   static String tenantContractorCompetencies(String contractorId) =>
       '$_v1/tenants/current/contractors/$contractorId/competencies';

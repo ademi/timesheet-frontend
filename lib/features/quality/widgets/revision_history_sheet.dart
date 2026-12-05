@@ -21,35 +21,36 @@ Future<void> showFormSubmissionRevisionHistory({
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => _RevisionHistorySheet(
-      title: title ?? 'Progress note revisions',
-      loader: () async {
-        final repo = Get.find<VisitsRepository>();
-        final raw = await repo.getFormSubmissionRevisions(
-          visitId: visitId,
-          templateId: templateId,
-        );
-        final parsed = FormSubmissionRevisionsOut.fromJson(raw);
-        return [
-          for (final r in parsed.revisions)
-            _RevisionItem(
-              revisionNo: r.revisionNo,
-              changeKind: r.changeKind,
-              when: r.validFrom ?? r.validTo,
-              actor: r.changedByUserId ?? r.submittedByUserId,
-              summary: [
-                if (r.isBackfilled) 'Backfilled',
-                if (r.amendedAfterBilling) 'Amended after billing',
-                if (r.amendmentReason?.isNotEmpty == true)
-                  'Reason: ${r.amendmentReason}',
-                if (r.backfillReason?.isNotEmpty == true)
-                  'Backfill: ${r.backfillReason}',
-              ].join(' · '),
-              body: r.payloadJson,
-            ),
-        ];
-      },
-    ),
+    builder:
+        (ctx) => _RevisionHistorySheet(
+          title: title ?? 'Progress note revisions',
+          loader: () async {
+            final repo = Get.find<VisitsRepository>();
+            final raw = await repo.getFormSubmissionRevisions(
+              visitId: visitId,
+              templateId: templateId,
+            );
+            final parsed = FormSubmissionRevisionsOut.fromJson(raw);
+            return [
+              for (final r in parsed.revisions)
+                _RevisionItem(
+                  revisionNo: r.revisionNo,
+                  changeKind: r.changeKind,
+                  when: r.validFrom ?? r.validTo,
+                  actor: r.changedByUserId ?? r.submittedByUserId,
+                  summary: [
+                    if (r.isBackfilled) 'Backfilled',
+                    if (r.amendedAfterBilling) 'Amended after billing',
+                    if (r.amendmentReason?.isNotEmpty == true)
+                      'Reason: ${r.amendmentReason}',
+                    if (r.backfillReason?.isNotEmpty == true)
+                      'Backfill: ${r.backfillReason}',
+                  ].join(' · '),
+                  body: r.payloadJson,
+                ),
+            ];
+          },
+        ),
   );
 }
 
@@ -62,25 +63,26 @@ Future<void> showSupportPlanRevisionHistory({
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => _RevisionHistorySheet(
-      title: 'Support plan revisions',
-      loader: () async {
-        final repo = Get.find<ClientsRepository>();
-        final raw = await repo.getSupportPlanRevisions(clientId, planId);
-        final parsed = SupportPlanRevisionsOut.fromJson(raw);
-        return [
-          for (final r in parsed.revisions)
-            _RevisionItem(
-              revisionNo: r.revisionNo,
-              changeKind: r.changeKind,
-              when: r.validFrom ?? r.validTo,
-              actor: r.changedByUserId,
-              summary: r.status == null ? '' : 'Status: ${r.status}',
-              body: r.body ?? const {},
-            ),
-        ];
-      },
-    ),
+    builder:
+        (ctx) => _RevisionHistorySheet(
+          title: 'Support plan revisions',
+          loader: () async {
+            final repo = Get.find<ClientsRepository>();
+            final raw = await repo.getSupportPlanRevisions(clientId, planId);
+            final parsed = SupportPlanRevisionsOut.fromJson(raw);
+            return [
+              for (final r in parsed.revisions)
+                _RevisionItem(
+                  revisionNo: r.revisionNo,
+                  changeKind: r.changeKind,
+                  when: r.validFrom ?? r.validTo,
+                  actor: r.changedByUserId,
+                  summary: r.status == null ? '' : 'Status: ${r.status}',
+                  body: r.body ?? const {},
+                ),
+            ];
+          },
+        ),
   );
 }
 
@@ -103,10 +105,7 @@ class _RevisionItem {
 }
 
 class _RevisionHistorySheet extends StatefulWidget {
-  const _RevisionHistorySheet({
-    required this.title,
-    required this.loader,
-  });
+  const _RevisionHistorySheet({required this.title, required this.loader});
 
   final String title;
   final Future<List<_RevisionItem>> Function() loader;
@@ -175,13 +174,14 @@ class _RevisionHistorySheetState extends State<_RevisionHistorySheet> {
             else if (_error != null)
               Expanded(
                 child: Center(
-                  child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.error),
+                  ),
                 ),
               )
             else if (_items.isEmpty)
-              const Expanded(
-                child: Center(child: Text('No prior revisions.')),
-              )
+              const Expanded(child: Center(child: Text('No prior revisions.')))
             else
               Expanded(
                 child: ListView.separated(
@@ -198,7 +198,8 @@ class _RevisionHistorySheetState extends State<_RevisionHistorySheet> {
                       ),
                       subtitle: Text(
                         [
-                          if (item.when != null) formatVisitDateTime(item.when!),
+                          if (item.when != null)
+                            formatVisitDateTime(item.when!),
                           if (item.actor != null) 'by ${item.actor}',
                           if (item.summary.isNotEmpty) item.summary,
                         ].join(' · '),
@@ -216,7 +217,9 @@ class _RevisionHistorySheetState extends State<_RevisionHistorySheet> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: SelectableText(
-                            const JsonEncoder.withIndent('  ').convert(item.body),
+                            const JsonEncoder.withIndent(
+                              '  ',
+                            ).convert(item.body),
                             style: const TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 12,

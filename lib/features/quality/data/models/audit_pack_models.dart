@@ -68,10 +68,10 @@ class AuditPackOut {
   bool get isFailed => status == 'failed';
   bool get isPending => status == 'pending';
 
-  AuditPackScopeType? get scopeTypeEnum => AuditPackScopeType.tryParse(scopeType);
+  AuditPackScopeType? get scopeTypeEnum =>
+      AuditPackScopeType.tryParse(scopeType);
 
-  String get scopeTypeLabel =>
-      scopeTypeEnum?.label ?? scopeType;
+  String get scopeTypeLabel => scopeTypeEnum?.label ?? scopeType;
 
   factory AuditPackOut.fromJson(Map<String, dynamic> json) {
     final rawManifest = json['manifest_json'];
@@ -85,15 +85,17 @@ class AuditPackOut {
       requestedByUserId: json['requested_by_user_id']?.toString(),
       status: json['status']?.toString() ?? '',
       documentId: json['document_id']?.toString(),
-      manifestJson: rawManifest is Map
-          ? Map<String, dynamic>.from(rawManifest)
-          : const {},
+      manifestJson:
+          rawManifest is Map
+              ? Map<String, dynamic>.from(rawManifest)
+              : const {},
       sha256Checksum: json['sha256_checksum']?.toString(),
       errorDetail: json['error_detail']?.toString(),
       createdAt: DateTime.parse(json['created_at'].toString()),
-      completedAt: json['completed_at'] != null
-          ? DateTime.tryParse(json['completed_at'].toString())
-          : null,
+      completedAt:
+          json['completed_at'] != null
+              ? DateTime.tryParse(json['completed_at'].toString())
+              : null,
     );
   }
 }

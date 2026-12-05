@@ -23,6 +23,7 @@ import '../../visits/bindings/visits_binding.dart';
 import '../../visits/data/repositories/visits_repository.dart';
 import '../../pilot_onboarding/data/datasources/pilot_onboarding_remote_datasource.dart';
 import '../../pilot_onboarding/data/repositories/pilot_onboarding_repository.dart';
+import '../../quality/bindings/quality_bindings.dart';
 import '../controllers/contractor_profile_controller.dart';
 import '../controllers/notifications_feed_controller.dart';
 import '../controllers/staff_compliance_controller.dart';
@@ -173,10 +174,13 @@ class HomeAlertsBinding extends Bindings {
       permanent: true,
       onReenter: (c) => c.onScreenReenter(),
     );
+    // FE-4.8 — worker pending emergency-plan acknowledgement banner.
+    WorkerEmergencyAckBinding.ensure();
   }
 
   /// Drop permanent home controller on logout / tenant switch.
   static void reset() {
+    WorkerEmergencyAckBinding.reset();
     if (Get.isRegistered<HomeAlertsController>()) {
       Get.delete<HomeAlertsController>(force: true);
     }

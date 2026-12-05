@@ -35,8 +35,7 @@ class RiskAssessedRolesController extends GetxController {
   final historyRoleFilter = ''.obs;
   final tabIndex = 0.obs;
 
-  bool get canRead =>
-      _session.hasPermission(AppPermissions.credentialsRead);
+  bool get canRead => _session.hasPermission(AppPermissions.credentialsRead);
 
   bool get canManage =>
       _session.hasPermission(AppPermissions.credentialsManage);
@@ -213,10 +212,7 @@ class RiskAssessedRolesController extends GetxController {
     if (!canManage) return false;
     isSaving.value = true;
     try {
-      await _repository.patchRiskAssessedRole(
-        role.id,
-        clearEffectiveTo: true,
-      );
+      await _repository.patchRiskAssessedRole(role.id, clearEffectiveTo: true);
       await refreshAll();
       if (!Get.testMode) {
         AppToast.success('Role reopened', role.roleName);

@@ -26,8 +26,7 @@ class ScreeningRegisterController extends GetxController {
   final asOfDate = Rxn<DateTime>();
   final includeEnded = false.obs;
 
-  bool get canRead =>
-      _session.hasPermission(AppPermissions.credentialsRead);
+  bool get canRead => _session.hasPermission(AppPermissions.credentialsRead);
 
   @override
   void onInit() {

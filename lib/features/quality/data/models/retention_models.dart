@@ -67,17 +67,21 @@ class LegalHoldOut {
       reason: json['reason']?.toString() ?? '',
       createdByUserId: json['created_by_user_id']?.toString(),
       releasedByUserId: json['released_by_user_id']?.toString(),
-      startsAt: json['starts_at'] != null
-          ? DateTime.tryParse(json['starts_at'].toString())
-          : null,
-      reviewAt: json['review_at'] != null
-          ? DateTime.tryParse(json['review_at'].toString())
-          : null,
-      releasedAt: json['released_at'] != null
-          ? DateTime.tryParse(json['released_at'].toString())
-          : null,
+      startsAt:
+          json['starts_at'] != null
+              ? DateTime.tryParse(json['starts_at'].toString())
+              : null,
+      reviewAt:
+          json['review_at'] != null
+              ? DateTime.tryParse(json['review_at'].toString())
+              : null,
+      releasedAt:
+          json['released_at'] != null
+              ? DateTime.tryParse(json['released_at'].toString())
+              : null,
       createdAt: DateTime.parse(json['created_at'] as String),
-      isActive: json['is_active'] == true ||
+      isActive:
+          json['is_active'] == true ||
           (json['released_at'] == null && json['is_active'] != false),
     );
   }
@@ -107,12 +111,14 @@ class ArchivedRecordOut {
       recordType: json['record_type']?.toString() ?? '',
       recordId: json['record_id']?.toString() ?? '',
       displayName: json['display_name']?.toString() ?? '',
-      archivedAt: json['archived_at'] != null
-          ? DateTime.tryParse(json['archived_at'].toString())
-          : null,
-      retainedUntil: json['retained_until'] != null
-          ? DateTime.tryParse(json['retained_until'].toString())
-          : null,
+      archivedAt:
+          json['archived_at'] != null
+              ? DateTime.tryParse(json['archived_at'].toString())
+              : null,
+      retainedUntil:
+          json['retained_until'] != null
+              ? DateTime.tryParse(json['retained_until'].toString())
+              : null,
       underLegalHold: json['under_legal_hold'] == true,
       deletionBlocked: json['deletion_blocked'] == true,
     );
@@ -150,14 +156,17 @@ class ArchivedRecordsPage {
     if (raw is Map) {
       final json = Map<String, dynamic>.from(raw);
       final list = json['items'] ?? json['records'] ?? const [];
-      final items = list is List
-          ? list
-              .whereType<Map>()
-              .map(
-                (e) => ArchivedRecordOut.fromJson(Map<String, dynamic>.from(e)),
-              )
-              .toList(growable: false)
-          : const <ArchivedRecordOut>[];
+      final items =
+          list is List
+              ? list
+                  .whereType<Map>()
+                  .map(
+                    (e) => ArchivedRecordOut.fromJson(
+                      Map<String, dynamic>.from(e),
+                    ),
+                  )
+                  .toList(growable: false)
+              : const <ArchivedRecordOut>[];
       return ArchivedRecordsPage(
         items: items,
         total: (json['total'] as num?)?.toInt(),

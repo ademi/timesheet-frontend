@@ -7,10 +7,7 @@ import '../data/models/eligibility_as_of_models.dart';
 
 /// Green/red chip answering "were worker credentials valid on the shift date?"
 class VisitCredentialValidityChip extends StatelessWidget {
-  const VisitCredentialValidityChip({
-    super.key,
-    required this.validity,
-  });
+  const VisitCredentialValidityChip({super.key, required this.validity});
 
   final CredentialValidityOnDateOut validity;
 
@@ -50,7 +47,9 @@ class VisitCredentialValidityChip extends StatelessWidget {
         if (validity.failingRequirements.isEmpty)
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('All checked requirements were satisfied on that date.'),
+            child: Text(
+              'All checked requirements were satisfied on that date.',
+            ),
           )
         else
           for (final r in validity.failingRequirements)

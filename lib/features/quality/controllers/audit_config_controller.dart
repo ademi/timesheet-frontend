@@ -163,9 +163,10 @@ class AuditConfigController extends GetxController {
   String platformDefaultLabel(String key) {
     final cfg = config.value;
     if (cfg == null) return '—';
-    final v = cfg.platformDefaults.containsKey(key)
-        ? cfg.platformDefaults[key]
-        : null;
+    final v =
+        cfg.platformDefaults.containsKey(key)
+            ? cfg.platformDefaults[key]
+            : null;
     if (v == null) return '—';
     return _fmt(v);
   }
@@ -217,10 +218,8 @@ class AuditConfigController extends GetxController {
   }
 
   List<int>? _parseBands(String raw) {
-    final parts = raw
-        .split(RegExp(r'[,\s]+'))
-        .where((s) => s.trim().isNotEmpty)
-        .toList();
+    final parts =
+        raw.split(RegExp(r'[,\s]+')).where((s) => s.trim().isNotEmpty).toList();
     if (parts.isEmpty) {
       fieldErrors[QualityConfigKeys.credentialAlertLeadDays] =
           'Enter at least one number of days';

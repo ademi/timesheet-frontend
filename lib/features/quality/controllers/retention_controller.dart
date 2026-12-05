@@ -44,11 +44,7 @@ class RetentionController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      await Future.wait([
-        _loadPolicies(),
-        _loadHolds(),
-        _loadArchived(),
-      ]);
+      await Future.wait([_loadPolicies(), _loadHolds(), _loadArchived()]);
     } on AppFailure catch (e) {
       errorMessage.value = e.message;
     } catch (e) {

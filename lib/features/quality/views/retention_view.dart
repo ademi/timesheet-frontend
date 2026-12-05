@@ -42,9 +42,8 @@ class RetentionView extends StatelessWidget {
                         Text(
                           'Statutory retention clocks and legal holds for archived '
                           'participants and ended worker engagements.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         if (c.isReadOnly) ...[
                           const SizedBox(height: 8),
@@ -81,9 +80,11 @@ class RetentionView extends StatelessWidget {
                             ),
                             if (c.canManage)
                               TextButton.icon(
-                                onPressed: c.isSaving.value
-                                    ? null
-                                    : () => _showPlaceHoldDialog(context, c),
+                                onPressed:
+                                    c.isSaving.value
+                                        ? null
+                                        : () =>
+                                            _showPlaceHoldDialog(context, c),
                                 icon: const Icon(Icons.add),
                                 label: const Text('Place hold'),
                               ),
@@ -113,18 +114,19 @@ class RetentionView extends StatelessWidget {
                             ),
                             ChoiceChip(
                               label: const Text('Clients'),
-                              selected:
-                                  c.archivedTypeFilter.value == 'client',
-                              onSelected: (_) =>
-                                  c.setArchivedTypeFilter('client'),
+                              selected: c.archivedTypeFilter.value == 'client',
+                              onSelected:
+                                  (_) => c.setArchivedTypeFilter('client'),
                             ),
                             ChoiceChip(
                               label: const Text('Worker engagements'),
-                              selected: c.archivedTypeFilter.value ==
+                              selected:
+                                  c.archivedTypeFilter.value ==
                                   'worker_engagement',
-                              onSelected: (_) => c.setArchivedTypeFilter(
-                                'worker_engagement',
-                              ),
+                              onSelected:
+                                  (_) => c.setArchivedTypeFilter(
+                                    'worker_engagement',
+                                  ),
                             ),
                           ],
                         ),
@@ -174,7 +176,10 @@ class RetentionView extends StatelessWidget {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'client', child: Text('Client')),
+                        DropdownMenuItem(
+                          value: 'client',
+                          child: Text('Client'),
+                        ),
                         DropdownMenuItem(
                           value: 'engagement',
                           child: Text('Engagement'),
@@ -317,9 +322,10 @@ class _HoldTile extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton(
-                onPressed: controller.isSaving.value
-                    ? null
-                    : () => controller.releaseHold(hold.id),
+                onPressed:
+                    controller.isSaving.value
+                        ? null
+                        : () => controller.releaseHold(hold.id),
                 child: const Text('Release'),
               ),
             ),

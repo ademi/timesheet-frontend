@@ -76,11 +76,7 @@ class RiskCiController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      await Future.wait([
-        loadRisks(),
-        loadCiActions(),
-        loadInternalAudits(),
-      ]);
+      await Future.wait([loadRisks(), loadCiActions(), loadInternalAudits()]);
     } finally {
       isLoading.value = false;
     }
@@ -152,8 +148,7 @@ class RiskCiController extends GetxController {
           'controls': controls.trim(),
         if (treatmentPlan != null && treatmentPlan.trim().isNotEmpty)
           'treatment_plan': treatmentPlan.trim(),
-        if (reviewDueDate != null)
-          'review_due_date': _isoDate(reviewDueDate),
+        if (reviewDueDate != null) 'review_due_date': _isoDate(reviewDueDate),
       });
       await loadRisks();
       if (!Get.testMode) AppToast.success('Risk register', 'Risk added');
@@ -209,7 +204,8 @@ class RiskCiController extends GetxController {
       }
       return created;
     } on AppFailure catch (e) {
-      if (!Get.testMode) AppToast.error('Could not create CI action', e.message);
+      if (!Get.testMode)
+        AppToast.error('Could not create CI action', e.message);
       return null;
     } finally {
       isSaving.value = false;
@@ -258,9 +254,10 @@ class RiskCiController extends GetxController {
           ownerType: DocumentOwnerTypes.ciAction,
           ownerId: ciActionId,
           filename: file.name,
-          contentType: file.extension == 'pdf'
-              ? 'application/pdf'
-              : 'application/octet-stream',
+          contentType:
+              file.extension == 'pdf'
+                  ? 'application/pdf'
+                  : 'application/octet-stream',
           sizeBytes: bytes.length,
           category: 'closure_evidence',
         ),
@@ -375,9 +372,8 @@ class RiskCiController extends GetxController {
       await downloadQualityFile(
         bytes: bytes,
         filename: filename,
-        kind: format == 'pdf'
-            ? QualityDownloadKind.pdf
-            : QualityDownloadKind.csv,
+        kind:
+            format == 'pdf' ? QualityDownloadKind.pdf : QualityDownloadKind.csv,
       );
     } on AppFailure catch (e) {
       if (!Get.testMode) AppToast.error('Export failed', e.message);

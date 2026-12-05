@@ -59,24 +59,29 @@ class OrgRiskOut {
       category: json['category']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      likelihood: (json['likelihood'] is num)
-          ? (json['likelihood'] as num).toInt()
-          : int.tryParse('${json['likelihood']}') ?? 1,
-      consequence: (json['consequence'] is num)
-          ? (json['consequence'] as num).toInt()
-          : int.tryParse('${json['consequence']}') ?? 1,
-      riskRating: (json['risk_rating'] is num)
-          ? (json['risk_rating'] as num).toInt()
-          : int.tryParse('${json['risk_rating']}') ?? 1,
+      likelihood:
+          (json['likelihood'] is num)
+              ? (json['likelihood'] as num).toInt()
+              : int.tryParse('${json['likelihood']}') ?? 1,
+      consequence:
+          (json['consequence'] is num)
+              ? (json['consequence'] as num).toInt()
+              : int.tryParse('${json['consequence']}') ?? 1,
+      riskRating:
+          (json['risk_rating'] is num)
+              ? (json['risk_rating'] as num).toInt()
+              : int.tryParse('${json['risk_rating']}') ?? 1,
       controls: json['controls']?.toString(),
       treatmentPlan: json['treatment_plan']?.toString(),
       ownerUserId: json['owner_user_id']?.toString(),
-      reviewDueDate: json['review_due_date'] != null
-          ? DateTime.tryParse(json['review_due_date'].toString())
-          : null,
-      lastReviewedAt: json['last_reviewed_at'] != null
-          ? DateTime.tryParse(json['last_reviewed_at'].toString())
-          : null,
+      reviewDueDate:
+          json['review_due_date'] != null
+              ? DateTime.tryParse(json['review_due_date'].toString())
+              : null,
+      lastReviewedAt:
+          json['last_reviewed_at'] != null
+              ? DateTime.tryParse(json['last_reviewed_at'].toString())
+              : null,
       status: json['status']?.toString() ?? 'open',
       createdAt: DateTime.parse(json['created_at'].toString()),
       updatedAt: DateTime.parse(json['updated_at'].toString()),
@@ -154,12 +159,14 @@ class CiActionOut {
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       ownerUserId: json['owner_user_id']?.toString(),
-      dueDate: json['due_date'] != null
-          ? DateTime.tryParse(json['due_date'].toString())
-          : null,
-      closedAt: json['closed_at'] != null
-          ? DateTime.tryParse(json['closed_at'].toString())
-          : null,
+      dueDate:
+          json['due_date'] != null
+              ? DateTime.tryParse(json['due_date'].toString())
+              : null,
+      closedAt:
+          json['closed_at'] != null
+              ? DateTime.tryParse(json['closed_at'].toString())
+              : null,
       closureEvidence: json['closure_evidence']?.toString(),
       evidenceDocumentId: json['evidence_document_id']?.toString(),
       status: json['status']?.toString() ?? 'open',
@@ -202,12 +209,14 @@ class InternalAuditOut {
       tenantId: json['tenant_id'].toString(),
       title: json['title']?.toString() ?? '',
       standardScope: json['standard_scope']?.toString(),
-      scheduledDate: json['scheduled_date'] != null
-          ? DateTime.tryParse(json['scheduled_date'].toString())
-          : null,
-      completedDate: json['completed_date'] != null
-          ? DateTime.tryParse(json['completed_date'].toString())
-          : null,
+      scheduledDate:
+          json['scheduled_date'] != null
+              ? DateTime.tryParse(json['scheduled_date'].toString())
+              : null,
+      completedDate:
+          json['completed_date'] != null
+              ? DateTime.tryParse(json['completed_date'].toString())
+              : null,
       auditorName: json['auditor_name']?.toString(),
       findingsSummary: json['findings_summary']?.toString(),
       status: json['status']?.toString() ?? 'planned',

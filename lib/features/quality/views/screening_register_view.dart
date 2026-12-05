@@ -22,20 +22,23 @@ class ScreeningRegisterView extends StatelessWidget {
         title: const Text('Worker Screening Register (s 18)'),
         actions: [
           TextButton(
-            onPressed: () =>
-                AppNavigator.push(AppRoutes.staffWorkforceRiskAssessedRoles),
+            onPressed:
+                () => AppNavigator.push(
+                  AppRoutes.staffWorkforceRiskAssessedRoles,
+                ),
             child: const Text('Risk roles'),
           ),
           Obx(
             () => TextButton.icon(
               onPressed: c.isExporting.value ? null : c.exportCsv,
-              icon: c.isExporting.value
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.download_outlined),
+              icon:
+                  c.isExporting.value
+                      ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : const Icon(Icons.download_outlined),
               label: const Text('CSV'),
             ),
           ),
@@ -56,9 +59,8 @@ class ScreeningRegisterView extends StatelessWidget {
                         Text(
                           'Point-in-time Worker Screening Register for records '
                           'commonly sampled in NDIS audits.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textMuted),
                         ),
                         const SizedBox(height: 16),
                         _Filters(controller: c),
@@ -79,7 +81,9 @@ class ScreeningRegisterView extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         if (!c.isLoading.value && c.rows.isEmpty)
-                          const Text('No screening register rows for these filters.')
+                          const Text(
+                            'No screening register rows for these filters.',
+                          )
                         else
                           for (final row in c.rows) ...[
                             _RegisterRowCard(row: row),
@@ -119,7 +123,9 @@ class _Filters extends StatelessWidget {
                 onPressed: () => controller.pickAsOf(context),
                 icon: const Icon(Icons.event),
                 label: Text(
-                  asOf == null ? 'As of date' : 'As of ${formatVisitDate(asOf)}',
+                  asOf == null
+                      ? 'As of date'
+                      : 'As of ${formatVisitDate(asOf)}',
                 ),
               ),
               if (asOf != null)
@@ -182,10 +188,7 @@ class _RegisterRowCard extends StatelessWidget {
             'DOB',
             row.dateOfBirth == null ? '—' : formatVisitDate(row.dateOfBirth!),
           ),
-          _kv(
-            'Suspension / exception',
-            row.suspensionOrExceptionStatus ?? '—',
-          ),
+          _kv('Suspension / exception', row.suspensionOrExceptionStatus ?? '—'),
           _kv('NWSD link', humanizeLabel(row.nwsdLinkStatus)),
           _kv('Reviewed by', row.reviewedBy ?? '—'),
           _kv(
@@ -217,10 +220,7 @@ class _RegisterRowCard extends StatelessWidget {
             width: 140,
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
           ),
           Expanded(child: Text(value.isEmpty ? '—' : value)),

@@ -33,8 +33,7 @@ class AuditTrailController extends GetxController {
 
   static const pageSize = 50;
 
-  bool get canView =>
-      _session.hasPermission(AppPermissions.auditDomainView);
+  bool get canView => _session.hasPermission(AppPermissions.auditDomainView);
 
   @override
   void onInit() {
@@ -53,16 +52,17 @@ class AuditTrailController extends GetxController {
         actorUserId:
             actorUserId.value.trim().isEmpty ? null : actorUserId.value,
         from: range?.start,
-        to: range == null
-            ? null
-            : DateTime(
-                range.end.year,
-                range.end.month,
-                range.end.day,
-                23,
-                59,
-                59,
-              ),
+        to:
+            range == null
+                ? null
+                : DateTime(
+                  range.end.year,
+                  range.end.month,
+                  range.end.day,
+                  23,
+                  59,
+                  59,
+                ),
         isBackfilled: backfilledOnly.value ? true : null,
         limit: pageSize,
         offset: offset,
@@ -95,7 +95,8 @@ class AuditTrailController extends GetxController {
       context: context,
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year + 1),
-      initialDateRange: dateRange.value ??
+      initialDateRange:
+          dateRange.value ??
           DateTimeRange(
             start: now.subtract(const Duration(days: 30)),
             end: now,
@@ -121,16 +122,17 @@ class AuditTrailController extends GetxController {
         actorUserId:
             actorUserId.value.trim().isEmpty ? null : actorUserId.value,
         from: range?.start,
-        to: range == null
-            ? null
-            : DateTime(
-                range.end.year,
-                range.end.month,
-                range.end.day,
-                23,
-                59,
-                59,
-              ),
+        to:
+            range == null
+                ? null
+                : DateTime(
+                  range.end.year,
+                  range.end.month,
+                  range.end.day,
+                  23,
+                  59,
+                  59,
+                ),
         isBackfilled: backfilledOnly.value ? true : null,
       );
       final ok = await downloadQualityFile(

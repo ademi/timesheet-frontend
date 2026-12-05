@@ -104,7 +104,9 @@ class QualityConfigEffective {
       p1IncidentHours: _asInt(json['p1_incident_hours']),
       p2IncidentBusinessDays: _asInt(json['p2_incident_business_days']),
       capDefaultDueDays: _asInt(json['cap_default_due_days']),
-      riskRoleUpdateBusinessDays: _asInt(json['risk_role_update_business_days']),
+      riskRoleUpdateBusinessDays: _asInt(
+        json['risk_role_update_business_days'],
+      ),
       retentionYears: _asInt(json['retention_years']),
       credentialAlertLeadDays: _asIntList(json['credential_alert_lead_days']),
       noteLateGraceMinutes: _asInt(json['note_late_grace_minutes']),
@@ -147,9 +149,10 @@ class QualityConfigOut {
       effective: QualityConfigEffective.fromJson(_asMap(json['effective'])),
       platformDefaults: _asMap(json['platform_defaults']),
       tenantOverrides: _asMap(json['tenant_overrides']),
-      overriddenFields: overridden is List
-          ? overridden.map((e) => e.toString()).toList(growable: false)
-          : const [],
+      overriddenFields:
+          overridden is List
+              ? overridden.map((e) => e.toString()).toList(growable: false)
+              : const [],
       updatedAt: _asDate(json['updated_at']),
       disclaimer: json['disclaimer']?.toString().trim() ?? '',
     );
@@ -189,8 +192,8 @@ class PracticeStandardOut {
       module: _asString(json['module']),
       code: json['code']?.toString() ?? '',
       title: _asString(json['title']),
-      indicatorText: (json['indicator_text'] ?? json['description'] ?? '')
-          .toString(),
+      indicatorText:
+          (json['indicator_text'] ?? json['description'] ?? '').toString(),
       active: _asBool(json['active'] ?? json['is_active']) ?? true,
       createdAt: _asDate(json['created_at']),
       updatedAt: _asDate(json['updated_at']),
@@ -228,8 +231,9 @@ class EvidenceMappingOut {
   factory EvidenceMappingOut.fromJson(Map<String, dynamic> json) {
     return EvidenceMappingOut(
       id: json['id']?.toString() ?? '',
-      standardId: (json['standard_id'] ?? json['practice_standard_id'] ?? '')
-          .toString(),
+      standardId:
+          (json['standard_id'] ?? json['practice_standard_id'] ?? '')
+              .toString(),
       recordType: _asString(json['record_type']),
       docCategory: _asString(json['doc_category']),
       entityType: _asString(json['entity_type']),

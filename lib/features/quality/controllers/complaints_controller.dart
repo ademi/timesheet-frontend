@@ -114,7 +114,8 @@ class ComplaintsController extends GetxController {
       }
       return created;
     } on AppFailure catch (e) {
-      if (!Get.testMode) AppToast.error('Could not create complaint', e.message);
+      if (!Get.testMode)
+        AppToast.error('Could not create complaint', e.message);
       return null;
     } finally {
       isSaving.value = false;
@@ -146,9 +147,8 @@ class ComplaintsController extends GetxController {
       await downloadQualityFile(
         bytes: bytes,
         filename: 'ndis-complaints.$format',
-        kind: format == 'pdf'
-            ? QualityDownloadKind.pdf
-            : QualityDownloadKind.csv,
+        kind:
+            format == 'pdf' ? QualityDownloadKind.pdf : QualityDownloadKind.csv,
       );
     } on AppFailure catch (e) {
       if (!Get.testMode) AppToast.error('Export failed', e.message);

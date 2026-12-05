@@ -17,7 +17,24 @@ import '../data/models/audit_pack_models.dart';
 import '../data/repositories/quality_repository.dart';
 import '../utils/quality_file_download.dart';
 
+/// One-shot scope handed to [EvidencePackController] when another screen
+/// (e.g. SIL house Module 5A) opens Evidence Packs with a record preselected.
+class EvidencePackPreselect {
+  const EvidencePackPreselect({
+    required this.scopeType,
+    required this.scopeId,
+    required this.label,
+  });
+
+  final AuditPackScopeType scopeType;
+  final String scopeId;
+  final String label;
+}
+
 class EvidencePackController extends GetxController {
+  /// Consumed (and cleared) by the next [EvidencePackController.onInit].
+  static EvidencePackPreselect? pendingPreselect;
+
   EvidencePackController({
     required QualityRepository repository,
     required SessionService session,
@@ -52,9 +69,8 @@ class EvidencePackController extends GetxController {
   final selectedScopeLabel = RxnString();
   final dateRange = Rxn<DateTimeRange>();
 
-  bool get canExport => _session.hasPermission(
-    AppPermissions.qualityAuditPacksExport,
-  );
+  bool get canExport =>
+      _session.hasPermission(AppPermissions.qualityAuditPacksExport);
 
   bool get canView => _session.hasAny([
     AppPermissions.qualityAuditPacksExport,
@@ -69,8 +85,9 @@ class EvidencePackController extends GetxController {
     for (final e in engagements) {
       byContractor.putIfAbsent(e.contractorId, () => e);
     }
-    final list = byContractor.values.toList()
-      ..sort((a, b) => a.displayName.compareTo(b.displayName));
+    final list =
+        byContractor.values.toList()
+          ..sort((a, b) => a.displayName.compareTo(b.displayName));
     return list;
   }
 
@@ -78,6 +95,12 @@ class EvidencePackController extends GetxController {
   void onInit() {
     super.onInit();
     applyPresetMonths(3);
+    final pending = pendingPreselect;
+    if (pending != null) {
+      pendingPreselect = null;
+      scopeType.value = pending.scopeType;
+      selectScope(id: pending.scopeId, label: pending.label);
+    }
     loadHistory();
     loadPickers();
   }
@@ -106,7 +129,9 @@ class EvidencePackController extends GetxController {
             list.where((c) => c.status != 'archived').toList(growable: false),
           );
         }),
-        _engagementsRepository.listTenantEngagements().then(engagements.assignAll),
+        _engagementsRepository.listTenantEngagements().then(
+          engagements.assignAll,
+        ),
         _silRepository.listHouses().then(houses.assignAll),
       ]);
     } on AppFailure catch (e) {
@@ -152,7 +177,8 @@ class EvidencePackController extends GetxController {
       context: context,
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year + 1),
-      initialDateRange: dateRange.value ??
+      initialDateRange:
+          dateRange.value ??
           DateTimeRange(
             start: now.subtract(const Duration(days: 90)),
             end: now,
@@ -176,7 +202,10 @@ class EvidencePackController extends GetxController {
     final range = dateRange.value;
     if (scopeId == null || scopeId.isEmpty) {
       if (!Get.testMode) {
-        AppToast.error('Select a record', 'Choose a participant, worker, or SIL house.');
+        AppToast.error(
+          'Select a record',
+          'Choose a participant, worker, or SIL house.',
+        );
       }
       return;
     }
@@ -206,7 +235,10 @@ class EvidencePackController extends GetxController {
           );
         }
       } else if (!Get.testMode) {
-        AppToast.success('Pack queued', 'Refresh history when status is ready.');
+        AppToast.success(
+          'Pack queued',
+          'Refresh history when status is ready.',
+        );
       }
     } on AppFailure catch (e) {
       if (!Get.testMode) AppToast.error('Generate failed', e.message);

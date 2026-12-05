@@ -17,16 +17,18 @@ Future<bool?> showVisitBillingAmendDialog({
     required DateTime clockOutAt,
     required String reason,
     required String amendmentReason,
-  }) onSubmit,
+  })
+  onSubmit,
 }) {
   return showDialog<bool>(
     context: context,
-    builder: (ctx) => _VisitBillingAmendDialog(
-      visit: visit,
-      initialClockIn: initialClockIn,
-      initialClockOut: initialClockOut,
-      onSubmit: onSubmit,
-    ),
+    builder:
+        (ctx) => _VisitBillingAmendDialog(
+          visit: visit,
+          initialClockIn: initialClockIn,
+          initialClockOut: initialClockOut,
+          onSubmit: onSubmit,
+        ),
   );
 }
 
@@ -46,7 +48,8 @@ class _VisitBillingAmendDialog extends StatefulWidget {
     required DateTime clockOutAt,
     required String reason,
     required String amendmentReason,
-  }) onSubmit;
+  })
+  onSubmit;
 
   @override
   State<_VisitBillingAmendDialog> createState() =>
@@ -92,7 +95,13 @@ class _VisitBillingAmendDialogState extends State<_VisitBillingAmendDialog> {
     );
     if (time == null || !mounted) return;
     setState(() {
-      _clockIn = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _clockIn = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
     });
   }
 
@@ -111,8 +120,13 @@ class _VisitBillingAmendDialogState extends State<_VisitBillingAmendDialog> {
     );
     if (time == null || !mounted) return;
     setState(() {
-      _clockOut =
-          DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _clockOut = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
     });
   }
 
@@ -216,13 +230,14 @@ class _VisitBillingAmendDialogState extends State<_VisitBillingAmendDialog> {
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          child: _saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Text('Save amendment'),
+          child:
+              _saving
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Text('Save amendment'),
         ),
       ],
     );

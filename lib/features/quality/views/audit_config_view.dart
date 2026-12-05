@@ -198,8 +198,7 @@ class _ConstantsTab extends StatelessWidget {
                     controller: c,
                     configKey: QualityConfigKeys.capDefaultDueDays,
                     title: 'Corrective action plan (CAP) default due',
-                    helper:
-                        'Default number of days to complete a new CAP.',
+                    helper: 'Default number of days to complete a new CAP.',
                     child: _IntField(
                       controller: c,
                       configKey: QualityConfigKeys.capDefaultDueDays,
@@ -260,9 +259,10 @@ class _ConstantsTab extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Module 2A enabled'),
                         value: c.module2aEnabled.value,
-                        onChanged: c.canManageConfig && on
-                            ? (v) => c.module2aEnabled.value = v
-                            : null,
+                        onChanged:
+                            c.canManageConfig && on
+                                ? (v) => c.module2aEnabled.value = v
+                                : null,
                       );
                     }),
                   ),
@@ -275,30 +275,29 @@ class _ConstantsTab extends StatelessWidget {
                         Expanded(
                           child: FilledButton(
                             key: const Key('audit-config-save'),
-                            onPressed: c.isSavingConfig.value
-                                ? null
-                                : c.saveConfig,
+                            onPressed:
+                                c.isSavingConfig.value ? null : c.saveConfig,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.cta,
                               foregroundColor: AppColors.onPrimary,
                               minimumSize: const Size.fromHeight(48),
                             ),
-                            child: c.isSavingConfig.value
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Save constants'),
+                            child:
+                                c.isSavingConfig.value
+                                    ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                    : const Text('Save constants'),
                           ),
                         ),
                         const SizedBox(width: 12),
                         OutlinedButton(
-                          onPressed: c.isSavingConfig.value
-                              ? null
-                              : c.resetForm,
+                          onPressed:
+                              c.isSavingConfig.value ? null : c.resetForm,
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 48),
                           ),
@@ -373,9 +372,8 @@ class _OverrideCard extends StatelessWidget {
                 style: const TextStyle(fontSize: 13),
               ),
               value: on,
-              onChanged: c.canManageConfig
-                  ? (v) => c.setOverride(configKey, v)
-                  : null,
+              onChanged:
+                  c.canManageConfig ? (v) => c.setOverride(configKey, v) : null,
             );
           }),
           child,
@@ -441,11 +439,12 @@ class _GateModeField extends StatelessWidget {
             ButtonSegment(value: 'hard', label: Text('Hard block')),
           ],
           selected: {c.gateMode.value},
-          onSelectionChanged: enabled
-              ? (s) {
-                  if (s.isNotEmpty) c.gateMode.value = s.first;
-                }
-              : null,
+          onSelectionChanged:
+              enabled
+                  ? (s) {
+                    if (s.isNotEmpty) c.gateMode.value = s.first;
+                  }
+                  : null,
         ),
       );
     });
@@ -547,9 +546,10 @@ class _StandardsTab extends StatelessWidget {
                     if (c.canManageStandards)
                       TextButton.icon(
                         key: const Key('audit-config-add-standard'),
-                        onPressed: c.isSavingCatalog.value
-                            ? null
-                            : () => _showStandardDialog(context, c),
+                        onPressed:
+                            c.isSavingCatalog.value
+                                ? null
+                                : () => _showStandardDialog(context, c),
                         icon: const Icon(Icons.add),
                         label: const Text('Add standard'),
                       ),
@@ -666,13 +666,11 @@ class _StandardTile extends StatelessWidget {
           if (controller.canManageStandards)
             IconButton(
               tooltip: 'Edit standard',
-              onPressed: controller.isSavingCatalog.value
-                  ? null
-                  : () => _showStandardDialog(
-                      context,
-                      controller,
-                      existing: s,
-                    ),
+              onPressed:
+                  controller.isSavingCatalog.value
+                      ? null
+                      : () =>
+                          _showStandardDialog(context, controller, existing: s),
               icon: const Icon(Icons.edit_outlined),
             ),
         ],
@@ -700,98 +698,103 @@ Future<void> _showStandardDialog(
   try {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(
-            existing == null ? 'Add practice standard' : 'Edit practice standard',
-          ),
-          content: SizedBox(
-            width: 460,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: frameworkCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Framework code',
-                      border: OutlineInputBorder(),
-                    ),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setState) => AlertDialog(
+                  title: Text(
+                    existing == null
+                        ? 'Add practice standard'
+                        : 'Edit practice standard',
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: domainCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Domain (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: moduleCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Module (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: codeCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Code',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: indicatorCtrl,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Indicator text',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
-                    value: active,
-                    onChanged: (v) => setState(() => active = v),
-                  ),
-                  if (error != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        error!,
-                        style: const TextStyle(color: AppColors.error),
+                  content: SizedBox(
+                    width: 460,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextField(
+                            controller: frameworkCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Framework code',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: domainCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Domain (optional)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: moduleCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Module (optional)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: codeCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Code',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: indicatorCtrl,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Indicator text',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Active'),
+                            value: active,
+                            onChanged: (v) => setState(() => active = v),
+                          ),
+                          if (error != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                error!,
+                                style: const TextStyle(color: AppColors.error),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (frameworkCtrl.text.trim().isEmpty ||
+                            codeCtrl.text.trim().isEmpty ||
+                            indicatorCtrl.text.trim().isEmpty) {
+                          setState(
+                            () =>
+                                error =
+                                    'Framework code, code and indicator text are required.',
+                          );
+                          return;
+                        }
+                        Navigator.pop(ctx, true);
+                      },
+                      child: Text(existing == null ? 'Create' : 'Save'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (frameworkCtrl.text.trim().isEmpty ||
-                    codeCtrl.text.trim().isEmpty ||
-                    indicatorCtrl.text.trim().isEmpty) {
-                  setState(
-                    () => error =
-                        'Framework code, code and indicator text are required.',
-                  );
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              child: Text(existing == null ? 'Create' : 'Save'),
-            ),
-          ],
-        ),
-      ),
     );
     if (ok != true) return;
 
@@ -862,9 +865,10 @@ class _MappingsTab extends StatelessWidget {
                     if (c.canManageStandards)
                       TextButton.icon(
                         key: const Key('audit-config-add-mapping'),
-                        onPressed: c.isSavingCatalog.value || c.standards.isEmpty
-                            ? null
-                            : () => _showMappingDialog(context, c),
+                        onPressed:
+                            c.isSavingCatalog.value || c.standards.isEmpty
+                                ? null
+                                : () => _showMappingDialog(context, c),
                         icon: const Icon(Icons.add),
                         label: const Text('Add mapping'),
                       ),
@@ -935,10 +939,7 @@ class _MappingTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  code,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                Text(code, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (std != null && std.indicatorText.isNotEmpty)
                   Text(
                     std.indicatorText,
@@ -977,20 +978,22 @@ class _MappingTile extends StatelessWidget {
             children: [
               Switch(
                 value: m.active,
-                onChanged: canManage && !controller.isSavingCatalog.value
-                    ? (v) => controller.patchMapping(m.id, {'active': v})
-                    : null,
+                onChanged:
+                    canManage && !controller.isSavingCatalog.value
+                        ? (v) => controller.patchMapping(m.id, {'active': v})
+                        : null,
               ),
               if (canManage)
                 IconButton(
                   tooltip: 'Edit mapping',
-                  onPressed: controller.isSavingCatalog.value
-                      ? null
-                      : () => _showMappingDialog(
-                          context,
-                          controller,
-                          existing: m,
-                        ),
+                  onPressed:
+                      controller.isSavingCatalog.value
+                          ? null
+                          : () => _showMappingDialog(
+                            context,
+                            controller,
+                            existing: m,
+                          ),
                   icon: const Icon(Icons.edit_outlined),
                 ),
             ],
@@ -1012,111 +1015,116 @@ Future<void> _showMappingDialog(
   final standards = c.standards.toList(growable: false);
   String? standardId =
       standards.any((s) => s.id == existing?.standardId)
-      ? existing!.standardId
-      : null;
+          ? existing!.standardId
+          : null;
   var active = existing?.active ?? true;
   String? error;
   try {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(existing == null ? 'Add evidence mapping' : 'Edit mapping'),
-          content: SizedBox(
-            width: 460,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: standardId,
-                    decoration: const InputDecoration(
-                      labelText: 'Practice standard',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final s in standards)
-                        DropdownMenuItem(
-                          value: s.id,
-                          child: Text(
-                            '${s.code}${s.active ? '' : ' (inactive)'}',
-                            overflow: TextOverflow.ellipsis,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setState) => AlertDialog(
+                  title: Text(
+                    existing == null ? 'Add evidence mapping' : 'Edit mapping',
+                  ),
+                  content: SizedBox(
+                    width: 460,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: standardId,
+                            decoration: const InputDecoration(
+                              labelText: 'Practice standard',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              for (final s in standards)
+                                DropdownMenuItem(
+                                  value: s.id,
+                                  child: Text(
+                                    '${s.code}${s.active ? '' : ' (inactive)'}',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => standardId = v),
                           ),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => standardId = v),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: recordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Record type (optional)',
-                      helperText: 'e.g. incident, complaint, risk',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: docCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Document category (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: entityCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Entity type (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
-                    value: active,
-                    onChanged: (v) => setState(() => active = v),
-                  ),
-                  if (error != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        error!,
-                        style: const TextStyle(color: AppColors.error),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: recordCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Record type (optional)',
+                              helperText: 'e.g. incident, complaint, risk',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: docCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Document category (optional)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: entityCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Entity type (optional)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Active'),
+                            value: active,
+                            onChanged: (v) => setState(() => active = v),
+                          ),
+                          if (error != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                error!,
+                                style: const TextStyle(color: AppColors.error),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (standardId == null) {
+                          setState(() => error = 'Choose a practice standard.');
+                          return;
+                        }
+                        if (recordCtrl.text.trim().isEmpty &&
+                            docCtrl.text.trim().isEmpty &&
+                            entityCtrl.text.trim().isEmpty) {
+                          setState(
+                            () =>
+                                error =
+                                    'Set at least one of record type, document category or entity type.',
+                          );
+                          return;
+                        }
+                        Navigator.pop(ctx, true);
+                      },
+                      child: Text(existing == null ? 'Create' : 'Save'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (standardId == null) {
-                  setState(() => error = 'Choose a practice standard.');
-                  return;
-                }
-                if (recordCtrl.text.trim().isEmpty &&
-                    docCtrl.text.trim().isEmpty &&
-                    entityCtrl.text.trim().isEmpty) {
-                  setState(
-                    () => error =
-                        'Set at least one of record type, document category or entity type.',
-                  );
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              child: Text(existing == null ? 'Create' : 'Save'),
-            ),
-          ],
-        ),
-      ),
     );
     if (ok != true || standardId == null) return;
 

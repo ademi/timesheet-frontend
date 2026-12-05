@@ -22,8 +22,27 @@ const _statusOptions = <String>[
 const _reportableDisclaimer =
     'The provider decides reportability and lodges in the NDIS Commission Portal.';
 
-class NdisIncidentsView extends StatelessWidget {
+class NdisIncidentsView extends StatefulWidget {
   const NdisIncidentsView({super.key});
+
+  @override
+  State<NdisIncidentsView> createState() => _NdisIncidentsViewState();
+}
+
+class _NdisIncidentsViewState extends State<NdisIncidentsView> {
+  @override
+  void initState() {
+    super.initState();
+    // Deep-link prefill (e.g. unauthorised restrictive practice).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = Get.find<NdisIncidentsController>();
+      final prefill = c.pendingPrefill.value;
+      if (prefill == null) return;
+      c.clearPendingPrefill();
+      _showCreateDialog(context, c, prefill: prefill);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -439,14 +458,17 @@ class _IncidentTile extends StatelessWidget {
 
 Future<void> _showCreateDialog(
   BuildContext context,
-  NdisIncidentsController controller,
-) async {
-  final titleCtrl = TextEditingController();
-  final descCtrl = TextEditingController();
+  NdisIncidentsController controller, {
+  NdisIncidentPrefill? prefill,
+}) async {
+  final titleCtrl = TextEditingController(text: prefill?.title ?? '');
+  final descCtrl = TextEditingController(text: prefill?.description ?? '');
   final locationCtrl = TextEditingController();
-  var category = NdisIncidentCategory.otherNonReportable;
-  var becameAware = DateTime.now();
-  var isReportable = false;
+  var category =
+      NdisIncidentCategory.tryParse(prefill?.category) ??
+      NdisIncidentCategory.otherNonReportable;
+  var becameAware = prefill?.becameAwareAt ?? DateTime.now();
+  var isReportable = prefill?.isReportable ?? false;
   try {
     final ok = await showDialog<bool>(
       context: context,
@@ -563,6 +585,9 @@ Future<void> _showCreateDialog(
       becameAwareAt: becameAware,
       isReportable: isReportable,
       locationText: locationCtrl.text,
+      occurredAt: prefill?.occurredAt,
+      visitId: prefill?.visitId,
+      participantIds: prefill?.participantIds ?? const [],
     );
   } finally {
     titleCtrl.dispose();

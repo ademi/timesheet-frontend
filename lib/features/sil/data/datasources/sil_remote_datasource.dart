@@ -3,9 +3,11 @@ import 'package:dio/dio.dart';
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../models/sil_models.dart';
+import '../models/sil_module_5a_models.dart';
 
 class SilRemoteDataSource {
-  SilRemoteDataSource({required Dio authenticatedDio}) : _dio = authenticatedDio;
+  SilRemoteDataSource({required Dio authenticatedDio})
+    : _dio = authenticatedDio;
 
   final Dio _dio;
 
@@ -226,6 +228,117 @@ class SilRemoteDataSource {
   Future<void> deleteCompatRule(String houseId, String ruleId) async {
     try {
       await _dio.delete(ApiPaths.silHouseCompatRule(houseId, ruleId));
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Module 5A (house evidence) -------------------------------------
+
+  Future<List<SilHouseDocumentOut>> listModule5aDocuments(
+    String houseId,
+  ) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        ApiPaths.silHouseModule5aDocuments(houseId),
+      );
+      final data = response.data ?? const [];
+      return [
+        for (final item in data)
+          if (item is Map)
+            SilHouseDocumentOut.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<SilHouseDocumentOut> createModule5aDocument(
+    String houseId,
+    SilHouseDocumentCreateRequest body,
+  ) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.silHouseModule5aDocuments(houseId),
+        data: body.toJson(),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'empty_response',
+          message: 'create 5a document: empty',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return SilHouseDocumentOut.fromJson(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<void> deleteModule5aDocument(String houseId, String id) async {
+    try {
+      await _dio.delete(ApiPaths.silHouseModule5aDocument(houseId, id));
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<SilDecisionRecordOut>> listModule5aDecisions(
+    String houseId,
+  ) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        ApiPaths.silHouseModule5aDecisions(houseId),
+      );
+      final data = response.data ?? const [];
+      return [
+        for (final item in data)
+          if (item is Map)
+            SilDecisionRecordOut.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<SilDecisionRecordOut> createModule5aDecision(
+    String houseId,
+    SilDecisionRecordCreateRequest body,
+  ) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.silHouseModule5aDecisions(houseId),
+        data: body.toJson(),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'empty_response',
+          message: 'create 5a decision: empty',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return SilDecisionRecordOut.fromJson(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<SilModule5aEvidenceOut> getModule5aEvidence(String houseId) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.silHouseModule5aEvidence(houseId),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'empty_response',
+          message: 'module 5a evidence: empty',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return SilModule5aEvidenceOut.fromJson(data);
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }

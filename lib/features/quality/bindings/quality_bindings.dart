@@ -18,9 +18,12 @@ import '../../documents/data/document_pipeline.dart';
 import '../controllers/audit_config_controller.dart';
 import '../controllers/audit_trail_controller.dart';
 import '../controllers/complaints_controller.dart';
+import '../controllers/emergency_plans_controller.dart';
 import '../controllers/evidence_pack_controller.dart';
+import '../controllers/worker_emergency_ack_controller.dart';
 import '../controllers/ndis_incidents_controller.dart';
 import '../controllers/quality_hub_controller.dart';
+import '../controllers/restrictive_practices_controller.dart';
 import '../controllers/retention_controller.dart';
 import '../controllers/risk_assessed_roles_controller.dart';
 import '../controllers/risk_ci_controller.dart';
@@ -36,7 +39,13 @@ class QualityHubBinding extends Bindings {
     ensureShared();
     if (!Get.isRegistered<SessionService>()) return;
     putOrReenter(
-      () => QualityHubController(session: Get.find<SessionService>()),
+      () => QualityHubController(
+        session: Get.find<SessionService>(),
+        repository:
+            Get.isRegistered<QualityRepository>()
+                ? Get.find<QualityRepository>()
+                : null,
+      ),
     );
   }
 
@@ -208,9 +217,34 @@ class NdisIncidentsBinding extends Bindings {
       () => NdisIncidentsController(
         repository: Get.find<QualityRepository>(),
         session: Get.find<SessionService>(),
-        documentPipeline: Get.isRegistered<DocumentPipeline>()
-            ? Get.find<DocumentPipeline>()
-            : null,
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
+      ),
+    );
+  }
+}
+
+/// Restrictive practices — Module 2A (FE-4.6).
+class RestrictivePracticesBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    EvidencePackBinding._ensureClientsForPicker();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => RestrictivePracticesController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        clientsRepository:
+            Get.isRegistered<ClientsRepository>()
+                ? Get.find<ClientsRepository>()
+                : null,
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
       ),
     );
   }
@@ -259,11 +293,68 @@ class TrainingBinding extends Bindings {
         credentialsRepository: Get.find<CredentialsRepository>(),
         engagementsRepository: Get.find<EngagementsRepository>(),
         session: Get.find<SessionService>(),
-        documentPipeline: Get.isRegistered<DocumentPipeline>()
-            ? Get.find<DocumentPipeline>()
-            : null,
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
       ),
     );
+  }
+}
+
+/// Compliance → Emergency & disaster plans (FE-4.8).
+class EmergencyPlansBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    CredentialsBinding.ensureDependencies();
+    EngagementsBinding.ensureShared();
+    EvidencePackBinding._ensureClientsForPicker();
+    EvidencePackBinding._ensureSilForPicker();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => EmergencyPlansController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
+        silRepository: Get.find<SilRepository>(),
+        clientsRepository: Get.find<ClientsRepository>(),
+        engagementsRepository: Get.find<EngagementsRepository>(),
+      ),
+    );
+  }
+}
+
+/// Worker home pending-ack banner controller (FE-4.8).
+///
+/// Called from `HomeAlertsBinding`; no-ops for staff and when the session is
+/// not ready so existing home flows are unaffected.
+class WorkerEmergencyAckBinding extends Bindings {
+  @override
+  void dependencies() {
+    ensure();
+  }
+
+  static void ensure() {
+    if (!Get.isRegistered<SessionService>()) return;
+    if (!Get.find<SessionService>().isContractor) return;
+    QualityHubBinding.ensureShared();
+    putOrReenter(
+      () => WorkerEmergencyAckController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+      onReenter: (c) => c.load(),
+    );
+  }
+
+  static void reset() {
+    if (Get.isRegistered<WorkerEmergencyAckController>()) {
+      Get.delete<WorkerEmergencyAckController>(force: true);
+    }
   }
 }
 
@@ -276,9 +367,10 @@ class RiskCiBinding extends Bindings {
       () => RiskCiController(
         repository: Get.find<QualityRepository>(),
         session: Get.find<SessionService>(),
-        documentPipeline: Get.isRegistered<DocumentPipeline>()
-            ? Get.find<DocumentPipeline>()
-            : null,
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
       ),
     );
   }

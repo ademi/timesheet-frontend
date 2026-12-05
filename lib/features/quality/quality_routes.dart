@@ -12,10 +12,12 @@ import 'bindings/quality_bindings.dart';
 import 'views/audit_config_view.dart';
 import 'views/audit_trail_view.dart';
 import 'views/complaints_view.dart';
+import 'views/emergency_plans_view.dart';
 import 'views/evidence_packs_view.dart';
 import 'views/ndis_incidents_view.dart';
 import 'views/quality_compliance_hub_view.dart';
 import 'views/quality_section_placeholder_view.dart';
+import 'views/restrictive_practices_view.dart';
 import 'views/retention_view.dart';
 import 'views/risk_ci_view.dart';
 
@@ -144,12 +146,13 @@ abstract final class QualityPages {
         ),
       ],
       binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Policies',
-          blurb: 'Versioned policy library and worker acknowledgements.',
-        ),
-      ),
+      page:
+          () => staffShellPage(
+            const QualitySectionPlaceholderView(
+              title: 'Policies',
+              blurb: 'Versioned policy library and worker acknowledgements.',
+            ),
+          ),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -160,11 +163,10 @@ abstract final class QualityPages {
         PermissionGuard(anyOf: [AppPermissions.complianceIncidentsManage]),
       ],
       binding: StaffComplianceBinding(),
-      page: () => staffShellPage(
-        const StaffComplianceView(
-          mode: StaffComplianceMode.dataBreaches,
-        ),
-      ),
+      page:
+          () => staffShellPage(
+            const StaffComplianceView(mode: StaffComplianceMode.dataBreaches),
+          ),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -181,11 +183,10 @@ abstract final class QualityPages {
         ),
       ],
       binding: StaffComplianceBinding(),
-      page: () => staffShellPage(
-        const StaffComplianceView(
-          mode: StaffComplianceMode.rightsAccess,
-        ),
-      ),
+      page:
+          () => staffShellPage(
+            const StaffComplianceView(mode: StaffComplianceMode.rightsAccess),
+          ),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -194,19 +195,11 @@ abstract final class QualityPages {
         AuthGuard(),
         ActorGuard(),
         PermissionGuard(
-          anyOf: [
-            AppPermissions.qualityRpRead,
-            AppPermissions.qualityRpManage,
-          ],
+          anyOf: [AppPermissions.qualityRpRead, AppPermissions.qualityRpManage],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Restrictive practices',
-          blurb: 'Module 2A authorised practices, usage log, and monthly report.',
-        ),
-      ),
+      binding: RestrictivePracticesBinding(),
+      page: () => staffShellPage(const RestrictivePracticesView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -221,13 +214,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Emergency & disaster plans',
-          blurb: 'Org/site/house emergency plans and acknowledgements.',
-        ),
-      ),
+      binding: EmergencyPlansBinding(),
+      page: () => staffShellPage(const EmergencyPlansView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -245,13 +233,14 @@ abstract final class QualityPages {
         ),
       ],
       binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Audit cycles',
-          blurb:
-              'Verification/certification cycles, participant opt-outs, and CAPs.',
-        ),
-      ),
+      page:
+          () => staffShellPage(
+            const QualitySectionPlaceholderView(
+              title: 'Audit cycles',
+              blurb:
+                  'Verification/certification cycles, participant opt-outs, and CAPs.',
+            ),
+          ),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -267,12 +256,13 @@ abstract final class QualityPages {
         ),
       ],
       binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Commission notifications',
-          blurb: 'Central log of lodgements to the NDIS Commission.',
-        ),
-      ),
+      page:
+          () => staffShellPage(
+            const QualitySectionPlaceholderView(
+              title: 'Commission notifications',
+              blurb: 'Central log of lodgements to the NDIS Commission.',
+            ),
+          ),
       transition: Transition.fadeIn,
     ),
   ];

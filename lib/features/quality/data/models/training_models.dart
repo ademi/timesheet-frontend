@@ -10,7 +10,8 @@ String? _str(Object? v) {
   return s.isEmpty ? null : s;
 }
 
-DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _date(Object? v) =>
+    v == null ? null : DateTime.tryParse(v.toString());
 
 int? _int(Object? v) {
   if (v is num) return v.toInt();
@@ -115,7 +116,9 @@ class TrainingRecordOut {
   /// Server expiry, else derived from completion + refresher months.
   DateTime? get effectiveExpiry {
     if (expiresOn != null) return _dateOnly(expiresOn!);
-    if (completedOn != null && refresherMonths != null && refresherMonths! > 0) {
+    if (completedOn != null &&
+        refresherMonths != null &&
+        refresherMonths! > 0) {
       return addMonths(_dateOnly(completedOn!), refresherMonths!);
     }
     return null;
@@ -250,9 +253,7 @@ class SupervisionSessionOut {
       contractorId: json['contractor_id']?.toString() ?? '',
       contractorName: _str(json['contractor_name'] ?? json['worker_name']),
       supervisorUserId: _str(json['supervisor_user_id']),
-      supervisorName: _str(
-        json['supervisor_name'] ?? json['supervisor_email'],
-      ),
+      supervisorName: _str(json['supervisor_name'] ?? json['supervisor_email']),
       sessionDate: _date(json['session_date']),
       sessionType: _str(json['session_type']),
       notes: _str(json['notes']),

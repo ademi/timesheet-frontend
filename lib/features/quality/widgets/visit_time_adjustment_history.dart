@@ -192,8 +192,8 @@ class _VisitTimeAdjustmentHistoryState
             _loading
                 ? 'Loading…'
                 : _items.isEmpty
-                    ? 'No adjustments recorded'
-                    : '${_items.length} adjustment(s)',
+                ? 'No adjustments recorded'
+                : '${_items.length} adjustment(s)',
             style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),
           children: [
