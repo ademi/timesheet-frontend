@@ -334,6 +334,7 @@ class AppFailure implements Exception {
       'attendance_locked_exported',
       'visit_locked_after_billing',
       'amendment_reason_required',
+      'open_followups_remaining',
       'legal_hold_already_active',
       'legal_hold_already_released',
       'legal_hold_scope_not_found',
@@ -422,6 +423,7 @@ class AppFailure implements Exception {
       case 'attendance_locked_exported':
       case 'visit_locked_after_billing':
       case 'amendment_reason_required':
+      case 'open_followups_remaining':
       case 'legal_hold_already_active':
       case 'legal_hold_already_released':
       case 'legal_hold_scope_not_found':
@@ -673,6 +675,10 @@ class AppFailure implements Exception {
             'Users with amendment permission can amend with a required reason.';
       case 'amendment_reason_required':
         return 'An amendment reason is required when changing a billed visit.';
+      case 'open_followups_remaining':
+        return 'Cannot close this incident until all corrective actions are '
+            'completed and (for reportable incidents) commission reference, '
+            'notified date, and root cause are recorded.';
       case 'legal_hold_already_active':
         return 'A legal hold is already active for this record.';
       case 'legal_hold_already_released':

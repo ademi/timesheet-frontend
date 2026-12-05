@@ -13,11 +13,16 @@ import '../../engagements/bindings/engagements_binding.dart';
 import '../../engagements/data/repositories/engagements_repository.dart';
 import '../../sil/data/datasources/sil_remote_datasource.dart';
 import '../../sil/data/repositories/sil_repository.dart';
+import '../../documents/data/datasources/documents_remote_datasource.dart';
+import '../../documents/data/document_pipeline.dart';
 import '../controllers/audit_trail_controller.dart';
+import '../controllers/complaints_controller.dart';
 import '../controllers/evidence_pack_controller.dart';
+import '../controllers/ndis_incidents_controller.dart';
 import '../controllers/quality_hub_controller.dart';
 import '../controllers/retention_controller.dart';
 import '../controllers/risk_assessed_roles_controller.dart';
+import '../controllers/risk_ci_controller.dart';
 import '../controllers/screening_register_controller.dart';
 import '../data/datasources/quality_remote_datasource.dart';
 import '../data/repositories/quality_repository.dart';
@@ -53,6 +58,20 @@ class QualityHubBinding extends Bindings {
     if (!Get.isRegistered<QualityRepository>()) {
       Get.lazyPut<QualityRepository>(
         () => QualityRepository(remote: Get.find<QualityRemoteDataSource>()),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<DocumentsRemoteDataSource>()) {
+      Get.lazyPut<DocumentsRemoteDataSource>(
+        () => DocumentsRemoteDataSource(
+          authenticatedDio: Get.find<ApiClient>().dio,
+        ),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<DocumentPipeline>()) {
+      Get.lazyPut<DocumentPipeline>(
+        () => DocumentPipeline(remote: Get.find<DocumentsRemoteDataSource>()),
         fenix: true,
       );
     }
@@ -173,6 +192,54 @@ class RiskAssessedRolesBinding extends Bindings {
         repository: Get.find<CredentialsRepository>(),
         session: Get.find<SessionService>(),
         engagementsRepository: Get.find<EngagementsRepository>(),
+      ),
+    );
+  }
+}
+
+class NdisIncidentsBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => NdisIncidentsController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        documentPipeline: Get.isRegistered<DocumentPipeline>()
+            ? Get.find<DocumentPipeline>()
+            : null,
+      ),
+    );
+  }
+}
+
+class ComplaintsBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => ComplaintsController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+class RiskCiBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => RiskCiController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        documentPipeline: Get.isRegistered<DocumentPipeline>()
+            ? Get.find<DocumentPipeline>()
+            : null,
       ),
     );
   }

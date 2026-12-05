@@ -5,8 +5,11 @@ import 'package:dio/dio.dart';
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../models/audit_pack_models.dart';
+import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
+import '../models/ndis_incident_models.dart';
 import '../models/retention_models.dart';
+import '../models/risk_ci_models.dart';
 
 /// Remote for `/v1/quality/*`, domain audit trail, and retention APIs.
 class QualityRemoteDataSource {
@@ -333,5 +336,543 @@ class QualityRemoteDataSource {
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }
+  }
+
+  // --- NDIS incidents -------------------------------------------------------
+
+  Future<List<NdisIncidentOut>> listIncidents({
+    String? status,
+    String? category,
+    bool? isReportable,
+    String? clientId,
+    String? contractorId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityIncidents,
+        queryParameters: {
+          if (status != null && status.isNotEmpty) 'status': status,
+          if (category != null && category.isNotEmpty) 'category': category,
+          if (isReportable != null) 'is_reportable': isReportable,
+          if (clientId != null && clientId.isNotEmpty) 'client_id': clientId,
+          if (contractorId != null && contractorId.isNotEmpty)
+            'contractor_id': contractorId,
+          if (dateFrom != null) 'date_from': _isoDate(dateFrom),
+          if (dateTo != null) 'date_to': _isoDate(dateTo),
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, NdisIncidentOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentTrendsOut> getIncidentTrends({
+    DateTime? dateFrom,
+    DateTime? dateTo,
+  }) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.qualityIncidentTrends,
+        queryParameters: {
+          if (dateFrom != null) 'date_from': _isoDate(dateFrom),
+          if (dateTo != null) 'date_to': _isoDate(dateTo),
+        },
+      );
+      return NdisIncidentTrendsOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentOut> getIncident(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.qualityIncident(id),
+      );
+      return NdisIncidentOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentOut> createIncident(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityIncidents,
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('incident')},
+        ),
+      );
+      return NdisIncidentOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentOut> patchIncident(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityIncident(id),
+        data: body,
+      );
+      return NdisIncidentOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentActionOut> createIncidentAction(
+    String incidentId,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityIncidentActions(incidentId),
+        data: body,
+      );
+      return NdisIncidentActionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentActionOut> patchIncidentAction(
+    String incidentId,
+    String actionId,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityIncidentAction(incidentId, actionId),
+        data: body,
+      );
+      return NdisIncidentActionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentOut> closeIncident(String id) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityIncidentClose(id),
+      );
+      return NdisIncidentOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> downloadIncidentPdf(String id) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityIncidentPdf(id),
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty incident PDF',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<NdisIncidentOut> createContractorIncident(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.contractorMeIncidents,
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('worker-incident')},
+        ),
+      );
+      return NdisIncidentOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Complaints -----------------------------------------------------------
+
+  Future<List<ComplaintOut>> listComplaints({
+    String? status,
+    String? clientId,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityComplaints,
+        queryParameters: {
+          if (status != null && status.isNotEmpty) 'status': status,
+          if (clientId != null && clientId.isNotEmpty) 'client_id': clientId,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, ComplaintOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ComplaintOut> getComplaint(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.qualityComplaint(id),
+      );
+      return ComplaintOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ComplaintOut> createComplaint(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityComplaints,
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('complaint')},
+        ),
+      );
+      return ComplaintOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ComplaintOut> patchComplaint(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityComplaint(id),
+        data: body,
+      );
+      return ComplaintOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> exportComplaints({String format = 'csv'}) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityComplaintsExport,
+        queryParameters: {'format': format},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty complaints export',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ComplaintOut> createContractorComplaint(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.contractorMeComplaints,
+        data: body,
+        options: Options(
+          headers: {'Idempotency-Key': newIdempotencyKey('worker-complaint')},
+        ),
+      );
+      return ComplaintOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Risk / CI / Internal audits -----------------------------------------
+
+  Future<List<OrgRiskOut>> listRisks({
+    bool? overdueReview,
+    String? status,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityRisks,
+        queryParameters: {
+          if (overdueReview != null) 'overdue_review': overdueReview,
+          if (status != null && status.isNotEmpty) 'status': status,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, OrgRiskOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<OrgRiskOut> createRisk(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityRisks,
+        data: body,
+      );
+      return OrgRiskOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<OrgRiskOut> patchRisk(String id, Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityRisk(id),
+        data: body,
+      );
+      return OrgRiskOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> exportRisks({String format = 'csv'}) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityRisksExport,
+        queryParameters: {'format': format},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty risks export',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<CiActionOut>> listCiActions({
+    bool? overdue,
+    String? sourceType,
+    String? status,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityCiActions,
+        queryParameters: {
+          if (overdue != null) 'overdue': overdue,
+          if (sourceType != null && sourceType.isNotEmpty)
+            'source_type': sourceType,
+          if (status != null && status.isNotEmpty) 'status': status,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, CiActionOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<CiActionOut> createCiAction(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityCiActions,
+        data: body,
+      );
+      return CiActionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<CiActionOut> patchCiAction(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityCiAction(id),
+        data: body,
+      );
+      return CiActionOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> exportCiActions({String format = 'csv'}) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityCiActionsExport,
+        queryParameters: {'format': format},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty CI export',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<InternalAuditOut>> listInternalAudits({
+    String? status,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.qualityInternalAudits,
+        queryParameters: {
+          if (status != null && status.isNotEmpty) 'status': status,
+          'limit': limit,
+          'offset': offset,
+        },
+      );
+      return _mapList(res.data, InternalAuditOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<InternalAuditOut> createInternalAudit(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiPaths.qualityInternalAudits,
+        data: body,
+      );
+      return InternalAuditOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<InternalAuditOut> patchInternalAudit(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        ApiPaths.qualityInternalAudit(id),
+        data: body,
+      );
+      return InternalAuditOut.fromJson(
+        Map<String, dynamic>.from(res.data ?? const {}),
+      );
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Uint8List> exportInternalAudits({String format = 'csv'}) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        ApiPaths.qualityInternalAuditsExport,
+        queryParameters: {'format': format},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: 'Empty internal audits export',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  static List<T> _mapList<T>(
+    dynamic raw,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    final list = raw is List
+        ? raw
+        : (raw is Map ? (raw['items'] ?? const []) : const []);
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((e) => fromJson(Map<String, dynamic>.from(e)))
+        .toList(growable: false);
   }
 }

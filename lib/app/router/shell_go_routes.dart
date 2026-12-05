@@ -26,10 +26,13 @@ import '../../features/payroll/views/staff_payments_view.dart';
 import '../../features/payroll/views/staff_tenant_settings_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
 import '../../features/quality/views/audit_trail_view.dart';
+import '../../features/quality/views/complaints_view.dart';
 import '../../features/quality/views/evidence_packs_view.dart';
+import '../../features/quality/views/ndis_incidents_view.dart';
 import '../../features/quality/views/quality_compliance_hub_view.dart';
 import '../../features/quality/views/quality_section_placeholder_view.dart';
 import '../../features/quality/views/retention_view.dart';
+import '../../features/quality/views/risk_ci_view.dart';
 import '../../features/shell/contractor_shell.dart';
 import '../../features/shell/staff_shell.dart';
 import '../../features/sil/bindings/sil_bindings.dart';
@@ -120,13 +123,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityIncidentsRead,
           AppPermissions.qualityIncidentsManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'NDIS incidents',
-          blurb:
-              'Reportable NDIS incidents with 24h / 5-business-day deadlines '
-              'and corrective actions.',
-        ),
+        onEnter: () => NdisIncidentsBinding().dependencies(),
+        child: const NdisIncidentsView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceComplaints,
@@ -134,12 +132,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityComplaintsRead,
           AppPermissions.qualityComplaintsManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Complaints',
-          blurb:
-              'NDIS complaints register — separate from in-app product feedback.',
-        ),
+        onEnter: () => ComplaintsBinding().dependencies(),
+        child: const ComplaintsView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceRiskCi,
@@ -147,13 +141,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityRiskRead,
           AppPermissions.qualityRiskManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Risk & continuous improvement',
-          blurb:
-              'Organisation risk register, continuous improvement actions, '
-              'and internal audit schedule.',
-        ),
+        onEnter: () => RiskCiBinding().dependencies(),
+        child: const RiskCiView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceAuditTrail,

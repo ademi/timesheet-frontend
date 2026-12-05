@@ -9,6 +9,10 @@ import '../../../shared/utils/external_url.dart';
 import '../../../shared/utils/humanize_label.dart';
 import '../../../shared/utils/visit_datetime_format.dart';
 import '../../../shared/widgets/async_action.dart';
+import '../../quality/bindings/quality_bindings.dart';
+import '../../quality/data/repositories/quality_repository.dart';
+import '../../quality/widgets/worker_complaint_sheet.dart';
+import '../../quality/widgets/worker_quick_incident_sheet.dart';
 import '../controllers/contractor_visits_controller.dart';
 import '../controllers/visit_shift_brief_controller.dart';
 import '../data/models/visit_models.dart';
@@ -145,6 +149,51 @@ class _ContractorVisitDetailViewState extends State<ContractorVisitDetailView> {
                             ),
                           ),
                         ],
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                QualityHubBinding.ensureShared();
+                                if (!Get.isRegistered<QualityRepository>()) {
+                                  return;
+                                }
+                                WorkerQuickIncidentSheet.show(
+                                  context,
+                                  visitId: v.id,
+                                  clientId: null,
+                                  repo: Get.find<QualityRepository>(),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.report_problem_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Report incident'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                QualityHubBinding.ensureShared();
+                                if (!Get.isRegistered<QualityRepository>()) {
+                                  return;
+                                }
+                                WorkerComplaintSheet.show(
+                                  context,
+                                  visitId: v.id,
+                                  clientId: null,
+                                  repo: Get.find<QualityRepository>(),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.feedback_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Log complaint'),
+                            ),
+                          ],
+                        ),
                         if (gpsBlocked) ...[
                           const SizedBox(height: 12),
                           Container(

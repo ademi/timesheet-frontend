@@ -10,10 +10,13 @@ import '../compliance_ops/views/staff_compliance_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/quality_bindings.dart';
 import 'views/audit_trail_view.dart';
+import 'views/complaints_view.dart';
 import 'views/evidence_packs_view.dart';
+import 'views/ndis_incidents_view.dart';
 import 'views/quality_compliance_hub_view.dart';
 import 'views/quality_section_placeholder_view.dart';
 import 'views/retention_view.dart';
+import 'views/risk_ci_view.dart';
 
 abstract final class QualityPages {
   QualityPages._();
@@ -58,15 +61,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'NDIS incidents',
-          blurb:
-              'Reportable NDIS incidents with 24h / 5-business-day deadlines '
-              'and corrective actions.',
-        ),
-      ),
+      binding: NdisIncidentsBinding(),
+      page: () => staffShellPage(const NdisIncidentsView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -81,14 +77,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Complaints',
-          blurb:
-              'NDIS complaints register — separate from in-app product feedback.',
-        ),
-      ),
+      binding: ComplaintsBinding(),
+      page: () => staffShellPage(const ComplaintsView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -103,15 +93,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Risk & continuous improvement',
-          blurb:
-              'Organisation risk register, continuous improvement actions, '
-              'and internal audit schedule.',
-        ),
-      ),
+      binding: RiskCiBinding(),
+      page: () => staffShellPage(const RiskCiView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
