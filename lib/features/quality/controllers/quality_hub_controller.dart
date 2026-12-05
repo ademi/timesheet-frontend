@@ -44,6 +44,9 @@ class QualityHubController extends GetxController {
   bool get canReadRetention =>
       _session.hasPermission(AppPermissions.complianceRetentionRead);
 
+  bool get canManageRetention =>
+      _session.hasPermission(AppPermissions.complianceRetentionManage);
+
   bool get canReadPolicies => _session.hasAny([
     AppPermissions.qualityPoliciesRead,
     AppPermissions.qualityPoliciesManage,
@@ -58,5 +61,6 @@ class QualityHubController extends GetxController {
       !canManageIncidents &&
       !canManageComplaints &&
       !canManageRisk &&
-      !canManagePolicies;
+      !canManagePolicies &&
+      !canManageRetention;
 }

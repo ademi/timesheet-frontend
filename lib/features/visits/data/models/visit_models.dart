@@ -1,5 +1,6 @@
 /// Visits DTOs (design §6.8 / wiring guide §9).
 
+import 'package:rostiq/features/quality/data/models/eligibility_as_of_models.dart';
 import 'package:rostiq/shared/utils/select_option.dart';
 
 /// Attached job form-catalog row (`GET /v1/jobs/{id}/form-catalog`).
@@ -177,6 +178,13 @@ class VisitFormSubmissionOut {
     this.payloadJson = const {},
     this.createdAt,
     this.updatedAt,
+    this.isBackfilled = false,
+    this.backfillReason,
+    this.deviceRecordedAt,
+    this.authorName,
+    this.authorRole,
+    this.isLateEntry = false,
+    this.lateEntryMinutes,
   });
 
   final String id;
@@ -184,6 +192,13 @@ class VisitFormSubmissionOut {
   final Map<String, dynamic> payloadJson;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isBackfilled;
+  final String? backfillReason;
+  final DateTime? deviceRecordedAt;
+  final String? authorName;
+  final String? authorRole;
+  final bool isLateEntry;
+  final int? lateEntryMinutes;
 
   factory VisitFormSubmissionOut.fromJson(Map<String, dynamic> json) {
     final payload = json['payload_json'];
@@ -200,6 +215,15 @@ class VisitFormSubmissionOut {
           json['updated_at'] != null
               ? DateTime.tryParse(json['updated_at'].toString())
               : null,
+      isBackfilled: json['is_backfilled'] == true,
+      backfillReason: json['backfill_reason']?.toString(),
+      deviceRecordedAt: json['device_recorded_at'] != null
+          ? DateTime.tryParse(json['device_recorded_at'].toString())
+          : null,
+      authorName: json['author_name']?.toString(),
+      authorRole: json['author_role']?.toString(),
+      isLateEntry: json['is_late_entry'] == true,
+      lateEntryMinutes: (json['late_entry_minutes'] as num?)?.toInt(),
     );
   }
 }
@@ -241,6 +265,7 @@ class VisitOut {
     this.priceTierOverride,
     this.tripKms,
     this.tripKmsTravelClaimId,
+    this.credentialValidityOnDate,
   });
 
   final String id;
@@ -276,6 +301,7 @@ class VisitOut {
   final List<VisitTaskOut> tasks;
   final List<VisitFormRequirement> formRequirements;
   final List<VisitFormSubmissionOut> formSubmissions;
+  final CredentialValidityOnDateOut? credentialValidityOnDate;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -284,6 +310,8 @@ class VisitOut {
   bool get isCompleted => status == 'completed';
   bool get isCancelled => status == 'cancelled';
   bool get isInvoiceExported => invoiceStatus == 'exported';
+  bool get isBilledOrExported =>
+      paymentStatus == 'paid' || isInvoiceExported;
 
   bool get geofenceEnforced =>
       geofenceMode == 'enforced' || geofenceMode == 'enforce';
@@ -346,6 +374,13 @@ class VisitOut {
         json['form_submissions'],
         VisitFormSubmissionOut.fromJson,
       ),
+      credentialValidityOnDate: json['credential_validity_on_date'] is Map
+          ? CredentialValidityOnDateOut.fromJson(
+              Map<String, dynamic>.from(
+                json['credential_validity_on_date'] as Map,
+              ),
+            )
+          : null,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );
@@ -362,6 +397,7 @@ class VisitOut {
     List<VisitFormSubmissionOut>? formSubmissions,
     DateTime? scheduledStart,
     DateTime? scheduledEnd,
+    CredentialValidityOnDateOut? credentialValidityOnDate,
   }) {
     return VisitOut(
       id: id,
@@ -398,6 +434,8 @@ class VisitOut {
       tasks: tasks ?? this.tasks,
       formRequirements: formRequirements ?? this.formRequirements,
       formSubmissions: formSubmissions ?? this.formSubmissions,
+      credentialValidityOnDate:
+          credentialValidityOnDate ?? this.credentialValidityOnDate,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -517,17 +555,29 @@ class VisitFormSubmitRequest {
     required this.formTemplateId,
     required this.payloadJson,
     this.clientEventId,
+    this.deviceRecordedAt,
+    this.backfillReason,
+    this.amendmentReason,
   });
 
   final String formTemplateId;
   final Map<String, dynamic> payloadJson;
   final String? clientEventId;
+  final DateTime? deviceRecordedAt;
+  final String? backfillReason;
+  final String? amendmentReason;
 
   Map<String, dynamic> toJson() => {
     'form_template_id': formTemplateId,
     'payload_json': payloadJson,
     if (clientEventId != null && clientEventId!.isNotEmpty)
       'client_event_id': clientEventId,
+    if (deviceRecordedAt != null)
+      'device_recorded_at': deviceRecordedAt!.toUtc().toIso8601String(),
+    if (backfillReason != null && backfillReason!.trim().isNotEmpty)
+      'backfill_reason': backfillReason!.trim(),
+    if (amendmentReason != null && amendmentReason!.trim().isNotEmpty)
+      'amendment_reason': amendmentReason!.trim(),
   };
 }
 

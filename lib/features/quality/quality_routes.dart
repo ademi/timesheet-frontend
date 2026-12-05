@@ -9,8 +9,10 @@ import '../compliance_ops/bindings/compliance_ops_binding.dart';
 import '../compliance_ops/views/staff_compliance_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/quality_bindings.dart';
+import 'views/audit_trail_view.dart';
 import 'views/quality_compliance_hub_view.dart';
 import 'views/quality_section_placeholder_view.dart';
+import 'views/retention_view.dart';
 
 abstract final class QualityPages {
   QualityPages._();
@@ -125,14 +127,8 @@ abstract final class QualityPages {
         ActorGuard(),
         PermissionGuard(anyOf: [AppPermissions.auditDomainView]),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Audit trail',
-          blurb:
-              'Append-only domain events with filters, JSON diffs, and CSV export.',
-        ),
-      ),
+      binding: AuditTrailBinding(),
+      page: () => staffShellPage(const AuditTrailView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -142,14 +138,8 @@ abstract final class QualityPages {
         ActorGuard(),
         PermissionGuard(anyOf: [AppPermissions.complianceRetentionRead]),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page: () => staffShellPage(
-        const QualitySectionPlaceholderView(
-          title: 'Retention & legal holds',
-          blurb:
-              '7-year retention policies, archived records, and legal holds.',
-        ),
-      ),
+      binding: RetentionBinding(),
+      page: () => staffShellPage(const RetentionView()),
       transition: Transition.fadeIn,
     ),
     GetPage(

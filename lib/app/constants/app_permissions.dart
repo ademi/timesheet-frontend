@@ -50,6 +50,9 @@ abstract final class AppPermissions {
 
   static const attendanceAdjust = 'attendance.adjust';
 
+  /// Amend notes / times on visits that are already paid or invoice-exported.
+  static const visitsAmendBilled = 'visits.amend_billed';
+
   static const notificationsReceive = 'notifications.receive';
   static const notificationsManage = 'notifications.manage';
 
@@ -99,6 +102,9 @@ abstract final class AppPermissions {
 
   /// 7-year retention policies / archived records (read).
   static const complianceRetentionRead = 'compliance.retention.read';
+
+  /// Place / release legal holds on retained records.
+  static const complianceRetentionManage = 'compliance.retention.manage';
 
   /// Training matrix, records, supervision, gap report.
   static const workforceTrainingRead = 'workforce.training.read';

@@ -272,6 +272,8 @@ abstract final class ApiPaths {
       '${client(clientId)}/support-plans';
   static String clientSupportPlan(String clientId, String planId) =>
       '${clientSupportPlans(clientId)}/$planId';
+  static String clientSupportPlanRevisions(String clientId, String planId) =>
+      '${clientSupportPlan(clientId, planId)}/revisions';
   static String clientBudgetSummary(String clientId) =>
       '${client(clientId)}/budget-summary';
   static String clientFormDefaults(String clientId) =>
@@ -347,6 +349,10 @@ abstract final class ApiPaths {
       '${visitTask(id, taskId)}/support-item';
   static String visitFormSubmissions(String id) =>
       '${visit(id)}/form-submissions';
+  static String visitFormSubmissionRevisions(
+    String visitId,
+    String templateId,
+  ) => '${visitFormSubmissions(visitId)}/$templateId/revisions';
   static String visitShiftBrief(String id) => '${visit(id)}/shift-brief';
   static String visitTripKms(String id) => '${visit(id)}/trip-kms';
 

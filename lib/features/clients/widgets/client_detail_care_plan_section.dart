@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/themes/app_colors.dart';
+import '../../quality/widgets/revision_history_sheet.dart';
 import '../controllers/support_plan_controller.dart';
 import 'support_plan_wizard_shell.dart';
 
@@ -19,6 +20,7 @@ class ClientDetailCarePlanSection extends StatelessWidget {
           child: Center(child: CircularProgressIndicator()),
         );
       }
+      final planId = controller.planId.value;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -40,6 +42,23 @@ class ClientDetailCarePlanSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+          ],
+          if (planId != null &&
+              planId.isNotEmpty &&
+              controller.clientId.isNotEmpty) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => showSupportPlanRevisionHistory(
+                  context: context,
+                  clientId: controller.clientId,
+                  planId: planId,
+                ),
+                icon: const Icon(Icons.history, size: 18),
+                label: const Text('Revision history'),
+              ),
+            ),
+            const SizedBox(height: 8),
           ],
           SupportPlanWizardShell(controller: controller),
         ],

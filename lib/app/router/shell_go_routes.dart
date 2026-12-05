@@ -25,8 +25,10 @@ import '../../features/payroll/views/staff_list_view.dart';
 import '../../features/payroll/views/staff_payments_view.dart';
 import '../../features/payroll/views/staff_tenant_settings_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
+import '../../features/quality/views/audit_trail_view.dart';
 import '../../features/quality/views/quality_compliance_hub_view.dart';
 import '../../features/quality/views/quality_section_placeholder_view.dart';
+import '../../features/quality/views/retention_view.dart';
 import '../../features/shell/contractor_shell.dart';
 import '../../features/shell/staff_shell.dart';
 import '../../features/sil/bindings/sil_bindings.dart';
@@ -160,22 +162,14 @@ List<RouteBase> buildShellGoRoutes() => [
       _staffTab(
         path: AppRoutes.staffComplianceAuditTrail,
         anyOf: const [AppPermissions.auditDomainView],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Audit trail',
-          blurb:
-              'Append-only domain events with filters, JSON diffs, and CSV export.',
-        ),
+        onEnter: () => AuditTrailBinding().dependencies(),
+        child: const AuditTrailView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceRetention,
         anyOf: const [AppPermissions.complianceRetentionRead],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Retention & legal holds',
-          blurb:
-              '7-year retention policies, archived records, and legal holds.',
-        ),
+        onEnter: () => RetentionBinding().dependencies(),
+        child: const RetentionView(),
       ),
       _staffTab(
         path: AppRoutes.staffCompliancePolicies,

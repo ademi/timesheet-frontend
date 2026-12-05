@@ -14,6 +14,7 @@ import '../../../shared/widgets/subject_tab_bar.dart';
 import '../../../shared/widgets/visit_day_agenda.dart';
 import '../../clients/widgets/client_detail_visits_section.dart';
 import '../../payroll/widgets/engagement_rate_bands_section.dart';
+import '../../quality/widgets/eligibility_as_of_panel.dart';
 import '../controllers/workforce_controller.dart';
 import '../data/models/engagement_models.dart';
 
@@ -423,6 +424,7 @@ class WorkforceDetailView extends GetView<WorkforceController> {
             ),
           ),
         ],
+        EligibilityAsOfPanel(contractorId: current.contractorId),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../quality/data/models/eligibility_as_of_models.dart';
 import '../models/credential_models.dart';
 
 class CredentialsRemoteDataSource {
@@ -183,6 +184,33 @@ class CredentialsRemoteDataSource {
         );
       }
       return CredentialReviewOut.fromJson(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<EligibilityAsOfOut> eligibilityAsOf({
+    required String contractorId,
+    required DateTime date,
+  }) async {
+    try {
+      final local = date.toLocal();
+      final y = local.year.toString().padLeft(4, '0');
+      final m = local.month.toString().padLeft(2, '0');
+      final d = local.day.toString().padLeft(2, '0');
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.tenantContractorEligibilityAsOf(contractorId),
+        queryParameters: {'date': '$y-$m-$d'},
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'unknown',
+          message: 'Empty eligibility-as-of response',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return EligibilityAsOfOut.fromJson(Map<String, dynamic>.from(data));
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }

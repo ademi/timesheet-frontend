@@ -115,6 +115,15 @@ class VisitsRepository {
     required VisitFormSubmitRequest body,
   }) => _remote.submitForm(visitId: visitId, body: body);
 
+  Future<Map<String, dynamic>> getFormSubmissionRevisions({
+    required String visitId,
+    required String templateId,
+  }) =>
+      _remote.getFormSubmissionRevisions(
+        visitId: visitId,
+        templateId: templateId,
+      );
+
   Future<List<JobFormCatalogItem>> listJobFormCatalog(String jobId) =>
       _remote.listJobFormCatalog(jobId);
 

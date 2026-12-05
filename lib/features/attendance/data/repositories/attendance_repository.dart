@@ -1,11 +1,34 @@
 import '../attendance_review_models.dart';
 import '../datasources/attendance_remote_datasource.dart';
+import '../models/time_adjustment_models.dart';
 
 class AttendanceRepository {
   AttendanceRepository({required AttendanceRemoteDataSource remote})
     : _remote = remote;
 
   final AttendanceRemoteDataSource _remote;
+
+  Future<TimeAdjustmentPage> listAdjustments({
+    String? visitId,
+    String? clientId,
+    String? contractorId,
+    DateTime? from,
+    DateTime? to,
+    int limit = 50,
+    int offset = 0,
+  }) =>
+      _remote.listAdjustments(
+        visitId: visitId,
+        clientId: clientId,
+        contractorId: contractorId,
+        from: from,
+        to: to,
+        limit: limit,
+        offset: offset,
+      );
+
+  Future<Map<String, dynamic>> adminEditEntry(AdminEditEntryRequest body) =>
+      _remote.adminEditEntry(body);
 
   Future<List<AttendanceExceptionOut>> listExceptions({String? status}) =>
       _remote.listExceptions(status: status);

@@ -255,6 +255,20 @@ class VisitsRemoteDataSource {
     }
   }
 
+  Future<Map<String, dynamic>> getFormSubmissionRevisions({
+    required String visitId,
+    required String templateId,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.visitFormSubmissionRevisions(visitId, templateId),
+      );
+      return Map<String, dynamic>.from(response.data ?? const {});
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   /// Active form templates attached to the job (staff `jobs.read`).
   Future<List<JobFormCatalogItem>> listJobFormCatalog(String jobId) async {
     try {

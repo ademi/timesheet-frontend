@@ -14,6 +14,9 @@ import '../../../shared/widgets/ndis_support_item_picker.dart';
 import '../controllers/staff_visits_controller.dart';
 import '../data/models/visit_models.dart';
 import '../../attendance/widgets/visit_attendance_review_banner.dart';
+import '../../quality/widgets/revision_history_sheet.dart';
+import '../../quality/widgets/visit_credential_validity_chip.dart';
+import '../../quality/widgets/visit_time_adjustment_history.dart';
 import 'staff_record_visit_dialog.dart';
 
 String _fmt(DateTime dt) => formatVisitDateTime(dt);
@@ -107,6 +110,68 @@ class _StaffVisitDetailViewState extends State<StaffVisitDetailView> {
                         ),
                         if (v.contractorName?.isNotEmpty == true)
                           Text('Support worker: ${v.contractorName}'),
+                        if (v.credentialValidityOnDate != null) ...[
+                          const SizedBox(height: 8),
+                          VisitCredentialValidityChip(
+                            validity: v.credentialValidityOnDate!,
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        VisitTimeAdjustmentHistory(
+                          visit: v,
+                          onAmended: controller.refreshSelected,
+                        ),
+                        if (v.formSubmissions.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Progress notes',
+                            style: Get.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          if (v.isBilledOrExported)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                'Notes are locked after billing. Use revision history to inspect prior versions.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          for (final sub in v.formSubmissions)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  'Form ${sub.formTemplateId}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  [
+                                    if (sub.authorName?.isNotEmpty == true)
+                                      sub.authorName!,
+                                    if (sub.isBackfilled) 'Backfilled',
+                                    if (sub.isLateEntry) 'Late entry',
+                                    if (sub.updatedAt != null)
+                                      formatVisitDateTime(sub.updatedAt!),
+                                  ].join(' · '),
+                                ),
+                                trailing: TextButton(
+                                  onPressed: () =>
+                                      showFormSubmissionRevisionHistory(
+                                    context: context,
+                                    visitId: v.id,
+                                    templateId: sub.formTemplateId,
+                                  ),
+                                  child: const Text('History'),
+                                ),
+                              ),
+                            ),
+                        ],
                         Obx(() {
                           final ndis = controller.participantNdisNumber.value;
                           if (ndis == null &&

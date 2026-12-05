@@ -462,6 +462,20 @@ class ClientsRemoteDataSource {
     }
   }
 
+  Future<Map<String, dynamic>> getSupportPlanRevisions(
+    String clientId,
+    String planId,
+  ) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.clientSupportPlanRevisions(clientId, planId),
+      );
+      return Map<String, dynamic>.from(response.data ?? const {});
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   Future<SupportPlanDto> getSupportPlan(String clientId, String planId) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(

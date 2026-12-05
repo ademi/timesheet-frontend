@@ -332,6 +332,13 @@ class AppFailure implements Exception {
       'group_allocation_invalid',
       'provider_abn_required',
       'attendance_locked_exported',
+      'visit_locked_after_billing',
+      'amendment_reason_required',
+      'legal_hold_already_active',
+      'legal_hold_already_released',
+      'legal_hold_scope_not_found',
+      'engagement_not_found',
+      'device_recorded_at_in_future',
       'membership_locked_exported',
       'destination_profile_not_found',
       'invalid_rejection_reason',
@@ -413,6 +420,13 @@ class AppFailure implements Exception {
       case 'invalid_shift_status':
       case 'shift_not_published':
       case 'attendance_locked_exported':
+      case 'visit_locked_after_billing':
+      case 'amendment_reason_required':
+      case 'legal_hold_already_active':
+      case 'legal_hold_already_released':
+      case 'legal_hold_scope_not_found':
+      case 'engagement_not_found':
+      case 'device_recorded_at_in_future':
       case 'membership_locked_exported':
       case 'contractor_on_leave':
       case 'shift_not_found':
@@ -654,6 +668,21 @@ class AppFailure implements Exception {
         return 'Add the provider ABN in Settings before exporting plan-managed claims.';
       case 'attendance_locked_exported':
         return 'Attendance is locked after invoice export. Void the export first.';
+      case 'visit_locked_after_billing':
+        return 'This visit has been billed and can no longer be edited. '
+            'Users with amendment permission can amend with a required reason.';
+      case 'amendment_reason_required':
+        return 'An amendment reason is required when changing a billed visit.';
+      case 'legal_hold_already_active':
+        return 'A legal hold is already active for this record.';
+      case 'legal_hold_already_released':
+        return 'This legal hold was already released.';
+      case 'legal_hold_scope_not_found':
+        return 'That client, engagement, or worker was not found in this tenant.';
+      case 'engagement_not_found':
+        return 'No engagement found for this worker with your organisation.';
+      case 'device_recorded_at_in_future':
+        return 'Device recorded time cannot be in the future.';
       case 'membership_locked_exported':
         return 'Group membership is locked after invoice export. '
             'Void the export, then change participants and rebill.';

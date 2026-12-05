@@ -130,6 +130,12 @@ class ClientsRepository {
   ) => _remote.createSupportPlan(clientId, body);
   Future<SupportPlanDto> getSupportPlan(String clientId, String planId) =>
       _remote.getSupportPlan(clientId, planId);
+
+  Future<Map<String, dynamic>> getSupportPlanRevisions(
+    String clientId,
+    String planId,
+  ) =>
+      _remote.getSupportPlanRevisions(clientId, planId);
   Future<SupportPlanDto> patchSupportPlan(
     String clientId,
     String planId,

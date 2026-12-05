@@ -1,4 +1,5 @@
 import '../../../../shared/utils/name_sort.dart';
+import '../../../quality/data/models/eligibility_as_of_models.dart';
 import '../datasources/credentials_remote_datasource.dart';
 import '../models/credential_models.dart';
 
@@ -65,4 +66,10 @@ class CredentialsRepository {
 
   Future<EmployerExpiryDigestOut> getEmployerExpiryDigest() =>
       _remote.getEmployerExpiryDigest();
+
+  Future<EligibilityAsOfOut> eligibilityAsOf({
+    required String contractorId,
+    required DateTime date,
+  }) =>
+      _remote.eligibilityAsOf(contractorId: contractorId, date: date);
 }
