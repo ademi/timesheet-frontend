@@ -4,11 +4,15 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../models/audit_cycle_models.dart';
 import '../models/audit_pack_models.dart';
+import '../models/commission_notification_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
 import '../models/emergency_plan_models.dart';
+import '../models/key_personnel_models.dart';
 import '../models/ndis_incident_models.dart';
+import '../models/policy_models.dart';
 import '../models/quality_config_models.dart';
 import '../models/restrictive_practice_models.dart';
 import '../models/retention_models.dart';
@@ -17,10 +21,14 @@ import '../models/training_models.dart';
 
 /// Remote for `/v1/quality/*`, domain audit trail, and retention APIs.
 class QualityRemoteDataSource {
-  QualityRemoteDataSource({required Dio authenticatedDio})
-    : _dio = authenticatedDio;
+  /// [plainDio] is used for unauthenticated public calls (external auditor
+  /// share). When omitted, public calls fall back to [authenticatedDio].
+  QualityRemoteDataSource({required Dio authenticatedDio, Dio? plainDio})
+    : _dio = authenticatedDio,
+      _plainDio = plainDio;
 
   final Dio _dio;
+  final Dio? _plainDio;
 
   static String newIdempotencyKey(String hint) {
     final safe = hint.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
@@ -1519,6 +1527,400 @@ class QualityRemoteDataSource {
       throw AppFailure.fromDio(e);
     }
   }
+
+  // --- FE-5 shared helpers --------------------------------------------------
+
+  Future<Uint8List> _getBytes(
+    String path, {
+    Map<String, dynamic>? query,
+    required String emptyMessage,
+    Dio? client,
+    Map<String, dynamic>? headers,
+  }) async {
+    try {
+      final res = await (client ?? _dio).get<List<int>>(
+        path,
+        queryParameters: query,
+        options: Options(responseType: ResponseType.bytes, headers: headers),
+      );
+      final data = res.data;
+      if (data == null) {
+        throw AppFailure(
+          code: 'unknown',
+          message: emptyMessage,
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return Uint8List.fromList(data);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> _sendMap(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, dynamic>? query,
+    Map<String, dynamic>? headers,
+    Dio? client,
+  }) async {
+    try {
+      final res = await (client ?? _dio).request<dynamic>(
+        path,
+        data: body,
+        queryParameters: query,
+        options: Options(method: method, headers: headers),
+      );
+      final raw = res.data;
+      return raw is Map ? Map<String, dynamic>.from(raw) : const {};
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<List<T>> _getList<T>(
+    String path,
+    T Function(Map<String, dynamic>) fromJson, {
+    Map<String, dynamic>? query,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(path, queryParameters: query);
+      return _mapList(res.data, fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  // --- Audit cycles / participants / sample size (FE-5.1) -------------------
+
+  Future<List<AuditCycleOut>> listAuditCycles({
+    String? auditType,
+    String? status,
+    int limit = 100,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.qualityAuditCycles,
+    AuditCycleOut.fromJson,
+    query: {
+      if (auditType != null && auditType.isNotEmpty) 'audit_type': auditType,
+      if (status != null && status.isNotEmpty) 'status': status,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  Future<AuditCycleOut> getAuditCycle(String id) async =>
+      AuditCycleOut.fromJson(
+        await _sendMap('GET', ApiPaths.qualityAuditCycle(id)),
+      );
+
+  Future<AuditCycleOut> createAuditCycle(Map<String, dynamic> body) async =>
+      AuditCycleOut.fromJson(
+        await _sendMap(
+          'POST',
+          ApiPaths.qualityAuditCycles,
+          body: body,
+          headers: {'Idempotency-Key': newIdempotencyKey('audit-cycle')},
+        ),
+      );
+
+  Future<AuditCycleOut> patchAuditCycle(
+    String id,
+    Map<String, dynamic> body,
+  ) async => AuditCycleOut.fromJson(
+    await _sendMap('PATCH', ApiPaths.qualityAuditCycle(id), body: body),
+  );
+
+  Future<SampleSizeOut> getAuditCycleSampleSize(
+    String id, {
+    required int population,
+  }) async => SampleSizeOut.fromJson(
+    await _sendMap(
+      'GET',
+      ApiPaths.qualityAuditCycleSampleSize(id),
+      query: {'population': population},
+    ),
+  );
+
+  Future<List<AuditCycleParticipantOut>> listAuditCycleParticipants(
+    String id, {
+    int limit = 500,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.qualityAuditCycleParticipants(id),
+    AuditCycleParticipantOut.fromJson,
+    query: {'limit': limit, 'offset': offset},
+  );
+
+  Future<AuditCycleParticipantOut> createAuditCycleParticipant(
+    String id,
+    Map<String, dynamic> body,
+  ) async => AuditCycleParticipantOut.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.qualityAuditCycleParticipants(id),
+      body: body,
+    ),
+  );
+
+  Future<AuditCycleParticipantOut> patchAuditCycleParticipant(
+    String id,
+    String participantId,
+    Map<String, dynamic> body,
+  ) async => AuditCycleParticipantOut.fromJson(
+    await _sendMap(
+      'PATCH',
+      ApiPaths.qualityAuditCycleParticipant(id, participantId),
+      body: body,
+    ),
+  );
+
+  // --- CAPs (FE-5.2) --------------------------------------------------------
+
+  Future<List<CapOut>> listCaps(
+    String cycleId, {
+    String? status,
+    int limit = 200,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.qualityAuditCycleCaps(cycleId),
+    CapOut.fromJson,
+    query: {
+      if (status != null && status.isNotEmpty) 'status': status,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  Future<CapOut> getCap(String cycleId, String capId) async => CapOut.fromJson(
+    await _sendMap('GET', ApiPaths.qualityAuditCycleCap(cycleId, capId)),
+  );
+
+  Future<CapOut> createCap(String cycleId, Map<String, dynamic> body) async =>
+      CapOut.fromJson(
+        await _sendMap(
+          'POST',
+          ApiPaths.qualityAuditCycleCaps(cycleId),
+          body: body,
+          headers: {'Idempotency-Key': newIdempotencyKey('cap')},
+        ),
+      );
+
+  Future<CapOut> patchCap(
+    String cycleId,
+    String capId,
+    Map<String, dynamic> body,
+  ) async => CapOut.fromJson(
+    await _sendMap(
+      'PATCH',
+      ApiPaths.qualityAuditCycleCap(cycleId, capId),
+      body: body,
+    ),
+  );
+
+  Future<Uint8List> exportCaps(String cycleId, {String format = 'csv'}) =>
+      _getBytes(
+        ApiPaths.qualityAuditCycleCapsExport(cycleId),
+        query: {'format': format},
+        emptyMessage: 'Empty CAP export',
+      );
+
+  // --- Auditor share links (FE-5.3) -----------------------------------------
+
+  Future<List<AuditorShareLinkOut>> listShareLinks(String cycleId) => _getList(
+    ApiPaths.qualityAuditCycleShareLinks(cycleId),
+    AuditorShareLinkOut.fromJson,
+  );
+
+  Future<AuditorShareCreateResult> createShareLink(
+    String cycleId,
+    Map<String, dynamic> body,
+  ) async => AuditorShareCreateResult.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.qualityAuditCycleShareLinks(cycleId),
+      body: body,
+      headers: {'Idempotency-Key': newIdempotencyKey('share-link')},
+    ),
+  );
+
+  Future<AuditorShareLinkOut> revokeShareLink(
+    String cycleId,
+    String linkId,
+  ) async => AuditorShareLinkOut.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.qualityAuditCycleShareLinkRevoke(cycleId, linkId),
+    ),
+  );
+
+  Dio get _publicDio => _plainDio ?? _dio;
+
+  /// Public (no JWT) — `GET /v1/public/auditor-share/{token}?format=json`.
+  Future<PublicAuditorShareOut> getPublicAuditorShare(
+    String token, {
+    required String passcode,
+  }) async => PublicAuditorShareOut.fromJson(
+    await _sendMap(
+      'GET',
+      ApiPaths.publicAuditorShare(token),
+      query: {'format': 'json'},
+      headers: {'X-Auditor-Passcode': passcode},
+      client: _publicDio,
+    ),
+  );
+
+  /// Public (no JWT) — `GET /v1/public/auditor-share/{token}?format=zip`.
+  Future<Uint8List> downloadPublicAuditorShareZip(
+    String token, {
+    required String passcode,
+  }) => _getBytes(
+    ApiPaths.publicAuditorShare(token),
+    query: {'format': 'zip'},
+    headers: {'X-Auditor-Passcode': passcode},
+    client: _publicDio,
+    emptyMessage: 'Empty auditor share download',
+  );
+
+  // --- Policies (FE-5.4a) ---------------------------------------------------
+
+  Future<List<PolicyOut>> listPolicies({
+    String? status,
+    String? category,
+    int limit = 100,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.qualityPolicies,
+    PolicyOut.fromJson,
+    query: {
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (category != null && category.isNotEmpty) 'category': category,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  Future<PolicyOut> getPolicy(String id) async =>
+      PolicyOut.fromJson(await _sendMap('GET', ApiPaths.qualityPolicy(id)));
+
+  Future<PolicyOut> createPolicy(Map<String, dynamic> body) async =>
+      PolicyOut.fromJson(
+        await _sendMap(
+          'POST',
+          ApiPaths.qualityPolicies,
+          body: body,
+          headers: {'Idempotency-Key': newIdempotencyKey('policy')},
+        ),
+      );
+
+  Future<PolicyOut> patchPolicy(String id, Map<String, dynamic> body) async =>
+      PolicyOut.fromJson(
+        await _sendMap('PATCH', ApiPaths.qualityPolicy(id), body: body),
+      );
+
+  Future<List<PolicyAckOut>> listPolicyAcks(String id) =>
+      _getList(ApiPaths.qualityPolicyAck(id), PolicyAckOut.fromJson);
+
+  Future<PolicyAckOut> createPolicyAck(
+    String id,
+    Map<String, dynamic> body,
+  ) async => PolicyAckOut.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.qualityPolicyAck(id),
+      body: body,
+      headers: {'Idempotency-Key': newIdempotencyKey('policy-ack')},
+    ),
+  );
+
+  /// Worker self-acknowledgement.
+  Future<PolicyAckOut> createContractorPolicyAck(
+    String id,
+    Map<String, dynamic> body,
+  ) async => PolicyAckOut.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.contractorMePolicyAck(id),
+      body: body,
+      headers: {'Idempotency-Key': newIdempotencyKey('worker-policy-ack')},
+    ),
+  );
+
+  // --- Commission notifications (FE-5.4b) -----------------------------------
+
+  Future<List<CommissionNotificationOut>> listCommissionNotifications({
+    String? notificationType,
+    int limit = 100,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.qualityCommissionNotifications,
+    CommissionNotificationOut.fromJson,
+    query: {
+      if (notificationType != null && notificationType.isNotEmpty)
+        'notification_type': notificationType,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  Future<CommissionNotificationOut> getCommissionNotification(
+    String id,
+  ) async => CommissionNotificationOut.fromJson(
+    await _sendMap('GET', ApiPaths.qualityCommissionNotification(id)),
+  );
+
+  Future<CommissionNotificationOut> createCommissionNotification(
+    Map<String, dynamic> body,
+  ) async => CommissionNotificationOut.fromJson(
+    await _sendMap(
+      'POST',
+      ApiPaths.qualityCommissionNotifications,
+      body: body,
+      headers: {'Idempotency-Key': newIdempotencyKey('commission-notif')},
+    ),
+  );
+
+  Future<CommissionNotificationOut> patchCommissionNotification(
+    String id,
+    Map<String, dynamic> body,
+  ) async => CommissionNotificationOut.fromJson(
+    await _sendMap(
+      'PATCH',
+      ApiPaths.qualityCommissionNotification(id),
+      body: body,
+    ),
+  );
+
+  Future<Uint8List> exportCommissionNotifications({String format = 'csv'}) =>
+      _getBytes(
+        ApiPaths.qualityCommissionNotificationsExport,
+        query: {'format': format},
+        emptyMessage: 'Empty Commission notifications export',
+      );
+
+  // --- Key personnel (FE-5.4c) ----------------------------------------------
+
+  Future<List<KeyPersonnelOut>> listKeyPersonnel({
+    int limit = 200,
+    int offset = 0,
+  }) => _getList(
+    ApiPaths.tenantKeyPersonnel,
+    KeyPersonnelOut.fromJson,
+    query: {'limit': limit, 'offset': offset},
+  );
+
+  Future<KeyPersonnelOut> createKeyPersonnel(Map<String, dynamic> body) async =>
+      KeyPersonnelOut.fromJson(
+        await _sendMap('POST', ApiPaths.tenantKeyPersonnel, body: body),
+      );
+
+  Future<KeyPersonnelOut> patchKeyPersonnel(
+    String id,
+    Map<String, dynamic> body,
+  ) async => KeyPersonnelOut.fromJson(
+    await _sendMap('PATCH', ApiPaths.tenantKeyPersonnelItem(id), body: body),
+  );
 
   static List<T> _mapList<T>(
     dynamic raw,

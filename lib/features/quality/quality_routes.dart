@@ -9,14 +9,19 @@ import '../compliance_ops/bindings/compliance_ops_binding.dart';
 import '../compliance_ops/views/staff_compliance_view.dart';
 import '../shell/staff_shell.dart';
 import 'bindings/quality_bindings.dart';
+import 'controllers/key_personnel_controller.dart';
 import 'views/audit_config_view.dart';
+import 'views/audit_cycles_view.dart';
 import 'views/audit_trail_view.dart';
+import 'views/auditor_share_view.dart';
+import 'views/commission_notifications_view.dart';
 import 'views/complaints_view.dart';
+import 'views/key_personnel_view.dart';
+import 'views/policies_view.dart';
 import 'views/emergency_plans_view.dart';
 import 'views/evidence_packs_view.dart';
 import 'views/ndis_incidents_view.dart';
 import 'views/quality_compliance_hub_view.dart';
-import 'views/quality_section_placeholder_view.dart';
 import 'views/restrictive_practices_view.dart';
 import 'views/retention_view.dart';
 import 'views/risk_ci_view.dart';
@@ -145,14 +150,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page:
-          () => staffShellPage(
-            const QualitySectionPlaceholderView(
-              title: 'Policies',
-              blurb: 'Versioned policy library and worker acknowledgements.',
-            ),
-          ),
+      binding: PoliciesBinding(),
+      page: () => staffShellPage(const PoliciesView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -232,15 +231,8 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page:
-          () => staffShellPage(
-            const QualitySectionPlaceholderView(
-              title: 'Audit cycles',
-              blurb:
-                  'Verification/certification cycles, participant opt-outs, and CAPs.',
-            ),
-          ),
+      binding: AuditCyclesBinding(),
+      page: () => staffShellPage(const AuditCyclesView()),
       transition: Transition.fadeIn,
     ),
     GetPage(
@@ -255,14 +247,46 @@ abstract final class QualityPages {
           ],
         ),
       ],
-      binding: QualitySectionPlaceholderBinding(),
-      page:
-          () => staffShellPage(
-            const QualitySectionPlaceholderView(
-              title: 'Commission notifications',
-              blurb: 'Central log of lodgements to the NDIS Commission.',
-            ),
-          ),
+      binding: CommissionNotificationsBinding(),
+      page: () => staffShellPage(const CommissionNotificationsView()),
+      transition: Transition.fadeIn,
+    ),
+    // FE-5.2 deep link: audit cycle opened and scrolled to its CAP tracker.
+    GetPage(
+      name: AppRoutes.staffComplianceAuditCycleCaps,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(
+          anyOf: [
+            AppPermissions.qualityRiskRead,
+            AppPermissions.qualityRiskManage,
+            AppPermissions.qualityAuditPacksExport,
+            AppPermissions.auditDomainView,
+          ],
+        ),
+      ],
+      binding: AuditCyclesBinding(),
+      page: () => staffShellPage(const AuditCyclesView()),
+      transition: Transition.fadeIn,
+    ),
+    // FE-5.4c — Settings → Key personnel.
+    GetPage(
+      name: AppRoutes.staffKeyPersonnel,
+      middlewares: [
+        AuthGuard(),
+        ActorGuard(),
+        PermissionGuard(anyOf: KeyPersonnelController.readAnyOf),
+      ],
+      binding: KeyPersonnelBinding(),
+      page: () => const KeyPersonnelView(),
+      transition: Transition.rightToLeft,
+    ),
+    // FE-5.3 — public external auditor viewer (no login; passcode gated).
+    GetPage(
+      name: AppRoutes.publicAuditorShare,
+      binding: AuditorShareBinding(),
+      page: () => const AuditorShareView(),
       transition: Transition.fadeIn,
     ),
   ];

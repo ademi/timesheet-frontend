@@ -29,6 +29,7 @@ import '../../pilot_onboarding/data/models/pilot_onboarding_models.dart';
 import '../../pilot_onboarding/data/repositories/pilot_onboarding_repository.dart';
 import '../../quality/data/models/audit_countdown_models.dart';
 import '../../quality/widgets/worker_emergency_plan_banner.dart';
+import '../../quality/widgets/worker_policy_ack_banner.dart';
 import '../controllers/notifications_feed_controller.dart';
 import '../data/models/compliance_ops_models.dart';
 import '../data/models/contractor_home_stats.dart';
@@ -1021,6 +1022,7 @@ class HomeAlertsView extends GetView<HomeAlertsController> {
                     ],
                     if (controller.isContractor)
                       const WorkerEmergencyPlanBanner(),
+                    if (controller.isContractor) const WorkerPolicyAckBanner(),
                     if (controller.showDashboard) ...[
                       Text('Overview', style: Get.textTheme.titleMedium),
                       const SizedBox(height: 8),

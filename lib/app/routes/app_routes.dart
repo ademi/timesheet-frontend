@@ -117,6 +117,13 @@ abstract class AppRoutes {
   static const staffComplianceCommissionNotifications =
       '/staff/compliance/commission-notifications';
 
+  /// Deep link: open an audit cycle scrolled to its CAP tracker (FE-5.2).
+  static const staffComplianceAuditCycleCaps =
+      '/staff/compliance/audit-cycles/:id/caps';
+
+  static String staffComplianceAuditCycleCapsFor(String cycleId) =>
+      '/staff/compliance/audit-cycles/$cycleId/caps';
+
   static const staffSettings = '/staff/settings';
 
   /// Settings → Integrations → Xero (staff path).
@@ -124,6 +131,9 @@ abstract class AppRoutes {
 
   /// Settings → Audit constants & Practice Standards (FE-4.1).
   static const staffAuditConfig = '/staff/settings/audit-config';
+
+  /// Settings → Key personnel suitability register (FE-5.4c).
+  static const staffKeyPersonnel = '/staff/settings/key-personnel';
 
   /// OAuth browser return path (matches BE default `…/settings/integrations/xero`).
   static const xeroSettingsOAuthReturn = '/settings/integrations/xero';
@@ -165,6 +175,11 @@ abstract class AppRoutes {
 
   /// Alias for backend email links (`public_app_base_url/invite/{token}`).
   static const publicClientInviteLegacy = '/invite/:token';
+
+  /// External auditor share viewer — public, passcode-gated (FE-5.3).
+  static const publicAuditorShare = '/auditor/:token';
+
+  static String publicAuditorSharePath(String token) => '/auditor/$token';
 }
 
 /// Staff shell route names.

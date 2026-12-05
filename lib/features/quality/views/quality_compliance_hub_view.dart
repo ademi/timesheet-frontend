@@ -166,10 +166,44 @@ class QualityComplianceHubView extends StatelessWidget {
         anyOf: [AppPermissions.complianceRetentionRead],
       ),
       _HubSection(
+        title: 'Audit cycles',
+        subtitle:
+            'Cycles, participant opt-outs, sample size, CAPs, auditor links.',
+        icon: Icons.event_available_outlined,
+        route: AppRoutes.staffComplianceAuditCycles,
+        anyOf: [
+          AppPermissions.qualityRiskRead,
+          AppPermissions.qualityRiskManage,
+          AppPermissions.qualityAuditPacksExport,
+          AppPermissions.auditDomainView,
+        ],
+      ),
+      _HubSection(
         title: 'Policies',
         subtitle: 'Policy library and acknowledgements.',
         icon: Icons.menu_book_outlined,
         route: AppRoutes.staffCompliancePolicies,
+        anyOf: [
+          AppPermissions.qualityPoliciesRead,
+          AppPermissions.qualityPoliciesManage,
+        ],
+      ),
+      _HubSection(
+        title: 'Emergency plans',
+        subtitle:
+            'Org, site and SIL-house plans with reviews and acknowledgements.',
+        icon: Icons.emergency_outlined,
+        route: AppRoutes.staffComplianceEmergencyPlans,
+        anyOf: [
+          AppPermissions.qualityPoliciesRead,
+          AppPermissions.qualityPoliciesManage,
+        ],
+      ),
+      _HubSection(
+        title: 'Commission notifications',
+        subtitle: 'Log of events notified to the NDIS Commission.',
+        icon: Icons.outgoing_mail,
+        route: AppRoutes.staffComplianceCommissionNotifications,
         anyOf: [
           AppPermissions.qualityPoliciesRead,
           AppPermissions.qualityPoliciesManage,

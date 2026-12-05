@@ -33,6 +33,13 @@ bool _canViewAuditConfig() {
   ]);
 }
 
+bool _canViewKeyPersonnel() {
+  if (!Get.isRegistered<SessionService>()) return false;
+  return Get.find<SessionService>().hasAny(
+    AppPermissions.keyPersonnelReadAnyOf,
+  );
+}
+
 class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
   const StaffTenantSettingsView({super.key});
 
@@ -172,6 +179,17 @@ class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
                         'Alert timings, practice standards and evidence mappings',
                       ),
                       onTap: () => AppNavigator.push(AppRoutes.staffAuditConfig),
+                    ),
+                  if (_canViewKeyPersonnel())
+                    ListTile(
+                      key: const Key('settings-key-personnel-tile'),
+                      leading: const Icon(Icons.badge_outlined),
+                      title: const Text('Key personnel'),
+                      subtitle: const Text(
+                        'Suitability and conflict-declaration register',
+                      ),
+                      onTap: () =>
+                          AppNavigator.push(AppRoutes.staffKeyPersonnel),
                     ),
                   ListTile(
                     leading: const Icon(Icons.flag_outlined),

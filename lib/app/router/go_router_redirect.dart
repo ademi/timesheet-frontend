@@ -29,6 +29,10 @@ bool isGoRouterPublicLocation(String location) {
   if (path.startsWith('/invites/client/') || path.startsWith('/invite/')) {
     return true;
   }
+  // External auditor share viewer (passcode-gated, no login).
+  if (path.startsWith('/auditor/')) {
+    return true;
+  }
   return false;
 }
 

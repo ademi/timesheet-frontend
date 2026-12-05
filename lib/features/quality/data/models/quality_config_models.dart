@@ -99,6 +99,17 @@ class QualityConfigEffective {
   /// Shape not fixed by the API (bool or object) — kept raw for display only.
   final dynamic auditExternalShare;
 
+  /// `true` only when the tenant has external auditor share links enabled.
+  ///
+  /// Accepts a plain bool or an object with an `enabled` flag; anything else
+  /// (including `null`) is treated as disabled.
+  bool get auditExternalShareEnabled {
+    final v = auditExternalShare;
+    if (v is bool) return v;
+    if (v is Map) return _asBool(v['enabled']) ?? false;
+    return _asBool(v) ?? false;
+  }
+
   factory QualityConfigEffective.fromJson(Map<String, dynamic> json) {
     return QualityConfigEffective(
       p1IncidentHours: _asInt(json['p1_incident_hours']),

@@ -16,8 +16,14 @@ import '../../sil/data/repositories/sil_repository.dart';
 import '../../documents/data/datasources/documents_remote_datasource.dart';
 import '../../documents/data/document_pipeline.dart';
 import '../controllers/audit_config_controller.dart';
+import '../controllers/audit_cycles_controller.dart';
 import '../controllers/audit_trail_controller.dart';
+import '../controllers/auditor_share_controller.dart';
+import '../controllers/commission_notifications_controller.dart';
 import '../controllers/complaints_controller.dart';
+import '../controllers/key_personnel_controller.dart';
+import '../controllers/policies_controller.dart';
+import '../controllers/worker_policy_ack_controller.dart';
 import '../controllers/emergency_plans_controller.dart';
 import '../controllers/evidence_pack_controller.dart';
 import '../controllers/worker_emergency_ack_controller.dart';
@@ -62,6 +68,7 @@ class QualityHubBinding extends Bindings {
       Get.lazyPut<QualityRemoteDataSource>(
         () => QualityRemoteDataSource(
           authenticatedDio: Get.find<ApiClient>().dio,
+          plainDio: Get.find<ApiClient>().plainDio,
         ),
         fenix: true,
       );
@@ -355,6 +362,125 @@ class WorkerEmergencyAckBinding extends Bindings {
     if (Get.isRegistered<WorkerEmergencyAckController>()) {
       Get.delete<WorkerEmergencyAckController>(force: true);
     }
+  }
+}
+
+/// Compliance → Audit cycles, opt-outs, CAPs, share links (FE-5.1..FE-5.3).
+class AuditCyclesBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    EvidencePackBinding._ensureClientsForPicker();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => AuditCyclesController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        clientsRepository:
+            Get.isRegistered<ClientsRepository>()
+                ? Get.find<ClientsRepository>()
+                : null,
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
+        currentUserId: () => Get.find<TokenStorage>().jwtClaims?.sub,
+      ),
+    );
+  }
+}
+
+/// Public `/auditor/:token` viewer (FE-5.3) — no session required.
+class AuditorShareBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    // Token is read in onInit; recreate so a second link cannot reuse the
+    // prior token / passcode state under GoRouter.
+    putFresh(
+      () => AuditorShareController(repository: Get.find<QualityRepository>()),
+    );
+  }
+}
+
+/// Compliance → Policy library + acknowledgement matrix (FE-5.4a).
+class PoliciesBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    EngagementsBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => PoliciesController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+        documentPipeline:
+            Get.isRegistered<DocumentPipeline>()
+                ? Get.find<DocumentPipeline>()
+                : null,
+        engagementsRepository: Get.find<EngagementsRepository>(),
+      ),
+    );
+  }
+}
+
+/// Worker home pending policy-ack banner controller (FE-5.4a).
+///
+/// Called from `HomeAlertsBinding`; no-ops for staff and when the session is
+/// not ready so existing home flows are unaffected.
+class WorkerPolicyAckBinding extends Bindings {
+  @override
+  void dependencies() {
+    ensure();
+  }
+
+  static void ensure() {
+    if (!Get.isRegistered<SessionService>()) return;
+    if (!Get.find<SessionService>().isContractor) return;
+    QualityHubBinding.ensureShared();
+    putOrReenter(
+      () => WorkerPolicyAckController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+      onReenter: (c) => c.load(),
+    );
+  }
+
+  static void reset() {
+    if (Get.isRegistered<WorkerPolicyAckController>()) {
+      Get.delete<WorkerPolicyAckController>(force: true);
+    }
+  }
+}
+
+/// Compliance → Commission notifications log (FE-5.4b).
+class CommissionNotificationsBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => CommissionNotificationsController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+    );
+  }
+}
+
+/// Settings → Key personnel suitability register (FE-5.4c).
+class KeyPersonnelBinding extends Bindings {
+  @override
+  void dependencies() {
+    QualityHubBinding.ensureShared();
+    if (!Get.isRegistered<SessionService>()) return;
+    putFresh(
+      () => KeyPersonnelController(
+        repository: Get.find<QualityRepository>(),
+        session: Get.find<SessionService>(),
+      ),
+    );
   }
 }
 

@@ -25,13 +25,15 @@ import '../../features/payroll/views/staff_list_view.dart';
 import '../../features/payroll/views/staff_payments_view.dart';
 import '../../features/payroll/views/staff_tenant_settings_view.dart';
 import '../../features/quality/bindings/quality_bindings.dart';
+import '../../features/quality/views/audit_cycles_view.dart';
 import '../../features/quality/views/audit_trail_view.dart';
+import '../../features/quality/views/commission_notifications_view.dart';
 import '../../features/quality/views/complaints_view.dart';
+import '../../features/quality/views/policies_view.dart';
 import '../../features/quality/views/emergency_plans_view.dart';
 import '../../features/quality/views/evidence_packs_view.dart';
 import '../../features/quality/views/ndis_incidents_view.dart';
 import '../../features/quality/views/quality_compliance_hub_view.dart';
-import '../../features/quality/views/quality_section_placeholder_view.dart';
 import '../../features/quality/views/restrictive_practices_view.dart';
 import '../../features/quality/views/retention_view.dart';
 import '../../features/quality/views/risk_ci_view.dart';
@@ -164,11 +166,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityPoliciesRead,
           AppPermissions.qualityPoliciesManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Policies',
-          blurb: 'Versioned policy library and worker acknowledgements.',
-        ),
+        onEnter: () => PoliciesBinding().dependencies(),
+        child: const PoliciesView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceDataBreaches,
@@ -216,12 +215,19 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityAuditPacksExport,
           AppPermissions.auditDomainView,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Audit cycles',
-          blurb:
-              'Verification/certification cycles, participant opt-outs, and CAPs.',
-        ),
+        onEnter: () => AuditCyclesBinding().dependencies(),
+        child: const AuditCyclesView(),
+      ),
+      _staffTab(
+        path: AppRoutes.staffComplianceAuditCycleCaps,
+        anyOf: const [
+          AppPermissions.qualityRiskRead,
+          AppPermissions.qualityRiskManage,
+          AppPermissions.qualityAuditPacksExport,
+          AppPermissions.auditDomainView,
+        ],
+        onEnter: () => AuditCyclesBinding().dependencies(),
+        child: const AuditCyclesView(),
       ),
       _staffTab(
         path: AppRoutes.staffComplianceCommissionNotifications,
@@ -229,11 +235,8 @@ List<RouteBase> buildShellGoRoutes() => [
           AppPermissions.qualityPoliciesRead,
           AppPermissions.qualityPoliciesManage,
         ],
-        onEnter: () => QualitySectionPlaceholderBinding().dependencies(),
-        child: const QualitySectionPlaceholderView(
-          title: 'Commission notifications',
-          blurb: 'Central log of lodgements to the NDIS Commission.',
-        ),
+        onEnter: () => CommissionNotificationsBinding().dependencies(),
+        child: const CommissionNotificationsView(),
       ),
       _staffTab(
         path: AppRoutes.staffSettings,

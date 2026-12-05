@@ -1,11 +1,15 @@
 import 'dart:typed_data';
 
 import '../datasources/quality_remote_datasource.dart';
+import '../models/audit_cycle_models.dart';
 import '../models/audit_pack_models.dart';
+import '../models/commission_notification_models.dart';
 import '../models/complaint_models.dart';
 import '../models/domain_audit_event_models.dart';
 import '../models/emergency_plan_models.dart';
+import '../models/key_personnel_models.dart';
 import '../models/ndis_incident_models.dart';
+import '../models/policy_models.dart';
 import '../models/quality_config_models.dart';
 import '../models/restrictive_practice_models.dart';
 import '../models/retention_models.dart';
@@ -540,4 +544,204 @@ class QualityRepository {
     month: month,
     format: format,
   );
+
+  // --- Audit cycles / participants / sample size (FE-5.1) -------------------
+
+  Future<List<AuditCycleOut>> listAuditCycles({
+    String? auditType,
+    String? status,
+    int limit = 100,
+    int offset = 0,
+  }) => _remote.listAuditCycles(
+    auditType: auditType,
+    status: status,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<AuditCycleOut> getAuditCycle(String id) => _remote.getAuditCycle(id);
+
+  Future<AuditCycleOut> createAuditCycle(Map<String, dynamic> body) =>
+      _remote.createAuditCycle(body);
+
+  Future<AuditCycleOut> patchAuditCycle(String id, Map<String, dynamic> body) =>
+      _remote.patchAuditCycle(id, body);
+
+  Future<SampleSizeOut> getAuditCycleSampleSize(
+    String id, {
+    required int population,
+  }) => _remote.getAuditCycleSampleSize(id, population: population);
+
+  Future<List<AuditCycleParticipantOut>> listAuditCycleParticipants(
+    String id, {
+    int limit = 500,
+    int offset = 0,
+  }) => _remote.listAuditCycleParticipants(id, limit: limit, offset: offset);
+
+  Future<AuditCycleParticipantOut> createAuditCycleParticipant(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.createAuditCycleParticipant(id, body);
+
+  Future<AuditCycleParticipantOut> patchAuditCycleParticipant(
+    String id,
+    String participantId,
+    Map<String, dynamic> body,
+  ) => _remote.patchAuditCycleParticipant(id, participantId, body);
+
+  // --- CAPs (FE-5.2) --------------------------------------------------------
+
+  Future<List<CapOut>> listCaps(
+    String cycleId, {
+    String? status,
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listCaps(cycleId, status: status, limit: limit, offset: offset);
+
+  Future<CapOut> getCap(String cycleId, String capId) =>
+      _remote.getCap(cycleId, capId);
+
+  Future<CapOut> createCap(String cycleId, Map<String, dynamic> body) =>
+      _remote.createCap(cycleId, body);
+
+  Future<CapOut> patchCap(
+    String cycleId,
+    String capId,
+    Map<String, dynamic> body,
+  ) => _remote.patchCap(cycleId, capId, body);
+
+  Future<Uint8List> exportCaps(String cycleId, {String format = 'csv'}) =>
+      _remote.exportCaps(cycleId, format: format);
+
+  // --- Auditor share links (FE-5.3) -----------------------------------------
+
+  Future<List<AuditorShareLinkOut>> listShareLinks(String cycleId) =>
+      _remote.listShareLinks(cycleId);
+
+  Future<AuditorShareCreateResult> createShareLink(
+    String cycleId,
+    Map<String, dynamic> body,
+  ) => _remote.createShareLink(cycleId, body);
+
+  Future<AuditorShareLinkOut> revokeShareLink(String cycleId, String linkId) =>
+      _remote.revokeShareLink(cycleId, linkId);
+
+  Future<PublicAuditorShareOut> getPublicAuditorShare(
+    String token, {
+    required String passcode,
+  }) => _remote.getPublicAuditorShare(token, passcode: passcode);
+
+  Future<Uint8List> downloadPublicAuditorShareZip(
+    String token, {
+    required String passcode,
+  }) => _remote.downloadPublicAuditorShareZip(token, passcode: passcode);
+
+  // --- Policies (FE-5.4a) ---------------------------------------------------
+
+  Future<List<PolicyOut>> listPolicies({
+    String? status,
+    String? category,
+    int limit = 100,
+    int offset = 0,
+  }) => _remote.listPolicies(
+    status: status,
+    category: category,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<PolicyOut> getPolicy(String id) => _remote.getPolicy(id);
+
+  Future<PolicyOut> createPolicy(Map<String, dynamic> body) =>
+      _remote.createPolicy(body);
+
+  Future<PolicyOut> patchPolicy(String id, Map<String, dynamic> body) =>
+      _remote.patchPolicy(id, body);
+
+  Future<List<PolicyAckOut>> listPolicyAcks(String id) =>
+      _remote.listPolicyAcks(id);
+
+  Future<PolicyAckOut> createPolicyAck(String id, Map<String, dynamic> body) =>
+      _remote.createPolicyAck(id, body);
+
+  Future<PolicyAckOut> createContractorPolicyAck(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.createContractorPolicyAck(id, body);
+
+  /// Active ack-required policies the worker has not yet acknowledged.
+  ///
+  /// Mirrors [listPendingEmergencyPlansForWorker]: permission / network errors
+  /// yield an empty list so the banner stays hidden.
+  Future<List<PolicyOut>> listPendingPoliciesForWorker(
+    String contractorId,
+  ) async {
+    final List<PolicyOut> policies;
+    try {
+      policies = await _remote.listPolicies(limit: 100);
+    } catch (_) {
+      return const [];
+    }
+    final pending = <PolicyOut>[];
+    for (final policy in policies) {
+      if (!policy.isActive || !policy.requiresWorkerAck) continue;
+      if (policy.pendingAck != null) {
+        if (PolicyPending.isPendingFor(policy, const [], contractorId)) {
+          pending.add(policy);
+        }
+        continue;
+      }
+      try {
+        final acks = await _remote.listPolicyAcks(policy.id);
+        if (PolicyPending.isPendingFor(policy, acks, contractorId)) {
+          pending.add(policy);
+        }
+      } catch (_) {
+        // Cannot verify — do not nag.
+      }
+    }
+    return pending;
+  }
+
+  // --- Commission notifications (FE-5.4b) -----------------------------------
+
+  Future<List<CommissionNotificationOut>> listCommissionNotifications({
+    String? notificationType,
+    int limit = 100,
+    int offset = 0,
+  }) => _remote.listCommissionNotifications(
+    notificationType: notificationType,
+    limit: limit,
+    offset: offset,
+  );
+
+  Future<CommissionNotificationOut> getCommissionNotification(String id) =>
+      _remote.getCommissionNotification(id);
+
+  Future<CommissionNotificationOut> createCommissionNotification(
+    Map<String, dynamic> body,
+  ) => _remote.createCommissionNotification(body);
+
+  Future<CommissionNotificationOut> patchCommissionNotification(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchCommissionNotification(id, body);
+
+  Future<Uint8List> exportCommissionNotifications({String format = 'csv'}) =>
+      _remote.exportCommissionNotifications(format: format);
+
+  // --- Key personnel (FE-5.4c) ----------------------------------------------
+
+  Future<List<KeyPersonnelOut>> listKeyPersonnel({
+    int limit = 200,
+    int offset = 0,
+  }) => _remote.listKeyPersonnel(limit: limit, offset: offset);
+
+  Future<KeyPersonnelOut> createKeyPersonnel(Map<String, dynamic> body) =>
+      _remote.createKeyPersonnel(body);
+
+  Future<KeyPersonnelOut> patchKeyPersonnel(
+    String id,
+    Map<String, dynamic> body,
+  ) => _remote.patchKeyPersonnel(id, body);
 }

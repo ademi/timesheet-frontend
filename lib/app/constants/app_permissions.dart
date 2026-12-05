@@ -126,6 +126,14 @@ abstract final class AppPermissions {
     auditDomainView,
   ];
 
+  /// Read access to Settings → Key personnel suitability register.
+  static const List<String> keyPersonnelReadAnyOf = [
+    tenantsRead,
+    tenantsManage,
+    qualityPoliciesRead,
+    qualityPoliciesManage,
+  ];
+
   /// Any permission that unlocks the Quality & Compliance hub / nav item.
   static const List<String> qualityComplianceHubAnyOf = [
     credentialsReview,

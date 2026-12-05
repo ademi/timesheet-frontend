@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/session_service.dart';
 import '../../features/contractor_register/bindings/contractor_register_binding.dart';
 import '../../features/contractor_register/views/contractor_register_view.dart';
+import '../../features/quality/bindings/quality_bindings.dart';
+import '../../features/quality/views/auditor_share_view.dart';
 import '../bindings/auth_binding.dart';
 import '../bindings/branch_gateway_binding.dart';
 import '../bindings/first_login_binding.dart';
@@ -120,6 +122,15 @@ GoRouter createAppGoRouter({String? initialLocation}) {
           syncGetxFromGoRouterState(state);
           ContractorRegisterBinding().dependencies();
           return const ContractorRegisterView();
+        },
+      ),
+      // FE-5.3 — public, passcode-gated external auditor viewer.
+      GoRoute(
+        path: AppRoutes.publicAuditorShare,
+        builder: (context, state) {
+          syncGetxFromGoRouterState(state);
+          AuditorShareBinding().dependencies();
+          return const AuditorShareView();
         },
       ),
       ...buildShellGoRoutes(),

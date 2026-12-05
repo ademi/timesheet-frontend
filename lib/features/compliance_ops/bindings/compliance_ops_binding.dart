@@ -176,11 +176,14 @@ class HomeAlertsBinding extends Bindings {
     );
     // FE-4.8 — worker pending emergency-plan acknowledgement banner.
     WorkerEmergencyAckBinding.ensure();
+    // FE-5.4 — worker pending policy acknowledgement banner.
+    WorkerPolicyAckBinding.ensure();
   }
 
   /// Drop permanent home controller on logout / tenant switch.
   static void reset() {
     WorkerEmergencyAckBinding.reset();
+    WorkerPolicyAckBinding.reset();
     if (Get.isRegistered<HomeAlertsController>()) {
       Get.delete<HomeAlertsController>(force: true);
     }
