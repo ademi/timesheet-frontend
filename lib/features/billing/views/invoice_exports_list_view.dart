@@ -8,12 +8,14 @@ import '../../../core/services/session_service.dart';
 import '../../../shared/data/recent_clients_prefs.dart';
 import '../../../shared/utils/client_search.dart';
 import '../../../shared/utils/humanize_label.dart';
+import '../../../shared/utils/visit_datetime_format.dart';
 import '../../../shared/widgets/async_action.dart';
 import '../../../shared/widgets/searchable_client_field.dart';
 import '../../compliance_ops/widgets/notification_bell_button.dart';
 import '../../visits/data/models/visit_models.dart';
 import '../controllers/invoice_exports_controller.dart';
 import '../data/models/billing_models.dart';
+import '../data/models/claims_integrity_models.dart';
 import '../utils/visit_export_preflight.dart';
 import '../widgets/billing_tab_info_sheet.dart';
 import '../widgets/billing_ui.dart';
@@ -93,6 +95,7 @@ class InvoiceExportsListView extends GetView<InvoiceExportsController> {
         final showBurn = tab == 3;
         final showPe = tab == 4;
         final showAr = tab == 5;
+        final showClaimsIntegrity = tab == 6;
 
         return Column(
           children: [
@@ -126,6 +129,10 @@ class InvoiceExportsListView extends GetView<InvoiceExportsController> {
                               controller.hasArRiskBadge
                                   ? 'AR (${controller.arRiskCount})'
                                   : 'AR',
+                          claimsLabel:
+                              controller.hasClaimsIntegrityBadge
+                                  ? 'Integrity (${controller.claimsIntegrityFlagCount})'
+                                  : 'Integrity',
                           onSelect: (v) {
                             if (v == 1) {
                               controller.switchToCreateTab();
@@ -137,6 +144,8 @@ class InvoiceExportsListView extends GetView<InvoiceExportsController> {
                               controller.switchToPeTab();
                             } else if (v == 5) {
                               controller.switchToArTab();
+                            } else if (v == 6) {
+                              controller.switchToClaimsIntegrityTab();
                             } else {
                               controller.tabIndex.value = 0;
                             }
@@ -154,7 +163,9 @@ class InvoiceExportsListView extends GetView<InvoiceExportsController> {
                 child: KeyedSubtree(
                   key: ValueKey('billing-tab-$tab'),
                   child:
-                      showAr
+                      showClaimsIntegrity
+                          ? _ClaimsIntegrityTab(controller: controller)
+                          : showAr
                           ? _ArTab(controller: controller)
                           : showBurn
                           ? _BurnTab(controller: controller)
@@ -183,6 +194,7 @@ class _BillingTabBar extends StatelessWidget {
     required this.burnLabel,
     required this.burnAlert,
     required this.arLabel,
+    required this.claimsLabel,
     required this.onSelect,
   });
 
@@ -192,6 +204,7 @@ class _BillingTabBar extends StatelessWidget {
   final String burnLabel;
   final bool burnAlert;
   final String arLabel;
+  final String claimsLabel;
   final ValueChanged<int> onSelect;
 
   @override
@@ -243,6 +256,13 @@ class _BillingTabBar extends StatelessWidget {
             label: arLabel,
             infoTab: BillingTabInfo.ar,
             onSelect: () => onSelect(5),
+          ),
+          _BillingTabChip(
+            selected: selected == 6,
+            icon: Icons.fact_check_outlined,
+            label: claimsLabel,
+            infoTab: BillingTabInfo.claimsIntegrity,
+            onSelect: () => onSelect(6),
           ),
         ],
       ),
@@ -1250,3 +1270,209 @@ class _ExportTile extends StatelessWidget {
     );
   }
 }
+
+class _ClaimsIntegrityTab extends StatelessWidget {
+  const _ClaimsIntegrityTab({required this.controller});
+
+  final InvoiceExportsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final report = controller.claimsIntegrity.value;
+      final range = controller.claimsIntegrityRange.value;
+      final flags = report?.flags ?? const <ClaimsIntegrityFlagOut>[];
+      return RefreshIndicator(
+        onRefresh: controller.loadClaimsIntegrity,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            PageContent(
+              width: PageContentWidth.workflow,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    report?.disclaimer ??
+                        'Integrity flags highlight records commonly sampled '
+                            'during NDIS audits.',
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            controller.pickClaimsIntegrityRange(context),
+                        icon: const Icon(Icons.date_range),
+                        label: Text(
+                          range == null
+                              ? 'Date range'
+                              : formatVisitDateRange(range.start, range.end),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Refresh',
+                        onPressed: controller.loadClaimsIntegrity,
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
+                  ),
+                  if (report != null) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _SummaryChip(
+                          label: 'Orphan claims',
+                          count: report.summaryCount('exported_without_delivery'),
+                        ),
+                        _SummaryChip(
+                          label: 'Unbilled visits',
+                          count: report.summaryCount('unclaimed_completed_visit'),
+                        ),
+                        _SummaryChip(
+                          label: 'Qty mismatch',
+                          count: report.summaryCount('quantity_mismatch'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  if (flags.isEmpty && !controller.isLoading.value)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 48),
+                      child: Text(
+                        'No claims integrity flags for this period.',
+                        style: TextStyle(color: AppColors.textMuted),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  else
+                    for (final flag in flags) ...[
+                      _ClaimsFlagCard(
+                        flag: flag,
+                        trace: controller.traceForVisit(flag.visitId),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _SummaryChip extends StatelessWidget {
+  const _SummaryChip({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      label: Text('$label: $count'),
+      visualDensity: VisualDensity.compact,
+      backgroundColor: count > 0
+          ? AppColors.errorBackground
+          : AppColors.primary.withValues(alpha: 0.08),
+    );
+  }
+}
+
+class _ClaimsFlagCard extends StatelessWidget {
+  const _ClaimsFlagCard({required this.flag, this.trace});
+
+  final ClaimsIntegrityFlagOut flag;
+  final ClaimsIntegrityTraceOut? trace;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: billingPanelDecoration(),
+      child: ExpansionTile(
+        title: Text(humanizeLabel(flag.code)),
+        subtitle: Text(flag.message),
+        leading: Icon(
+          Icons.warning_amber_outlined,
+          color: flag.severity == 'high' ? AppColors.error : AppColors.openSlot,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        children: [
+          if (flag.visitId != null) _kv('Visit', flag.visitId!),
+          if (flag.exportId != null) _kv('Export', flag.exportId!),
+          if (flag.lineId != null) _kv('Line', flag.lineId!),
+          if (flag.supportItemNumber != null)
+            _kv('Support item', flag.supportItemNumber!),
+          if (trace != null) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Claim chain',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            _kv('Shift', trace!.shiftId ?? '—'),
+            _kv('Visit', trace!.visitId),
+            _kv('Client', trace!.clientId ?? '—'),
+            _kv('Worker', trace!.contractorId ?? '—'),
+            if (trace!.raw['time_entry'] is Map)
+              _kv(
+                'Clock',
+                _formatClock(trace!.raw['time_entry'] as Map),
+              ),
+            if (trace!.raw['invoice_lines'] is List)
+              _kv(
+                'Export lines',
+                '${(trace!.raw['invoice_lines'] as List).length}',
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _formatClock(Map raw) {
+    final inn = raw['clock_in_at']?.toString();
+    final out = raw['clock_out_at']?.toString();
+    if (inn == null && out == null) return '—';
+    final inDt = inn == null ? null : DateTime.tryParse(inn);
+    final outDt = out == null ? null : DateTime.tryParse(out);
+    if (inDt != null && outDt != null) {
+      return formatVisitDateTimeRange(inDt, outDt);
+    }
+    if (inDt != null) return formatVisitDateTime(inDt);
+    return out ?? inn ?? '—';
+  }
+
+  Widget _kv(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ),
+          Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+}
+

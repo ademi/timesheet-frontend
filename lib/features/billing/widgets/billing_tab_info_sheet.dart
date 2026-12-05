@@ -9,7 +9,8 @@ enum BillingTabInfo {
   ageing90d,
   burn,
   pe,
-  ar;
+  ar,
+  claimsIntegrity;
 
   String get shortLabel => switch (this) {
     BillingTabInfo.exports => 'Exports',
@@ -18,6 +19,7 @@ enum BillingTabInfo {
     BillingTabInfo.burn => 'Burn',
     BillingTabInfo.pe => 'PE',
     BillingTabInfo.ar => 'AR',
+    BillingTabInfo.claimsIntegrity => 'Integrity',
   };
 }
 
@@ -127,13 +129,29 @@ _BillingTabInfoCopy _copyFor(BillingTabInfo tab) {
             'unpaid. Counts from export finalized. SLA: watch ≥5d, high ≥7d, '
             'critical ≥14d.',
         youCan:
-            'Filter by management type, set delay reasons (plan manager queue, '
+            'Filter by management type, set delay reasons (plan manager delay, '
             'participant hold, NDIA review, PE, rejected), and mark paid when '
             'remittance confirms (billing manage).',
         notThis:
             'Not visits you forgot to export (90d), and not the PE register — '
             'though you can tag AR with delay reason PE if payment is stuck on '
             'an enquiry.',
+      );
+    case BillingTabInfo.claimsIntegrity:
+      return const _BillingTabInfoCopy(
+        title: 'Integrity',
+        question:
+            'Do claims line up with delivery evidence for this date range?',
+        purpose:
+            'Flags orphan claims (exported without delivery), unbilled '
+            'completed visits, and actual-vs-billed quantity mismatches — '
+            'records commonly sampled during NDIS audits.',
+        youCan:
+            'Scan flags by severity, expand the shift → clock → item → export '
+            '→ Xero trace for a visit, and adjust date range.',
+        notThis:
+            'Not the 90-day claim window queue alone, and not AR cash '
+            'collection — this is delivery↔claim integrity.',
       );
   }
 }

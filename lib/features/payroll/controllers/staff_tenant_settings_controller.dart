@@ -44,11 +44,28 @@ class StaffTenantSettingsController extends GetxController {
   final ndisProviderRegistrationStatus = 'registered'.obs;
   final defaultProgressNoteTemplateId = RxnString();
 
+  final ndisRegistrationNumberCtrl = TextEditingController();
+  final ndisAuditType = RxnString();
+  final registrationStartDate = Rxn<DateTime>();
+  final registrationExpiryDate = Rxn<DateTime>();
+  final midtermAuditDueDate = Rxn<DateTime>();
+  final recertificationDueDate = Rxn<DateTime>();
+  final approvedAuditorNameCtrl = TextEditingController();
+  final registeredGroupsCtrl = TextEditingController();
+
   bool get canManage => _session.hasPermission(AppPermissions.tenantsManage);
   bool get canViewBilling =>
       _session.hasPermission(AppPermissions.subscriptionView) ||
       _session.hasPermission(AppPermissions.billingView) ||
       canManage;
+
+  static String? _isoDate(DateTime? d) {
+    if (d == null) return null;
+    final local = DateTime(d.year, d.month, d.day);
+    return '${local.year.toString().padLeft(4, '0')}-'
+        '${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
+  }
 
   @override
   void onInit() {
@@ -68,6 +85,9 @@ class StaffTenantSettingsController extends GetxController {
     timezoneCtrl.dispose();
     jurisdictionCtrl.dispose();
     providerAbnCtrl.dispose();
+    ndisRegistrationNumberCtrl.dispose();
+    approvedAuditorNameCtrl.dispose();
+    registeredGroupsCtrl.dispose();
     super.onClose();
   }
 
@@ -88,6 +108,14 @@ class StaffTenantSettingsController extends GetxController {
       geofenceOutsidePolicy.value = t.geofenceOutsidePolicy;
       ndisProviderRegistrationStatus.value = t.ndisProviderRegistrationStatus;
       defaultProgressNoteTemplateId.value = t.defaultProgressNoteTemplateId;
+      ndisRegistrationNumberCtrl.text = t.ndisRegistrationNumber ?? '';
+      ndisAuditType.value = t.ndisAuditType;
+      registrationStartDate.value = t.registrationStartDate;
+      registrationExpiryDate.value = t.registrationExpiryDate;
+      midtermAuditDueDate.value = t.midtermAuditDueDate;
+      recertificationDueDate.value = t.recertificationDueDate;
+      approvedAuditorNameCtrl.text = t.approvedAuditorName ?? '';
+      registeredGroupsCtrl.text = t.registeredGroups.join(', ');
     } on AppFailure catch (e) {
       errorMessage.value = e.message;
     }
@@ -108,6 +136,21 @@ class StaffTenantSettingsController extends GetxController {
     isLoading.value = false;
   }
 
+  Future<void> pickDate(
+    BuildContext context,
+    Rxn<DateTime> target,
+  ) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: target.value ?? now,
+      firstDate: DateTime(2015),
+      lastDate: DateTime(now.year + 15),
+    );
+    if (picked == null) return;
+    target.value = DateTime(picked.year, picked.month, picked.day);
+  }
+
   Future<void> save() async {
     if (!canManage) {
       errorMessage.value = 'Missing tenants.manage permission.';
@@ -123,6 +166,12 @@ class StaffTenantSettingsController extends GetxController {
     final normalizedAbn = AbnUtils.normalizeOrNull(
       providerAbnCtrl.text.trim().isEmpty ? null : providerAbnCtrl.text,
     );
+    final groups = registeredGroupsCtrl.text
+        .split(RegExp(r'[,;\n]'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
+
     isSaving.value = true;
     errorMessage.value = null;
     try {
@@ -139,6 +188,28 @@ class StaffTenantSettingsController extends GetxController {
         ndisProviderRegistrationStatus: ndisProviderRegistrationStatus.value,
         defaultProgressNoteTemplateId: defaultProgressNoteTemplateId.value,
         setDefaultProgressNoteTemplate: true,
+        ndisRegistrationNumber:
+            ndisRegistrationNumberCtrl.text.trim().isEmpty
+                ? null
+                : ndisRegistrationNumberCtrl.text.trim(),
+        setNdisRegistrationNumber: true,
+        ndisAuditType: ndisAuditType.value,
+        setNdisAuditType: true,
+        registrationStartDate: _isoDate(registrationStartDate.value),
+        setRegistrationStartDate: true,
+        registrationExpiryDate: _isoDate(registrationExpiryDate.value),
+        setRegistrationExpiryDate: true,
+        midtermAuditDueDate: _isoDate(midtermAuditDueDate.value),
+        setMidtermAuditDueDate: true,
+        recertificationDueDate: _isoDate(recertificationDueDate.value),
+        setRecertificationDueDate: true,
+        approvedAuditorName:
+            approvedAuditorNameCtrl.text.trim().isEmpty
+                ? null
+                : approvedAuditorNameCtrl.text.trim(),
+        setApprovedAuditorName: true,
+        registeredGroups: groups,
+        setRegisteredGroups: true,
       );
       tenant.value = updated;
       geofenceOutsidePolicy.value = updated.geofenceOutsidePolicy;
@@ -146,6 +217,14 @@ class StaffTenantSettingsController extends GetxController {
           updated.ndisProviderRegistrationStatus;
       defaultProgressNoteTemplateId.value =
           updated.defaultProgressNoteTemplateId;
+      ndisRegistrationNumberCtrl.text = updated.ndisRegistrationNumber ?? '';
+      ndisAuditType.value = updated.ndisAuditType;
+      registrationStartDate.value = updated.registrationStartDate;
+      registrationExpiryDate.value = updated.registrationExpiryDate;
+      midtermAuditDueDate.value = updated.midtermAuditDueDate;
+      recertificationDueDate.value = updated.recertificationDueDate;
+      approvedAuditorNameCtrl.text = updated.approvedAuditorName ?? '';
+      registeredGroupsCtrl.text = updated.registeredGroups.join(', ');
       AppToast.success(
         'Saved',
         'Tenant settings updated.',

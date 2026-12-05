@@ -8,6 +8,7 @@ import '../../../app/themes/app_colors.dart';
 import '../../../core/responsive/page_content.dart';
 import '../../../core/services/session_service.dart';
 import '../../../shared/utils/humanize_label.dart';
+import '../../../shared/utils/visit_datetime_format.dart';
 import '../../../shared/widgets/async_action.dart';
 import '../../compliance_ops/widgets/notification_bell_button.dart';
 import '../../feature_flags/views/coming_next_view.dart';
@@ -236,6 +237,118 @@ class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
                             }
                             : null,
                   ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'NDIS registration & audit dates',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Planning dates commonly sampled during NDIS audits. '
+                    'For certification, mid-term defaults to start + 18 months '
+                    'when left blank.',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller.ndisRegistrationNumberCtrl,
+                    enabled: controller.canManage,
+                    decoration: const InputDecoration(
+                      labelText: 'NDIS registration number',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String?>(
+                    value: controller.ndisAuditType.value,
+                    decoration: const InputDecoration(
+                      labelText: 'Audit type',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('Not set'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'verification',
+                        child: Text('Verification'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'certification',
+                        child: Text('Certification'),
+                      ),
+                    ],
+                    onChanged: controller.canManage
+                        ? (v) => controller.ndisAuditType.value = v
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  _AuditDateField(
+                    label: 'Registration start',
+                    value: controller.registrationStartDate.value,
+                    enabled: controller.canManage,
+                    onPick: () => controller.pickDate(
+                      context,
+                      controller.registrationStartDate,
+                    ),
+                    onClear: () =>
+                        controller.registrationStartDate.value = null,
+                  ),
+                  const SizedBox(height: 8),
+                  _AuditDateField(
+                    label: 'Registration expiry',
+                    value: controller.registrationExpiryDate.value,
+                    enabled: controller.canManage,
+                    onPick: () => controller.pickDate(
+                      context,
+                      controller.registrationExpiryDate,
+                    ),
+                    onClear: () =>
+                        controller.registrationExpiryDate.value = null,
+                  ),
+                  const SizedBox(height: 8),
+                  _AuditDateField(
+                    label: 'Mid-term audit due',
+                    value: controller.midtermAuditDueDate.value,
+                    enabled: controller.canManage,
+                    onPick: () => controller.pickDate(
+                      context,
+                      controller.midtermAuditDueDate,
+                    ),
+                    onClear: () => controller.midtermAuditDueDate.value = null,
+                  ),
+                  const SizedBox(height: 8),
+                  _AuditDateField(
+                    label: 'Recertification due',
+                    value: controller.recertificationDueDate.value,
+                    enabled: controller.canManage,
+                    onPick: () => controller.pickDate(
+                      context,
+                      controller.recertificationDueDate,
+                    ),
+                    onClear: () =>
+                        controller.recertificationDueDate.value = null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller.approvedAuditorNameCtrl,
+                    enabled: controller.canManage,
+                    decoration: const InputDecoration(
+                      labelText: 'Approved auditor name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller.registeredGroupsCtrl,
+                    enabled: controller.canManage,
+                    decoration: const InputDecoration(
+                      labelText: 'Registered groups',
+                      helperText: 'Comma-separated registration groups',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   const Text(
                     'Default progress-note template for visits when a client '
@@ -326,6 +439,51 @@ class StaffTenantSettingsView extends GetView<StaffTenantSettingsController> {
           ],
         );
       }),
+    );
+  }
+}
+
+class _AuditDateField extends StatelessWidget {
+  const _AuditDateField({
+    required this.label,
+    required this.value,
+    required this.enabled,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final String label;
+  final DateTime? value;
+  final bool enabled;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        suffixIcon: value != null && enabled
+            ? IconButton(
+                tooltip: 'Clear',
+                onPressed: onClear,
+                icon: const Icon(Icons.clear),
+              )
+            : null,
+      ),
+      child: InkWell(
+        onTap: enabled ? onPick : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            value == null ? 'Not set' : formatVisitDate(value!),
+            style: TextStyle(
+              color: enabled ? null : Theme.of(context).disabledColor,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

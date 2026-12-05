@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../quality/data/models/audit_countdown_models.dart';
 import '../models/payroll_models.dart';
 
 class PayrollRemoteDataSource {
@@ -180,6 +181,36 @@ class PayrollRemoteDataSource {
     }
   }
 
+  Future<AuditCountdownOut> getAuditCountdown({DateTime? asOf}) async {
+    try {
+      String? iso;
+      if (asOf != null) {
+        final d = DateTime(asOf.year, asOf.month, asOf.day);
+        iso =
+            '${d.year.toString().padLeft(4, '0')}-'
+            '${d.month.toString().padLeft(2, '0')}-'
+            '${d.day.toString().padLeft(2, '0')}';
+      }
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.tenantAuditCountdown,
+        queryParameters: {
+          if (iso != null) 'as_of': iso,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'unknown',
+          message: 'Empty audit countdown response',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return AuditCountdownOut.fromJson(Map<String, dynamic>.from(data));
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   Future<TenantSettingsOut> patchTenant(
     String tenantId, {
     String? timezone,
@@ -189,6 +220,22 @@ class PayrollRemoteDataSource {
     String? ndisProviderRegistrationStatus,
     String? defaultProgressNoteTemplateId,
     bool setDefaultProgressNoteTemplate = false,
+    String? ndisRegistrationNumber,
+    bool setNdisRegistrationNumber = false,
+    String? ndisAuditType,
+    bool setNdisAuditType = false,
+    String? registrationStartDate,
+    bool setRegistrationStartDate = false,
+    String? registrationExpiryDate,
+    bool setRegistrationExpiryDate = false,
+    String? midtermAuditDueDate,
+    bool setMidtermAuditDueDate = false,
+    String? recertificationDueDate,
+    bool setRecertificationDueDate = false,
+    String? approvedAuditorName,
+    bool setApprovedAuditorName = false,
+    List<String>? registeredGroups,
+    bool setRegisteredGroups = false,
   }) async {
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
@@ -206,6 +253,20 @@ class PayrollRemoteDataSource {
           if (setDefaultProgressNoteTemplate)
             'default_progress_note_template_id':
                 defaultProgressNoteTemplateId,
+          if (setNdisRegistrationNumber)
+            'ndis_registration_number': ndisRegistrationNumber,
+          if (setNdisAuditType) 'ndis_audit_type': ndisAuditType,
+          if (setRegistrationStartDate)
+            'registration_start_date': registrationStartDate,
+          if (setRegistrationExpiryDate)
+            'registration_expiry_date': registrationExpiryDate,
+          if (setMidtermAuditDueDate)
+            'midterm_audit_due_date': midtermAuditDueDate,
+          if (setRecertificationDueDate)
+            'recertification_due_date': recertificationDueDate,
+          if (setApprovedAuditorName)
+            'approved_auditor_name': approvedAuditorName,
+          if (setRegisteredGroups) 'registered_groups': registeredGroups ?? [],
         },
       );
       final data = response.data;

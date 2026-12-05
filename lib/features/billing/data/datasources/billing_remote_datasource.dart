@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/constants/api_paths.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../models/billing_models.dart';
+import '../models/claims_integrity_models.dart';
 
 class BillingRemoteDataSource {
   BillingRemoteDataSource({required Dio authenticatedDio})
@@ -162,6 +163,49 @@ class BillingRemoteDataSource {
         },
       );
       return _mapList(response.data, PaymentEnquiryOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
+  Future<ClaimsIntegrityReportOut> getClaimsIntegrity({
+    required DateTime dateFrom,
+    required DateTime dateTo,
+    String? clientId,
+    int unclaimedAfterDays = 7,
+    double quantityToleranceHours = 0.05,
+    bool includeTraces = true,
+    int limit = 500,
+  }) async {
+    try {
+      String iso(DateTime d) {
+        final local = DateTime(d.year, d.month, d.day);
+        return '${local.year.toString().padLeft(4, '0')}-'
+            '${local.month.toString().padLeft(2, '0')}-'
+            '${local.day.toString().padLeft(2, '0')}';
+      }
+
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.claimsIntegrity,
+        queryParameters: {
+          'date_from': iso(dateFrom),
+          'date_to': iso(dateTo),
+          if (clientId != null && clientId.isNotEmpty) 'client_id': clientId,
+          'unclaimed_after_days': unclaimedAfterDays,
+          'quantity_tolerance_hours': quantityToleranceHours,
+          'include_traces': includeTraces,
+          'limit': limit,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure(
+          code: 'unknown',
+          message: 'Empty claims integrity response',
+          presentation: AppFailurePresentation.toast,
+        );
+      }
+      return ClaimsIntegrityReportOut.fromJson(Map<String, dynamic>.from(data));
     } on DioException catch (e) {
       throw AppFailure.fromDio(e);
     }

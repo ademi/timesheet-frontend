@@ -1,3 +1,4 @@
+import '../../../quality/data/models/audit_countdown_models.dart';
 import '../datasources/payroll_remote_datasource.dart';
 import '../models/payroll_models.dart';
 
@@ -36,6 +37,9 @@ class PayrollRepository {
   Future<TenantSettingsOut> getTenant(String tenantId) =>
       _remote.getTenant(tenantId);
 
+  Future<AuditCountdownOut> getAuditCountdown({DateTime? asOf}) =>
+      _remote.getAuditCountdown(asOf: asOf);
+
   Future<TenantSettingsOut> patchTenant(
     String tenantId, {
     String? timezone,
@@ -45,6 +49,22 @@ class PayrollRepository {
     String? ndisProviderRegistrationStatus,
     String? defaultProgressNoteTemplateId,
     bool setDefaultProgressNoteTemplate = false,
+    String? ndisRegistrationNumber,
+    bool setNdisRegistrationNumber = false,
+    String? ndisAuditType,
+    bool setNdisAuditType = false,
+    String? registrationStartDate,
+    bool setRegistrationStartDate = false,
+    String? registrationExpiryDate,
+    bool setRegistrationExpiryDate = false,
+    String? midtermAuditDueDate,
+    bool setMidtermAuditDueDate = false,
+    String? recertificationDueDate,
+    bool setRecertificationDueDate = false,
+    String? approvedAuditorName,
+    bool setApprovedAuditorName = false,
+    List<String>? registeredGroups,
+    bool setRegisteredGroups = false,
   }) => _remote.patchTenant(
     tenantId,
     timezone: timezone,
@@ -54,5 +74,21 @@ class PayrollRepository {
     ndisProviderRegistrationStatus: ndisProviderRegistrationStatus,
     defaultProgressNoteTemplateId: defaultProgressNoteTemplateId,
     setDefaultProgressNoteTemplate: setDefaultProgressNoteTemplate,
+    ndisRegistrationNumber: ndisRegistrationNumber,
+    setNdisRegistrationNumber: setNdisRegistrationNumber,
+    ndisAuditType: ndisAuditType,
+    setNdisAuditType: setNdisAuditType,
+    registrationStartDate: registrationStartDate,
+    setRegistrationStartDate: setRegistrationStartDate,
+    registrationExpiryDate: registrationExpiryDate,
+    setRegistrationExpiryDate: setRegistrationExpiryDate,
+    midtermAuditDueDate: midtermAuditDueDate,
+    setMidtermAuditDueDate: setMidtermAuditDueDate,
+    recertificationDueDate: recertificationDueDate,
+    setRecertificationDueDate: setRecertificationDueDate,
+    approvedAuditorName: approvedAuditorName,
+    setApprovedAuditorName: setApprovedAuditorName,
+    registeredGroups: registeredGroups,
+    setRegisteredGroups: setRegisteredGroups,
   );
 }

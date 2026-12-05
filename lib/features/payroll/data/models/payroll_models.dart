@@ -366,6 +366,14 @@ class TenantSettingsOut {
     this.providerAbn,
     this.ndisProviderRegistrationStatus = 'registered',
     this.defaultProgressNoteTemplateId,
+    this.ndisRegistrationNumber,
+    this.ndisAuditType,
+    this.registrationStartDate,
+    this.registrationExpiryDate,
+    this.midtermAuditDueDate,
+    this.recertificationDueDate,
+    this.approvedAuditorName,
+    this.registeredGroups = const [],
   });
 
   final String id;
@@ -379,12 +387,36 @@ class TenantSettingsOut {
   final String ndisProviderRegistrationStatus;
   /// Org-wide default progress-note template (A8-X2 / A5 resolver).
   final String? defaultProgressNoteTemplateId;
+  final String? ndisRegistrationNumber;
+  /// verification | certification
+  final String? ndisAuditType;
+  final DateTime? registrationStartDate;
+  final DateTime? registrationExpiryDate;
+  final DateTime? midtermAuditDueDate;
+  final DateTime? recertificationDueDate;
+  final String? approvedAuditorName;
+  final List<String> registeredGroups;
 
   factory TenantSettingsOut.fromJson(Map<String, dynamic> json) {
     final reg =
         (json['ndis_provider_registration_status'] as String?)
             ?.trim()
             .toLowerCase();
+    DateTime? parseDate(Object? raw) {
+      if (raw == null) return null;
+      return DateTime.tryParse(raw.toString());
+    }
+
+    final auditType = (json['ndis_audit_type'] as String?)?.trim().toLowerCase();
+    final groupsRaw = json['registered_groups'];
+    final groups = <String>[];
+    if (groupsRaw is List) {
+      for (final g in groupsRaw) {
+        final s = g?.toString().trim() ?? '';
+        if (s.isNotEmpty) groups.add(s);
+      }
+    }
+
     return TenantSettingsOut(
       id: json['id'].toString(),
       name: json['name'] as String? ?? json['display_name'] as String?,
@@ -400,6 +432,16 @@ class TenantSettingsOut {
           reg == 'unregistered' ? 'unregistered' : 'registered',
       defaultProgressNoteTemplateId:
           json['default_progress_note_template_id']?.toString(),
+      ndisRegistrationNumber: json['ndis_registration_number']?.toString(),
+      ndisAuditType: auditType == 'verification' || auditType == 'certification'
+          ? auditType
+          : null,
+      registrationStartDate: parseDate(json['registration_start_date']),
+      registrationExpiryDate: parseDate(json['registration_expiry_date']),
+      midtermAuditDueDate: parseDate(json['midterm_audit_due_date']),
+      recertificationDueDate: parseDate(json['recertification_due_date']),
+      approvedAuditorName: json['approved_auditor_name']?.toString(),
+      registeredGroups: groups,
     );
   }
 }

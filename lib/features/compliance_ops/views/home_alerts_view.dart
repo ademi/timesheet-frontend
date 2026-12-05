@@ -26,6 +26,7 @@ import '../../credentials/utils/credential_expiry.dart';
 import '../../payroll/data/repositories/payroll_repository.dart';
 import '../../pilot_onboarding/data/models/pilot_onboarding_models.dart';
 import '../../pilot_onboarding/data/repositories/pilot_onboarding_repository.dart';
+import '../../quality/data/models/audit_countdown_models.dart';
 import '../controllers/notifications_feed_controller.dart';
 import '../data/models/compliance_ops_models.dart';
 import '../data/models/contractor_home_stats.dart';
@@ -92,6 +93,8 @@ class HomeAlertsController extends GetxController {
   final pilotOnboarding = Rxn<PilotOnboardingOut>();
   final dismissingPilotOnboarding = false.obs;
   final expiryDigest = Rxn<EmployerExpiryDigestOut>();
+  final auditCountdown = Rxn<AuditCountdownOut>();
+  final auditCountdownDismissed = false.obs;
 
   bool get hasBurnAlerts => burnAlerts.isNotEmpty;
   int get burnAlertCount => burnAlerts.length;
@@ -131,6 +134,17 @@ class HomeAlertsController extends GetxController {
       (_session.hasPermission(AppPermissions.credentialsRead) ||
           _session.hasPermission(AppPermissions.credentialsManage) ||
           _session.hasPermission(AppPermissions.credentialsReview));
+
+  bool get canReadAuditCountdown =>
+      isStaff &&
+      (_session.hasPermission(AppPermissions.tenantsRead) ||
+          _session.hasPermission(AppPermissions.tenantsManage) ||
+          _session.hasPermission(AppPermissions.auditDomainView));
+
+  bool get showAuditCountdownBanner =>
+      canReadAuditCountdown &&
+      !auditCountdownDismissed.value &&
+      (auditCountdown.value?.shouldShowBanner ?? false);
 
   bool get canInviteWorkers =>
       _session.hasPermission(AppPermissions.contractorsInvite) ||
@@ -233,6 +247,7 @@ class HomeAlertsController extends GetxController {
 
     await _loadPilotOnboarding();
     await _loadExpiryDigest();
+    await _loadAuditCountdown();
 
     await notificationsFuture;
 
@@ -428,6 +443,34 @@ class HomeAlertsController extends GetxController {
     } on AppFailure {
       expiryDigest.value = null;
     }
+  }
+
+  Future<void> _loadAuditCountdown() async {
+    if (!canReadAuditCountdown) {
+      auditCountdown.value = null;
+      return;
+    }
+    try {
+      auditCountdown.value = await _payrollRepository.getAuditCountdown();
+    } on AppFailure {
+      auditCountdown.value = null;
+    }
+  }
+
+  void dismissAuditCountdownBanner() {
+    auditCountdownDismissed.value = true;
+  }
+
+  void openEvidencePacks() {
+    AppNavigator.go(AppRoutes.staffComplianceEvidencePacks);
+  }
+
+  void openScreeningRegister() {
+    AppNavigator.push(AppRoutes.staffWorkforceScreeningRegister);
+  }
+
+  void openAuditDatesSettings() {
+    AppNavigator.push(AppRoutes.staffSettings);
   }
 
   void openStaffExpiryDigest() {
@@ -924,6 +967,10 @@ class HomeAlertsView extends GetView<HomeAlertsController> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (controller.showAuditCountdownBanner) ...[
+                      _AuditCountdownBanner(controller: controller),
+                      const SizedBox(height: 16),
+                    ],
                     if (controller.showDashboard) ...[
                       Text('Overview', style: Get.textTheme.titleMedium),
                       const SizedBox(height: 8),
@@ -959,6 +1006,76 @@ class HomeAlertsView extends GetView<HomeAlertsController> {
           ),
         );
       }),
+    );
+  }
+}
+
+class _AuditCountdownBanner extends StatelessWidget {
+  const _AuditCountdownBanner({required this.controller});
+
+  final HomeAlertsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final countdown = controller.auditCountdown.value;
+    if (countdown == null) return const SizedBox.shrink();
+    final milestone = countdown.primaryMilestone;
+    if (milestone == null) return const SizedBox.shrink();
+
+    final days = milestone.daysRemaining;
+    final overdue = milestone.window == 'overdue' || days < 0;
+    final critical = overdue || days <= 30;
+    final warn = !critical && days <= 90;
+
+    final label = overdue
+        ? '${milestone.label} is overdue'
+        : days == 0
+            ? '${milestone.label} is due today'
+            : '${milestone.label} in $days day${days == 1 ? '' : 's'}';
+
+    return MaterialBanner(
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label),
+          const SizedBox(height: 4),
+          Text(
+            countdown.disclaimer,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
+        ],
+      ),
+      leading: Icon(
+        Icons.event_available_outlined,
+        color: critical
+            ? AppColors.error
+            : warn
+                ? AppColors.openSlot
+                : AppColors.primary,
+      ),
+      backgroundColor: critical
+          ? AppColors.errorBackground
+          : warn
+              ? AppColors.openSlotBackground
+              : AppColors.primary.withValues(alpha: 0.08),
+      actions: [
+        TextButton(
+          onPressed: controller.openEvidencePacks,
+          child: const Text('Evidence packs'),
+        ),
+        TextButton(
+          onPressed: controller.openScreeningRegister,
+          child: const Text('Screening'),
+        ),
+        TextButton(
+          onPressed: controller.openAuditDatesSettings,
+          child: const Text('Dates'),
+        ),
+        TextButton(
+          onPressed: controller.dismissAuditCountdownBanner,
+          child: const Text('Dismiss'),
+        ),
+      ],
     );
   }
 }

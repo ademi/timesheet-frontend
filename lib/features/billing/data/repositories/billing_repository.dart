@@ -1,5 +1,6 @@
 import '../datasources/billing_remote_datasource.dart';
 import '../models/billing_models.dart';
+import '../models/claims_integrity_models.dart';
 
 class BillingRepository {
   BillingRepository({required BillingRemoteDataSource remote})
@@ -52,6 +53,24 @@ class BillingRepository {
   }) => _remote.listPaymentEnquiries(
     clientId: clientId,
     status: status,
+    limit: limit,
+  );
+
+  Future<ClaimsIntegrityReportOut> getClaimsIntegrity({
+    required DateTime dateFrom,
+    required DateTime dateTo,
+    String? clientId,
+    int unclaimedAfterDays = 7,
+    double quantityToleranceHours = 0.05,
+    bool includeTraces = true,
+    int limit = 500,
+  }) => _remote.getClaimsIntegrity(
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    clientId: clientId,
+    unclaimedAfterDays: unclaimedAfterDays,
+    quantityToleranceHours: quantityToleranceHours,
+    includeTraces: includeTraces,
     limit: limit,
   );
 

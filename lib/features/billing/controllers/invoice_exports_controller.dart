@@ -16,6 +16,7 @@ import '../../visits/data/models/visit_models.dart';
 import '../../visits/data/repositories/visits_repository.dart';
 import '../data/exported_visit_ids_store.dart';
 import '../data/models/billing_models.dart';
+import '../data/models/claims_integrity_models.dart';
 import '../data/repositories/billing_repository.dart';
 import '../utils/invoice_export_errors.dart';
 import '../utils/visit_export_preflight.dart';
@@ -62,6 +63,8 @@ class InvoiceExportsController extends GetxController {
   final paymentEnquiries = <PaymentEnquiryOut>[].obs;
   final arAgeing = <ArAgeingExportOut>[].obs;
   final arManagementTypeFilter = ''.obs;
+  final claimsIntegrity = Rxn<ClaimsIntegrityReportOut>();
+  final claimsIntegrityRange = Rxn<DateTimeRange>();
   final selectedVisitIds = <String>{}.obs;
   final lastVisitErrors = <InvoiceExportVisitError>[].obs;
   final isLoading = false.obs;
@@ -97,6 +100,11 @@ class InvoiceExportsController extends GetxController {
   bool get hasArRiskBadge => arAgeing.any((e) => e.isWatchOrWorse);
 
   int get arRiskCount => arAgeing.where((e) => e.isWatchOrWorse).length;
+
+  bool get hasClaimsIntegrityBadge =>
+      (claimsIntegrity.value?.flagCount ?? 0) > 0;
+
+  int get claimsIntegrityFlagCount => claimsIntegrity.value?.flagCount ?? 0;
 
   /// Test/read access to the shared export exclusion set.
   ExportedVisitIdsStore get exportedVisitIds => _exportedVisitIds;
@@ -151,6 +159,11 @@ class InvoiceExportsController extends GetxController {
     loadBurnAlerts();
     loadPaymentEnquiries();
     loadArAgeing();
+    claimsIntegrityRange.value = DateTimeRange(
+      start: today.subtract(const Duration(days: 90)),
+      end: today,
+    );
+    loadClaimsIntegrity();
     if (canManage) {
       loadClients();
       loadJobs();
@@ -177,6 +190,8 @@ class InvoiceExportsController extends GetxController {
         switchToPeTab();
       case 'ar':
         switchToArTab();
+      case 'claims' || 'claims-integrity' || 'integrity':
+        switchToClaimsIntegrityTab();
       default:
         break;
     }
@@ -230,6 +245,50 @@ class InvoiceExportsController extends GetxController {
     } catch (_) {
       // Optional tower tab.
     }
+  }
+
+  Future<void> loadClaimsIntegrity() async {
+    if (!canView) return;
+    final range = claimsIntegrityRange.value;
+    if (range == null) return;
+    try {
+      final clientId = clientIdFilter.value.trim();
+      claimsIntegrity.value = await _repository.getClaimsIntegrity(
+        dateFrom: range.start,
+        dateTo: range.end,
+        clientId: clientId.isEmpty ? null : clientId,
+      );
+    } on AppFailure catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      // Optional tower tab.
+    }
+  }
+
+  Future<void> pickClaimsIntegrityRange(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1),
+      initialDateRange: claimsIntegrityRange.value ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 90)),
+            end: now,
+          ),
+    );
+    if (picked == null) return;
+    claimsIntegrityRange.value = picked;
+    await loadClaimsIntegrity();
+  }
+
+  ClaimsIntegrityTraceOut? traceForVisit(String? visitId) {
+    if (visitId == null || visitId.isEmpty) return null;
+    final traces = claimsIntegrity.value?.traces ?? const [];
+    for (final t in traces) {
+      if (t.visitId == visitId) return t;
+    }
+    return null;
   }
 
   Future<void> setArManagementTypeFilter(String? value) async {
@@ -338,6 +397,11 @@ class InvoiceExportsController extends GetxController {
   void switchToArTab() {
     tabIndex.value = 5;
     loadArAgeing();
+  }
+
+  void switchToClaimsIntegrityTab() {
+    tabIndex.value = 6;
+    loadClaimsIntegrity();
   }
 
   Future<void> loadClients() async {
