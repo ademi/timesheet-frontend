@@ -317,9 +317,18 @@ class TrainingController extends GetxController {
   }
 
   List<TrainingGapOut> get visibleGaps {
-    final reason = gapReasonFilter.value;
-    if (reason.isEmpty) return gaps.toList(growable: false);
-    return gaps.where((g) => g.gapReason == reason).toList(growable: false);
+    // Role/topic are not filterable on the BE gaps endpoint — apply locally.
+    final role = gapRoleFilter.value.trim();
+    final topic = gapTopicFilter.value.trim().toLowerCase();
+    final reason = gapReasonFilter.value.trim();
+    return gaps
+        .where((g) {
+          if (role.isNotEmpty && g.roleId != role) return false;
+          if (topic.isNotEmpty && g.topic.toLowerCase() != topic) return false;
+          if (reason.isNotEmpty && g.gapReason != reason) return false;
+          return true;
+        })
+        .toList(growable: false);
   }
 
   // --- Matrix CRUD ----------------------------------------------------------

@@ -222,9 +222,11 @@ class AuditCycleParticipantOut {
           '',
       clientId: json['client_id']?.toString() ?? client['id']?.toString() ?? '',
       clientName:
+          qjString(json['client_display_name']) ??
           qjString(json['client_name']) ??
           qjString(json['full_name']) ??
-          qjString(client['full_name']),
+          qjString(client['full_name']) ??
+          qjString(client['display_name']),
       notifiedAt: qjDate(json['notified_at']),
       method: qjString(json['method']),
       optedOut: qjBool(json['opted_out']) ?? false,
@@ -508,8 +510,11 @@ abstract final class AuditCycleRequests {
   ///
   /// `opted_out` and `selected_in_sample` cannot both be true
   /// (`opted_out_cannot_be_sampled`); throws [ArgumentError] when asked to.
+  ///
+  /// Mark-notified uses API field `notified_at` (ISO timestamp), not a boolean.
   static Map<String, dynamic> participantPatch({
     bool? notified,
+    DateTime? notifiedAt,
     bool? optedOut,
     bool? selectedInSample,
     String? method,
@@ -519,8 +524,10 @@ abstract final class AuditCycleRequests {
         'A participant who has opted out cannot be selected in the sample',
       );
     }
+    final when =
+        notifiedAt ?? (notified == true ? DateTime.now().toUtc() : null);
     return {
-      if (notified != null) 'notified': notified,
+      if (when != null) 'notified_at': when.toUtc().toIso8601String(),
       if (optedOut != null) 'opted_out': optedOut,
       if (selectedInSample != null) 'selected_in_sample': selectedInSample,
       if (qjTrimmed(method) != null) 'method': qjTrimmed(method),

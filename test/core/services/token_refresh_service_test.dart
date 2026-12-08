@@ -42,6 +42,27 @@ void main() {
       expect(outcome, TokenRefreshOutcome.notNeeded);
     });
 
+    test('refreshIfNeeded refreshes when access token is near expiry', () async {
+      await storage.persistTokens(
+        accessToken: _fakeJwt({
+          'exp':
+              DateTime.now()
+                  .toUtc()
+                  .add(const Duration(minutes: 2))
+                  .millisecondsSinceEpoch ~/
+              1000,
+        }),
+        refreshToken: 'refresh',
+      );
+
+      plainDio.httpClientAdapter = _RefreshAdapter();
+
+      final outcome = await service.refreshIfNeeded();
+
+      expect(outcome, TokenRefreshOutcome.success);
+      expect(storage.refreshToken, 'new-refresh');
+    });
+
     test('refreshIfNeeded refreshes when access token is expired', () async {
       await storage.persistTokens(
         accessToken: _fakeJwt({'exp': _pastExp()}),

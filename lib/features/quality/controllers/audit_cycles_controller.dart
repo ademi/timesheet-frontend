@@ -223,7 +223,12 @@ class AuditCyclesController extends GetxController {
       packResults.clear();
       sampleSize.value = null;
       if (config.value == null) await loadConfig();
-      await Future.wait([loadParticipants(), loadCaps(), loadShareLinks()]);
+      await Future.wait([
+        loadParticipants(),
+        loadCaps(),
+        loadShareLinks(),
+        loadClients(),
+      ]);
       await loadSampleSize();
     } on AppFailure catch (e) {
       if (!Get.testMode) AppToast.error('Audit cycle', e.message);
@@ -319,7 +324,25 @@ class AuditCyclesController extends GetxController {
         body,
       );
       final i = participants.indexWhere((x) => x.id == p.id);
-      if (i >= 0) participants[i] = updated;
+      if (i >= 0) {
+        // PATCH response often omits client_display_name — keep the label.
+        final name = updated.clientName ?? p.clientName;
+        participants[i] =
+            name == updated.clientName
+                ? updated
+                : AuditCycleParticipantOut(
+                  id: updated.id,
+                  cycleId: updated.cycleId,
+                  clientId: updated.clientId,
+                  clientName: name,
+                  notifiedAt: updated.notifiedAt,
+                  method: updated.method,
+                  optedOut: updated.optedOut,
+                  optedOutAt: updated.optedOutAt,
+                  selectedInSample: updated.selectedInSample,
+                  auditPackId: updated.auditPackId,
+                );
+      }
       return true;
     } on AppFailure catch (e) {
       if (!Get.testMode) AppToast.error('Update failed', e.message);

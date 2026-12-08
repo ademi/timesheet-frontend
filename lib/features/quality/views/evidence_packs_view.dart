@@ -317,10 +317,13 @@ class _PackHistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final downloading = controller.isDownloadingId.value == pack.id;
+    final surface = Theme.of(context).colorScheme.surface;
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(8),
       child: ListTile(
+        tileColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         title: Text('${pack.scopeTypeLabel} · ${humanizeLabel(pack.status)}'),
         subtitle: Text(
           [

@@ -266,6 +266,29 @@ class _ConstantsTab extends StatelessWidget {
                       );
                     }),
                   ),
+                  _OverrideCard(
+                    controller: c,
+                    configKey: QualityConfigKeys.auditExternalShare,
+                    title: 'External audit sharing',
+                    helper:
+                        'audit_external_share — allow minting passcode-gated '
+                        'external auditor share links for audit cycles.',
+                    child: Obx(() {
+                      final on = c.overrideOn.contains(
+                        QualityConfigKeys.auditExternalShare,
+                      );
+                      return SwitchListTile(
+                        key: const Key('audit-config-external-share'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('audit_external_share enabled'),
+                        value: c.auditExternalShare.value,
+                        onChanged:
+                            c.canManageConfig && on
+                                ? (v) => c.auditExternalShare.value = v
+                                : null,
+                      );
+                    }),
+                  ),
                   const SizedBox(height: 4),
                   _InEffectCard(config: cfg),
                   const SizedBox(height: 16),
@@ -467,8 +490,6 @@ class _InEffectCard extends StatelessWidget {
         ),
       if (e.retentionYears != null)
         MapEntry('Retention', '${e.retentionYears} years'),
-      if (e.auditExternalShare != null)
-        MapEntry('External audit sharing', _shareLabel(e.auditExternalShare)),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return Container(
@@ -506,11 +527,6 @@ class _InEffectCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _shareLabel(dynamic v) {
-    if (v is bool) return v ? 'Enabled' : 'Disabled';
-    return v.toString();
   }
 }
 

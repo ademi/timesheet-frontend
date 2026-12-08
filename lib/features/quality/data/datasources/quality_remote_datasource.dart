@@ -929,6 +929,21 @@ class QualityRemoteDataSource {
     }
   }
 
+  /// Worker-home pending emergency plans (`auth.session` only).
+  Future<List<EmergencyPlanOut>> listPendingEmergencyPlansForWorker({
+    int limit = 100,
+  }) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        ApiPaths.contractorMeEmergencyPlansPending,
+        queryParameters: {'limit': limit},
+      );
+      return _mapList(res.data, EmergencyPlanOut.fromJson);
+    } on DioException catch (e) {
+      throw AppFailure.fromDio(e);
+    }
+  }
+
   // --- Risk / CI / Internal audits -----------------------------------------
 
   Future<List<OrgRiskOut>> listRisks({
@@ -1847,6 +1862,15 @@ class QualityRemoteDataSource {
     ),
   );
 
+  /// Worker-home pending policies (`auth.session` only).
+  Future<List<PolicyOut>> listPendingPoliciesForWorker({
+    int limit = 100,
+  }) => _getList(
+    ApiPaths.contractorMePoliciesPending,
+    PolicyOut.fromJson,
+    query: {'limit': limit},
+  );
+
   // --- Commission notifications (FE-5.4b) -----------------------------------
 
   Future<List<CommissionNotificationOut>> listCommissionNotifications({
@@ -1929,7 +1953,10 @@ class QualityRemoteDataSource {
     final list =
         raw is List
             ? raw
-            : (raw is Map ? (raw['items'] ?? const []) : const []);
+            : raw is Map
+            // Training gaps use `gaps`; most list endpoints use `items`.
+            ? (raw['items'] ?? raw['gaps'] ?? raw['results'] ?? const [])
+            : const [];
     if (list is! List) return const [];
     return list
         .whereType<Map>()

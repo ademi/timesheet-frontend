@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rostiq/app/routes/app_routes.dart';
+import 'package:rostiq/core/errors/app_failure.dart';
 import 'package:rostiq/core/services/session_service.dart';
 import 'package:rostiq/features/clients/data/repositories/clients_repository.dart';
 import 'package:rostiq/features/engagements/data/repositories/engagements_repository.dart';
@@ -71,16 +72,24 @@ void main() {
     visits = _MockVisitsRepository();
     shifts = _MockShiftsRepository();
     session = _MockSessionService();
+    final jobs = _MockJobsRepository();
     when(() => session.hasPermission(any())).thenReturn(true);
     when(() => visits.getVisit(_visit.id)).thenAnswer((_) async => _visit);
     when(
       () => shifts.getShift(_shift.id, includeTravel: any(named: 'includeTravel')),
     ).thenAnswer((_) async => _shift);
     when(() => shifts.getShift(_shift.id)).thenAnswer((_) async => _shift);
+    when(() => jobs.getJob(any())).thenThrow(
+      const AppFailure(
+        code: 'not_found',
+        message: 'job lookup not needed for route hydration',
+        presentation: AppFailurePresentation.inline,
+      ),
+    );
     controller = StaffVisitsController(
       repository: visits,
       shiftsRepository: shifts,
-      jobsRepository: _MockJobsRepository(),
+      jobsRepository: jobs,
       engagementsRepository: _MockEngagementsRepository(),
       clientsRepository: _MockClientsRepository(),
       session: session,
@@ -99,6 +108,34 @@ void main() {
 
     expect(controller.selected.value?.id, _visit.id);
     verify(() => visits.getVisit(_visit.id)).called(1);
+  });
+
+  test('refreshSelected prefers route id over stale selected visit', () async {
+    final stale = VisitOut(
+      id: 'visit-stale-sil',
+      tenantId: 'tenant-1',
+      jobId: 'job-sil',
+      contractorId: 'contractor-1',
+      scheduledStart: _now.add(const Duration(days: 10)),
+      scheduledEnd: _now.add(const Duration(days: 10, hours: 8)),
+      status: 'scheduled',
+      source: 'staff_assign',
+      geofenceRadiusM: 100,
+      geofenceMode: 'soft',
+      paymentStatus: 'unpaid',
+      createdAt: _now,
+      updatedAt: _now,
+      jobTitle: 'Audit QA SIL — Riverview overnight',
+    );
+    Get.parameters['id'] = _visit.id;
+    Get.routing.args = stale;
+    controller.selected.value = stale;
+
+    await controller.refreshSelected();
+
+    expect(controller.selected.value?.id, _visit.id);
+    verify(() => visits.getVisit(_visit.id)).called(1);
+    verifyNever(() => visits.getVisit(stale.id));
   });
 
   test('refreshSelectedShift hydrates shift from route id param', () async {

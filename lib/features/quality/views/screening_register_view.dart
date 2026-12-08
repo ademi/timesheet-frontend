@@ -22,6 +22,7 @@ class ScreeningRegisterView extends StatelessWidget {
         title: const Text('Worker Screening Register (s 18)'),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.onPrimary),
             onPressed:
                 () => AppNavigator.push(
                   AppRoutes.staffWorkforceRiskAssessedRoles,
@@ -30,16 +31,25 @@ class ScreeningRegisterView extends StatelessWidget {
           ),
           Obx(
             () => TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.onPrimary,
+                disabledForegroundColor: AppColors.onPrimary.withValues(
+                  alpha: 0.5,
+                ),
+              ),
               onPressed: c.isExporting.value ? null : c.exportCsv,
               icon:
                   c.isExporting.value
                       ? const SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.onPrimary,
+                        ),
                       )
                       : const Icon(Icons.download_outlined),
-              label: const Text('CSV'),
+              label: const Text('Export CSV'),
             ),
           ),
         ],

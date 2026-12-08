@@ -321,15 +321,18 @@ class StaffVisitsController extends GetxController {
   }
 
   void applyRouteArgs() {
+    final routeId = routeParam('id');
     final args = routeArguments();
     if (args is Map) {
       final v = args['visit'];
-      if (v is VisitOut) {
+      if (v is VisitOut && (routeId == null || routeId == v.id)) {
         selected.value = v;
         _syncSupportItemEditors(v);
       }
       final shift = args['shift'];
-      if (shift is ShiftOut) selectedShift.value = shift;
+      if (shift is ShiftOut && (routeId == null || routeId == shift.id)) {
+        selectedShift.value = shift;
+      }
       if (args['job_id'] != null) {
         jobIdFilter.value = args['job_id'].toString();
       }
@@ -340,11 +343,13 @@ class StaffVisitsController extends GetxController {
       pendingCreateShift = args['create'] == true;
       return;
     }
-    if (args is VisitOut) {
+    if (args is VisitOut && (routeId == null || routeId == args.id)) {
       selected.value = args;
       _syncSupportItemEditors(args);
     }
-    if (args is ShiftOut) selectedShift.value = args;
+    if (args is ShiftOut && (routeId == null || routeId == args.id)) {
+      selectedShift.value = args;
+    }
   }
 
   bool consumePendingCreateShift() {
@@ -654,12 +659,13 @@ class StaffVisitsController extends GetxController {
   }
 
   Future<void> refreshSelectedShift({bool includeTravel = false}) async {
+    // URL id wins over a stale in-memory selection (SPA reuse / deep link).
     final id =
+        routeParam('id') ??
         selectedShift.value?.id ??
         (routeArguments() is ShiftOut
             ? (routeArguments() as ShiftOut).id
-            : null) ??
-        routeParam('id');
+            : null);
     if (id == null) return;
     isRefreshing.value = true;
     if (includeTravel) travelLoading.value = true;
@@ -675,6 +681,7 @@ class StaffVisitsController extends GetxController {
           shifts[idx] = selectedShift.value!;
         }
       }
+      _applySaSoftWarnings(selectedShift.value);
       await resolveSelectedShiftSupportItem();
     } on AppFailure catch (e) {
       errorMessage.value = e.message;
@@ -1763,12 +1770,13 @@ class StaffVisitsController extends GetxController {
   }
 
   Future<void> refreshSelected() async {
+    // URL id wins over a stale in-memory selection (SPA reuse / deep link).
     final id =
+        routeParam('id') ??
         selected.value?.id ??
         (routeArguments() is VisitOut
             ? (routeArguments() as VisitOut).id
-            : null) ??
-        routeParam('id');
+            : null);
     if (id == null) return;
     isRefreshing.value = true;
     try {
@@ -1784,8 +1792,11 @@ class StaffVisitsController extends GetxController {
   }
 
   void hydrateFromArgs() {
+    final routeId = routeParam('id');
     final arg = routeArguments();
     if (arg is VisitOut) {
+      // Ignore stale extras when the URL points at a different visit.
+      if (routeId != null && routeId != arg.id) return;
       selected.value = arg;
       _syncSupportItemEditors(arg);
       _loadParticipantNdis(arg);
@@ -1793,6 +1804,7 @@ class StaffVisitsController extends GetxController {
     }
     if (arg is Map && arg['visit'] is VisitOut) {
       final visit = arg['visit'] as VisitOut;
+      if (routeId != null && routeId != visit.id) return;
       selected.value = visit;
       _syncSupportItemEditors(visit);
       _loadParticipantNdis(visit);

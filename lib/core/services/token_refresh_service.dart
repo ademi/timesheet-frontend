@@ -40,7 +40,10 @@ class TokenRefreshService {
   /// When [force] is true, attempts refresh even if the access token still
   /// decodes as valid (used after a 401 from the API).
   Future<TokenRefreshOutcome> refreshIfNeeded({bool force = false}) async {
-    if (!force && _storage.hasValidAccessToken) {
+    // Near-expiry counts as needed even while access still decodes as valid.
+    if (!force &&
+        _storage.hasValidAccessToken &&
+        !_storage.needsProactiveRefresh()) {
       return TokenRefreshOutcome.notNeeded;
     }
 
@@ -68,28 +71,15 @@ class TokenRefreshService {
   }
 
   Future<TokenRefreshOutcome> _executeRefresh(String refreshToken) async {
-    try {
-      return await _persistRefreshResult(
+    final attempt = await executeRefreshRequest(_plainDio, refreshToken);
+    final tokens = attempt.tokens;
+    if (tokens != null) {
+      return _persistRefreshResult(
         refreshToken: refreshToken,
-        tokens: await executeRefreshRequest(_plainDio, refreshToken),
+        tokens: tokens,
       );
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        if (_storage.refreshToken != refreshToken) {
-          return _storage.hasRefreshToken
-              ? TokenRefreshOutcome.notNeeded
-              : TokenRefreshOutcome.invalidRefreshToken;
-        }
-        await invalidateStoredAuthSession(tokenStorage: _storage);
-        return TokenRefreshOutcome.invalidRefreshToken;
-      }
-      if (e.response?.statusCode == 429) {
-        return _retryRefreshAfterRateLimit(refreshToken, e.response);
-      }
-      return TokenRefreshOutcome.transientFailure;
-    } catch (_) {
-      return TokenRefreshOutcome.transientFailure;
     }
+    return _mapRefreshFailure(refreshToken, attempt.error);
   }
 
   Future<TokenRefreshOutcome> _retryRefreshAfterRateLimit(
@@ -108,33 +98,43 @@ class TokenRefreshService {
           : TokenRefreshOutcome.invalidRefreshToken;
     }
 
-    try {
-      final tokens = await executeRefreshRequest(_plainDio, refreshToken);
+    final attempt = await executeRefreshRequest(_plainDio, refreshToken);
+    final tokens = attempt.tokens;
+    if (tokens != null) {
       _rateLimitedUntil = null;
       return _persistRefreshResult(
         refreshToken: refreshToken,
         tokens: tokens,
       );
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        if (_storage.refreshToken != refreshToken) {
-          return _storage.hasRefreshToken
-              ? TokenRefreshOutcome.notNeeded
-              : TokenRefreshOutcome.invalidRefreshToken;
-        }
-        await invalidateStoredAuthSession(tokenStorage: _storage);
-        return TokenRefreshOutcome.invalidRefreshToken;
-      }
-      if (e.response?.statusCode == 429) {
-        final again = effectiveRateLimitDelay(
-          rateLimitDelayFromResponse(e.response),
-        );
-        _rateLimitedUntil = DateTime.now().add(again);
-      }
-      return TokenRefreshOutcome.transientFailure;
-    } catch (_) {
+    }
+    final e = attempt.error;
+    if (e?.response?.statusCode == 429) {
+      final again = effectiveRateLimitDelay(
+        rateLimitDelayFromResponse(e?.response),
+      );
+      _rateLimitedUntil = DateTime.now().add(again);
       return TokenRefreshOutcome.transientFailure;
     }
+    return _mapRefreshFailure(refreshToken, e);
+  }
+
+  Future<TokenRefreshOutcome> _mapRefreshFailure(
+    String refreshToken,
+    DioException? e,
+  ) async {
+    if (e?.response?.statusCode == 401) {
+      if (_storage.refreshToken != refreshToken) {
+        return _storage.hasRefreshToken
+            ? TokenRefreshOutcome.notNeeded
+            : TokenRefreshOutcome.invalidRefreshToken;
+      }
+      await invalidateStoredAuthSession(tokenStorage: _storage);
+      return TokenRefreshOutcome.invalidRefreshToken;
+    }
+    if (e?.response?.statusCode == 429) {
+      return _retryRefreshAfterRateLimit(refreshToken, e?.response);
+    }
+    return TokenRefreshOutcome.transientFailure;
   }
 
   Future<TokenRefreshOutcome> _persistRefreshResult({

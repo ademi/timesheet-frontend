@@ -429,53 +429,18 @@ void main() {
       repo = QualityRepository(remote: remote);
     });
 
-    test('trusts server pending_ack hint', () async {
-      when(
-        () => remote.listEmergencyPlans(limit: any(named: 'limit')),
-      ).thenAnswer(
-        (_) async => [
-          _plan(id: 'a', pendingAck: true),
-          _plan(id: 'b', pendingAck: false),
-        ],
+    test('uses contractor pending endpoint', () async {
+      when(() => remote.listPendingEmergencyPlansForWorker()).thenAnswer(
+        (_) async => [_plan(id: 'a'), _plan(id: 'b')],
       );
       final pending = await repo.listPendingEmergencyPlansForWorker('w1');
-      expect(pending.map((p) => p.id), ['a']);
-      verifyNever(() => remote.listEmergencyPlanAcks(any()));
+      expect(pending.map((p) => p.id), ['a', 'b']);
+      verify(() => remote.listPendingEmergencyPlansForWorker()).called(1);
+      verifyNever(() => remote.listEmergencyPlans(limit: any(named: 'limit')));
     });
 
-    test('falls back to ack list for current contractor', () async {
-      when(
-        () => remote.listEmergencyPlans(limit: any(named: 'limit')),
-      ).thenAnswer((_) async => [_plan(id: 'a'), _plan(id: 'b')]);
-      when(
-        () => remote.listEmergencyPlanAcks('a'),
-      ).thenAnswer((_) async => [_ack(planId: 'a', subjectId: 'w1')]);
-      when(() => remote.listEmergencyPlanAcks('b')).thenAnswer(
-        (_) async => [
-          _ack(planId: 'b', subjectId: 'w9'),
-          _ack(planId: 'b', type: 'participant', subjectId: 'w1'),
-        ],
-      );
-      final pending = await repo.listPendingEmergencyPlansForWorker('w1');
-      expect(pending.map((p) => p.id), ['b']);
-    });
-
-    test('list failure or ack failure yields no nag', () async {
-      when(
-        () => remote.listEmergencyPlans(limit: any(named: 'limit')),
-      ).thenThrow(
-        const AppFailure(
-          code: 'forbidden',
-          message: 'no',
-          presentation: AppFailurePresentation.toast,
-        ),
-      );
-      expect(await repo.listPendingEmergencyPlansForWorker('w1'), isEmpty);
-
-      when(
-        () => remote.listEmergencyPlans(limit: any(named: 'limit')),
-      ).thenAnswer((_) async => [_plan(id: 'a')]);
-      when(() => remote.listEmergencyPlanAcks('a')).thenThrow(
+    test('list failure yields no nag', () async {
+      when(() => remote.listPendingEmergencyPlansForWorker()).thenThrow(
         const AppFailure(
           code: 'forbidden',
           message: 'no',

@@ -23,6 +23,7 @@ class RiskAssessedRolesView extends StatelessWidget {
         title: const Text('Risk-assessed roles'),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.onPrimary),
             onPressed:
                 () => AppNavigator.push(
                   AppRoutes.staffWorkforceScreeningRegister,
@@ -190,10 +191,13 @@ class _RoleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(8),
       child: ListTile(
+        tileColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         title: Text(role.roleName),
         subtitle: Text(
           [
@@ -268,10 +272,13 @@ class _HistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overdue = change.exceededUpdateWindow;
+    final surface = Theme.of(context).colorScheme.surface;
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(8),
       child: ListTile(
+        tileColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         title: Text('${change.roleName} · ${humanizeLabel(change.changeKind)}'),
         subtitle: Text(
           [

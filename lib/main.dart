@@ -105,14 +105,18 @@ class _RostiqAppState extends State<RostiqApp> with WidgetsBindingObserver {
   Future<void> _refreshSessionIfNeeded() async {
     if (!Get.isRegistered<TokenStorage>()) return;
     final tokenStorage = Get.find<TokenStorage>();
-    if (!tokenStorage.needsProactiveRefresh() &&
-        !tokenStorage.needsSessionRefresh) {
+    final nearExpiry = tokenStorage.needsProactiveRefresh();
+    final expired = tokenStorage.needsSessionRefresh;
+    if (!nearExpiry && !expired) {
       return;
     }
     if (!Get.isRegistered<TokenRefreshService>()) return;
 
     try {
-      final outcome = await Get.find<TokenRefreshService>().refreshIfNeeded();
+      final outcome = await Get.find<TokenRefreshService>().refreshIfNeeded(
+        // Near-expiry still has a valid access JWT; force rotates early.
+        force: nearExpiry,
+      );
       if (outcome == TokenRefreshOutcome.success &&
           Get.isRegistered<SessionService>()) {
         await Get.find<SessionService>().hydrateFromMeContext();
@@ -203,6 +207,13 @@ ThemeData _appTheme() {
         fontWeight: FontWeight.w700,
         color: AppColors.textLight,
       ),
+    ),
+    // AppBar bottoms use brand green; M3 defaults label to primary (same green).
+    tabBarTheme: const TabBarThemeData(
+      labelColor: AppColors.textLight,
+      unselectedLabelColor: Color(0xB3FFFFFF),
+      indicatorColor: AppColors.textLight,
+      dividerColor: Colors.transparent,
     ),
     // B+: coral CTAs; teal stays on ColorScheme.primary for focus/selection.
     elevatedButtonTheme: ElevatedButtonThemeData(

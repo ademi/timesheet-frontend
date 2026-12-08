@@ -36,6 +36,7 @@ Map<String, dynamic> _configJson({
     'note_late_grace_minutes': 60,
     'sa_roster_gate_mode': 'warn',
     'module_2a_enabled': false,
+    'audit_external_share': false,
   },
   'tenant_overrides': overrides,
   'overridden_fields': overridden,
@@ -136,6 +137,18 @@ void main() {
       c.credentialBandsCtrl.text = '7, 30, 60, 30';
       final body = c.buildPatchBody();
       expect(body!['credential_alert_lead_days'], [60, 30, 7]);
+    });
+
+    test('can enable audit_external_share override', () async {
+      when(() => repo.getQualityConfig()).thenAnswer(
+        (_) async => QualityConfigOut.fromJson(_configJson()),
+      );
+      await c.loadConfig();
+
+      c.setOverride(QualityConfigKeys.auditExternalShare, true);
+      c.auditExternalShare.value = true;
+      final body = c.buildPatchBody();
+      expect(body![QualityConfigKeys.auditExternalShare], isTrue);
     });
   });
 }

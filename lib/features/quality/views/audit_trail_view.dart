@@ -24,16 +24,26 @@ class AuditTrailView extends StatelessWidget {
         actions: [
           Obx(
             () => TextButton.icon(
+              key: const Key('audit-trail-export-csv'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.onPrimary,
+                disabledForegroundColor: AppColors.onPrimary.withValues(
+                  alpha: 0.5,
+                ),
+              ),
               onPressed: c.isExporting.value ? null : c.exportCsv,
               icon:
                   c.isExporting.value
                       ? const SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.onPrimary,
+                        ),
                       )
                       : const Icon(Icons.download_outlined),
-              label: const Text('CSV'),
+              label: const Text('Export CSV'),
             ),
           ),
         ],

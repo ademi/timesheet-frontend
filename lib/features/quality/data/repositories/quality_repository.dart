@@ -308,43 +308,16 @@ class QualityRepository {
 
   /// Active plans the worker has not yet acknowledged.
   ///
-  /// There is no dedicated pending endpoint: uses the plan list. When the API
-  /// includes a per-caller hint (`pending_ack` / `acknowledged_by_me`) it is
-  /// trusted; otherwise the plan's ack list is checked for [contractorId].
+  /// Uses `GET /v1/contractor-me/emergency-plans/pending` (auth.session).
   /// Permission or network errors yield an empty list (banner stays hidden).
   Future<List<EmergencyPlanOut>> listPendingEmergencyPlansForWorker(
     String contractorId,
   ) async {
-    final List<EmergencyPlanOut> plans;
     try {
-      plans = await _remote.listEmergencyPlans(limit: 100);
+      return await _remote.listPendingEmergencyPlansForWorker();
     } catch (_) {
       return const [];
     }
-    final pending = <EmergencyPlanOut>[];
-    for (final plan in plans) {
-      if (!plan.isActive) continue;
-      final hint = plan.pendingAck;
-      if (hint != null) {
-        if (hint) pending.add(plan);
-        continue;
-      }
-      try {
-        final acks = await _remote.listEmergencyPlanAcks(plan.id);
-        final acked = acks.any(
-          (a) =>
-              a.isWorker &&
-              a.subjectId == contractorId &&
-              (plan.version == null ||
-                  a.planVersion == null ||
-                  a.planVersion == plan.version),
-        );
-        if (!acked) pending.add(plan);
-      } catch (_) {
-        // Cannot verify — do not nag.
-      }
-    }
-    return pending;
   }
 
   // --- Risk / CI / Internal audits -----------------------------------------
@@ -671,36 +644,16 @@ class QualityRepository {
 
   /// Active ack-required policies the worker has not yet acknowledged.
   ///
-  /// Mirrors [listPendingEmergencyPlansForWorker]: permission / network errors
-  /// yield an empty list so the banner stays hidden.
+  /// Uses `GET /v1/contractor-me/policies/pending` (auth.session).
+  /// Permission or network errors yield an empty list so the banner stays hidden.
   Future<List<PolicyOut>> listPendingPoliciesForWorker(
     String contractorId,
   ) async {
-    final List<PolicyOut> policies;
     try {
-      policies = await _remote.listPolicies(limit: 100);
+      return await _remote.listPendingPoliciesForWorker();
     } catch (_) {
       return const [];
     }
-    final pending = <PolicyOut>[];
-    for (final policy in policies) {
-      if (!policy.isActive || !policy.requiresWorkerAck) continue;
-      if (policy.pendingAck != null) {
-        if (PolicyPending.isPendingFor(policy, const [], contractorId)) {
-          pending.add(policy);
-        }
-        continue;
-      }
-      try {
-        final acks = await _remote.listPolicyAcks(policy.id);
-        if (PolicyPending.isPendingFor(policy, acks, contractorId)) {
-          pending.add(policy);
-        }
-      } catch (_) {
-        // Cannot verify — do not nag.
-      }
-    }
-    return pending;
   }
 
   // --- Commission notifications (FE-5.4b) -----------------------------------

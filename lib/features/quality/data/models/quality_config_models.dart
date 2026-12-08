@@ -60,6 +60,7 @@ abstract final class QualityConfigKeys {
   static const noteLateGraceMinutes = 'note_late_grace_minutes';
   static const saRosterGateMode = 'sa_roster_gate_mode';
   static const module2aEnabled = 'module_2a_enabled';
+  static const auditExternalShare = 'audit_external_share';
 
   static const editable = <String>[
     p1IncidentHours,
@@ -69,6 +70,7 @@ abstract final class QualityConfigKeys {
     noteLateGraceMinutes,
     saRosterGateMode,
     module2aEnabled,
+    auditExternalShare,
   ];
 }
 

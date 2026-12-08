@@ -30,5 +30,7 @@ ClientVisitPartition partitionClientVisits(
 }
 
 const clientVisitLookahead = Duration(days: 30);
-const clientVisitLookback = Duration(days: 30);
+/// Must cover seeded historical visits used for credentials-on-date checks
+/// (e.g. Sam WWCC lapse visit at ~150 days ago).
+const clientVisitLookback = Duration(days: 180);
 const clientVisitFetchLimit = 100;

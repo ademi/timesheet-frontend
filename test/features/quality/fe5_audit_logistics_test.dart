@@ -171,6 +171,16 @@ void main() {
       expect(optedOut.canGeneratePack, isFalse);
     });
 
+    test('participant reads BE client_display_name', () {
+      final p = AuditCycleParticipantOut.fromJson({
+        'id': 'pp1',
+        'cycle_id': 'c1',
+        'client_id': 'c2000001-0002-4002-8002-000000000001',
+        'client_display_name': 'Amelia Torres',
+      });
+      expect(p.clientName, 'Amelia Torres');
+    });
+
     test('participant PATCH never sets opted_out and selected together', () {
       expect(
         () => AuditCycleRequests.participantPatch(
@@ -182,6 +192,13 @@ void main() {
       expect(AuditCycleRequests.participantPatch(optedOut: true), {
         'opted_out': true,
       });
+      final notify = AuditCycleRequests.participantPatch(
+        notified: true,
+        method: 'email',
+      );
+      expect(notify.containsKey('notified_at'), isTrue);
+      expect(notify.containsKey('notified'), isFalse);
+      expect(notify['method'], 'email');
     });
 
     test('sample size keeps the API disclaimer', () {
@@ -430,23 +447,17 @@ void main() {
       );
     });
 
-    test('repository lists only unacknowledged active policies', () async {
+    test('repository uses contractor pending endpoint', () async {
       final remote = _MockQualityRemote();
       final repo = QualityRepository(remote: remote);
-      when(() => remote.listPolicies(limit: any(named: 'limit'))).thenAnswer(
-        (_) async => [
-          _policy(id: 'a'),
-          _policy(id: 'b'),
-          _policy(id: 'c', requiresAck: false),
-        ],
+      when(() => remote.listPendingPoliciesForWorker()).thenAnswer(
+        (_) async => [_policy(id: 'b')],
       );
-      when(
-        () => remote.listPolicyAcks('a'),
-      ).thenAnswer((_) async => [_policyAck()]);
-      when(() => remote.listPolicyAcks('b')).thenAnswer((_) async => []);
 
       final pending = await repo.listPendingPoliciesForWorker('w1');
       expect(pending.map((p) => p.id), ['b']);
+      verify(() => remote.listPendingPoliciesForWorker()).called(1);
+      verifyNever(() => remote.listPolicies(limit: any(named: 'limit')));
     });
 
     test(
@@ -454,7 +465,7 @@ void main() {
       () async {
         final remote = _MockQualityRemote();
         final repo = QualityRepository(remote: remote);
-        when(() => remote.listPolicies(limit: any(named: 'limit'))).thenThrow(
+        when(() => remote.listPendingPoliciesForWorker()).thenThrow(
           const AppFailure(
             code: 'forbidden',
             message: 'no',

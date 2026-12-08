@@ -56,6 +56,7 @@ class AuditConfigController extends GetxController {
   final noteGraceCtrl = TextEditingController();
   final gateMode = 'off'.obs;
   final module2aEnabled = false.obs;
+  final auditExternalShare = false.obs;
 
   /// Keys the user has switched to a tenant override (vs platform default).
   final overrideOn = <String>{}.obs;
@@ -133,6 +134,8 @@ class AuditConfigController extends GetxController {
         return e.saRosterGateMode;
       case QualityConfigKeys.module2aEnabled:
         return e.module2aEnabled;
+      case QualityConfigKeys.auditExternalShare:
+        return e.auditExternalShareEnabled;
     }
     return null;
   }
@@ -157,6 +160,7 @@ class AuditConfigController extends GetxController {
     final mode = cfg.effective.saRosterGateMode;
     gateMode.value = kSaRosterGateModes.contains(mode) ? mode! : 'off';
     module2aEnabled.value = cfg.effective.module2aEnabled ?? false;
+    auditExternalShare.value = cfg.effective.auditExternalShareEnabled;
   }
 
   /// Platform default for [key], formatted for display.
@@ -189,6 +193,14 @@ class AuditConfigController extends GetxController {
           gateMode.value = kSaRosterGateModes.contains(d) ? d! : gateMode.value;
         } else if (key == QualityConfigKeys.module2aEnabled) {
           if (def is bool) module2aEnabled.value = def;
+        } else if (key == QualityConfigKeys.auditExternalShare) {
+          if (def is bool) {
+            auditExternalShare.value = def;
+          } else if (def is Map) {
+            auditExternalShare.value = def['enabled'] == true;
+          } else {
+            auditExternalShare.value = false;
+          }
         }
       }
     }
@@ -300,6 +312,10 @@ class AuditConfigController extends GetxController {
     );
     handle(QualityConfigKeys.saRosterGateMode, () => gateMode.value);
     handle(QualityConfigKeys.module2aEnabled, () => module2aEnabled.value);
+    handle(
+      QualityConfigKeys.auditExternalShare,
+      () => auditExternalShare.value,
+    );
 
     if (fieldErrors.isNotEmpty) return null;
     return body;

@@ -27,5 +27,10 @@ void main() {
       WidgetState.selected,
     });
     expect(switchTrack, AppColors.cta);
+
+    // AppBar TabBars sit on brand green — labels must stay light.
+    expect(theme.tabBarTheme.labelColor, AppColors.textLight);
+    expect(theme.tabBarTheme.unselectedLabelColor, const Color(0xB3FFFFFF));
+    expect(theme.tabBarTheme.indicatorColor, AppColors.textLight);
   });
 }

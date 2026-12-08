@@ -188,8 +188,12 @@ abstract final class ApiPaths {
   // Worker-mobile quality capture
   static const contractorMeIncidents = '$_v1/contractor-me/incidents';
   static const contractorMeComplaints = '$_v1/contractor-me/complaints';
+  static const contractorMeEmergencyPlansPending =
+      '$_v1/contractor-me/emergency-plans/pending';
   static String contractorMeEmergencyPlanAck(String id) =>
       '$_v1/contractor-me/emergency-plans/$id/ack';
+  static const contractorMePoliciesPending =
+      '$_v1/contractor-me/policies/pending';
   static String contractorMePolicyAck(String id) =>
       '$_v1/contractor-me/policies/$id/ack';
 

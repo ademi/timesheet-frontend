@@ -157,7 +157,8 @@ class WorkforceDetailView extends GetView<WorkforceController> {
           error: controller.visitsError.value,
           truncated: controller.visitsTruncated.value,
           hasVisitsAccess: controller.canViewVisits,
-          showPast: false,
+          // Past visits matter for audit checks (e.g. credentials-on-shift-date).
+          showPast: true,
           onOpen: controller.openVisitDetail,
         );
       case WorkforceController.tabSchedule:

@@ -24,7 +24,13 @@ class AuditorShareView extends StatelessWidget {
             () =>
                 c.isLocked
                     ? const SizedBox.shrink()
-                    : TextButton(onPressed: c.lock, child: const Text('Lock')),
+                    : TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.onPrimary,
+                      ),
+                      onPressed: c.lock,
+                      child: const Text('Lock'),
+                    ),
           ),
         ],
       ),
