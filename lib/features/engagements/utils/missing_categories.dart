@@ -13,7 +13,7 @@ const _qualificationTypes = {
 };
 const _relevantQualificationSentinel = 'relevant_qualification';
 
-/// Beta rule: credential row exists with usable evidence (not none/absent/quarantined).
+/// Credential row exists with usable evidence (not none/absent/quarantined).
 bool credentialHasPresentEvidence(CredentialOut credential) =>
     !_evidenceNotPresent.contains(credential.evidencePresence);
 

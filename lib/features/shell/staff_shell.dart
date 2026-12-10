@@ -8,7 +8,6 @@ import '../../app/routes/middlewares/auth_route_utils.dart';
 import '../../app/views/shell/adaptive_navigation_shell.dart';
 import '../../app/views/shell/responsive_scaffold.dart';
 import '../../core/services/session_service.dart';
-import '../../shared/widgets/closed_beta_banner.dart';
 import '../compliance_ops/controllers/notifications_feed_controller.dart';
 import '../tutorials/widgets/staff_tutorials_overlay.dart';
 
@@ -174,7 +173,6 @@ class StaffShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     NotificationsFeedController.ensureRegistered();
-    final body = _shellBody(child);
     return Obx(() {
       if (Get.isRegistered<SessionService>()) {
         final session = Get.find<SessionService>();
@@ -196,7 +194,7 @@ class StaffShell extends StatelessWidget {
                   ),
                   actions: [SizedBox.shrink()],
                 ),
-                Expanded(child: body),
+                Expanded(child: child),
               ],
             );
           }
@@ -207,7 +205,7 @@ class StaffShell extends StatelessWidget {
               selectedIndex: index,
               onDestinationSelected: StaffShellNav.navigateTo,
               narrowPrimaryCount: StaffShellNav.narrowPrimaryCount,
-              child: body,
+              child: child,
             ),
           );
         },
@@ -215,11 +213,6 @@ class StaffShell extends StatelessWidget {
     });
   }
 }
-
-Widget _shellBody(Widget child) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [const ClosedBetaBanner(), Expanded(child: child)],
-);
 
 Widget staffShellPage(Widget child) => StaffShell(child: child);
 

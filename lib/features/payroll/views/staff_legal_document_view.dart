@@ -11,9 +11,7 @@ import '../../contractor_onboarding/data/repositories/compliance_repository.dart
 
 /// Read-only view of a current platform legal document (privacy / terms).
 ///
-/// Loads from `GET /v1/compliance/legal-documents/current`. Content may still
-/// be counsel-pending (`v0.1-placeholder`) — ClosedBeta banner remains until
-/// Legal reloads approved versions.
+/// Loads from `GET /v1/compliance/legal-documents/current`.
 class StaffLegalDocumentView extends StatefulWidget {
   const StaffLegalDocumentView({
     super.key,
@@ -124,9 +122,7 @@ class _StaffLegalDocumentViewState extends State<StaffLegalDocumentView> {
                       vertical: 10,
                     ),
                     child: Text(
-                      doc.counselPending
-                          ? 'Version ${doc.version} · interim (not counsel-approved)'
-                          : 'Version ${doc.version}',
+                      'Version ${doc.version}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),

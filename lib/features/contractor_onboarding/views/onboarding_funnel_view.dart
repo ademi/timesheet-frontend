@@ -497,7 +497,7 @@ class _DocCard extends StatelessWidget {
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'Counsel review pending — production may block this document.',
+                      'Counsel review pending.',
                       style: TextStyle(color: AppColors.error, fontSize: 12),
                     ),
                   ),

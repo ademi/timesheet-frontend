@@ -5,7 +5,6 @@ import '../../app/routes/app_routes.dart';
 import '../../app/routes/middlewares/auth_route_utils.dart';
 import '../../app/views/shell/adaptive_navigation_shell.dart';
 import '../../app/views/shell/responsive_scaffold.dart';
-import '../../shared/widgets/closed_beta_banner.dart';
 import '../compliance_ops/controllers/notifications_feed_controller.dart';
 
 /// ContractorShell nav (design §4.4).
@@ -65,7 +64,6 @@ class ContractorShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     NotificationsFeedController.ensureRegistered();
-    final body = _shellBody(child);
     return LayoutBuilder(
       builder: (context, constraints) {
         final index = ContractorShellNav.selectedIndex().clamp(0, 4);
@@ -74,17 +72,12 @@ class ContractorShell extends StatelessWidget {
           destinations: ContractorShellNav.destinations,
           selectedIndex: index,
           onDestinationSelected: ContractorShellNav.navigateTo,
-          child: body,
+          child: child,
         );
       },
     );
   }
 }
-
-Widget _shellBody(Widget child) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [const ClosedBetaBanner(), Expanded(child: child)],
-);
 
 Widget contractorShellPage(Widget child) => ContractorShell(child: child);
 
